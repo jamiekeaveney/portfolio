@@ -178,6 +178,8 @@
 .split_copy_label {font:inherit;font-weight:500;margin:0 0 .45em}
 .split_section_copy p + .split_copy_label {margin-top:2em}
 @media(min-width:62rem){
+  /* Clip the scrolling letters vertically while leaving room beside the final e. */
+  .home_hero_heading .reveal_line_mask {overflow:visible!important;clip-path:inset(0 -.25em)}
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_contact {grid-column:5/9}
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links {grid-column:9/11}
   .nav_wrap[data-wf--navigation--variant="top-of-page"] :is(.nav_clock,.theme_toggle_wrap) {display:none}
