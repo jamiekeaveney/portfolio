@@ -81,6 +81,7 @@ const initWorkSlider = (() => {
       return frozen || transitioning || document.documentElement.hasAttribute("data-transitioning") || document.documentElement.style.overflow === "hidden";
     };
     var track = $("[data-work-track]");
+    const gallerySurface = root.querySelector(".work_gallery_wrap");
     var listEl = $("[data-work-list]");
     var listLeft = $('[data-work-list-track="left"]');
     var listRight = $('[data-work-list-track="right"]');
@@ -96,7 +97,7 @@ const initWorkSlider = (() => {
     var N = originals.length;
     if (!N) return;
     // Preserve the small gallery's loop runway without cloning an entire long collection.
-    const galleryBuffer = Math.min(12, 4 * N);
+    const galleryBuffer = 5;
     const listCopies = Math.min(4, Math.max(2, Math.ceil(12 / N)));
     // The real text exposes one current number. The clipped visual reel can reverse
     // from its existing position even when another project is selected mid-tween.
@@ -314,9 +315,7 @@ const initWorkSlider = (() => {
       markedSlideStep = step;
       if (step !== undefined) {
         const previous = track.querySelector("[data-work-current]");
-        const edge = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-        const current = $$('.work_card_wrap[data-work-index="' + index + '"]', track).sort((a, b) =>
-          Math.abs(a.getBoundingClientRect().left - edge) - Math.abs(b.getBoundingClientRect().left - edge))[0];
+        const current = track.children[Math.round(-S.wrap(S.cur) / S.pitch)];
         if (current && current !== previous) {
           exposeSlide(current, true);
           current.setAttribute("data-work-current", "true");
@@ -389,7 +388,7 @@ const initWorkSlider = (() => {
       if (!S.wrap) return;
       const position = S.wrap(S.cur);
       if (position === S.paintedPosition) return;
-      if (Number.isFinite(S.lastPinchPosition)) globalThis.JKScrollPinch?.moved(S.cur-S.lastPinchPosition);
+      if (Number.isFinite(S.lastPinchPosition)) globalThis.JKScrollPinch?.moved(S.cur-S.lastPinchPosition, gallerySurface);
       S.lastPinchPosition=S.cur;
       S.paintedPosition = position;
       track.style.transform = "translate3d(" + position + "px,0,0)";

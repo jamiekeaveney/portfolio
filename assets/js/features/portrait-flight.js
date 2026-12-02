@@ -36,7 +36,7 @@
         destination.style.visibility = p<1 ? 'hidden' : '';
         flight.hidden = !inFlight;
         flight.style.visibility = inFlight ? 'visible' : 'hidden';
-        if (!inFlight) return;
+        if (!inFlight) {motion.rise(flight,0,1,0);return;}
         const from = origin.getBoundingClientRect(), to = target.getBoundingClientRect();
         const root = (flight.offsetParent || page).getBoundingClientRect();
         const style = getComputedStyle(origin);
@@ -59,7 +59,7 @@
       paint(track);
       release=()=>{
         size.disconnect();window.removeEventListener('resize', afterLayout);cancelAnimationFrame(frame);
-        track.kill();flight.remove();
+        track.kill();motion.rise(flight,0,1,0);flight.remove();
         slot.style.removeProperty('width');image.style.removeProperty('visibility');destination.style.removeProperty('visibility');
       };
     }

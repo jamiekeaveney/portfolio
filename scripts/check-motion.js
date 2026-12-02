@@ -3,25 +3,31 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 // Exercise the shared response rather than two copies of its tuning values.
-const scrollContext = {window: {}};
+const fakeNode = () => ({style:{},setAttribute(){},append(){},remove(){}});
+const scrollContext = {window:{},document:{
+  body:fakeNode(),createElementNS:fakeNode,createElement:()=>({
+    getContext:()=>({createImageData:()=>({data:new Uint8ClampedArray(65*65*4)}),putImageData(){}}),toDataURL:()=>'image'
+  })
+}};
 vm.runInNewContext(fs.readFileSync('assets/js/core/scroll-media-motion.js', 'utf8'), scrollContext);
 const scrollMotion = scrollContext.window.JKScrollMediaMotion;
 // Moving the page or reversing the scroll must never change a given flight fraction.
 const from = {left: 70, top: 190, width: 200, height: 112.5};
 const to = {left: 150, top: 790, width: 600, height: 337.5};
 const root = {left: 70, top: 165};
-const flight = {style: {}};
+const flight = {style: {}}, surface = {style:{filter:""}};
 for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
-  scrollMotion.place(flight, from, to, root, progress);
+  scrollMotion.place(flight, from, to, root, progress, surface);
   const {transform,...geometry} = flight.style;
-  assert.equal(Boolean(transform),progress>0 && progress<1);
+  assert.equal(transform,undefined);
+  assert.equal(Boolean(surface.style.filter),progress>0 && progress<1);
   assert.deepEqual(geometry, {
     left: 80 * progress + 'px', top: 25 + 600 * progress + 'px',
     width: 200 + 400 * progress + 'px', height: 112.5 + 225 * progress + 'px'
   });
 }
 
-assert.equal(flight.style.transform, '', 'The portrait lands flat');
+assert.equal(surface.style.filter, '', 'The media lands flat');
 
 // Run the actual title-flight controller. Its body-level words must track the
 // navigation fade while their geometry tween is still unfinished.

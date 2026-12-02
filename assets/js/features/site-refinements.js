@@ -88,16 +88,9 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     const nav = document.querySelector(".nav_bar"), offset = !matchMedia("(min-width:62rem)").matches ? -(nav?.getBoundingClientRect().bottom || 80) - 24 : 0;
-    const smooth = window.JKProject?.lenis();
-    if (smooth) smooth.scrollTo(target, {
-      offset: offset,
-      duration: reduced.matches ? 0 : 1.2,
-      easing: t => 1 - Math.pow(2, -10 * t),
-      force: true
-    }); else window.scrollTo({
-      top: Math.max(0, target.getBoundingClientRect().top + scrollY + offset),
-      behavior: reduced.matches ? "instant" : "smooth"
-    });
+    const r = target.getBoundingClientRect();
+    const align = offset === 0 && arrow.dataset.anchorAlign === 'end' ? r.height - innerHeight : 0;
+    window.JKAnchors.scrollToY(Math.max(0, Math.min(document.documentElement.scrollHeight-innerHeight, r.top+scrollY+offset+align)));
   }), true);
   function boot() {
     if (!window.gsap || !window.ScrollTrigger) return;

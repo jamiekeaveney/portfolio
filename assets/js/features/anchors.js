@@ -1,13 +1,23 @@
 /* Shared Lenis anchor owner. Uses the boilerplate's existing Lenis instance; survives Barba swaps. */
 (() => {
   if (window.JKAnchors) return;
-  const SETTINGS = {
-    duration: 1.2,
-    centreDuration: .75
-  };
-  // Expo-out for service headings; keep the existing in-out curve for the header/footer anchors.
-    const centreEase = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
-  const easing = x => (1 - Math.cos(Math.PI * x)) / 2;
+  function scrollToY(y) {
+    const engine = window.JKProject?.lenis() || window.lenis;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const distance = Math.abs(y - scrollY) / innerHeight;
+    const duration = Math.min(1.7, .85 + .25 * Math.sqrt(distance));
+    if (reduced) {
+      if (engine) engine.scrollTo(y, {immediate:true, force:true});
+      else window.scrollTo({top:y, behavior:"instant"});
+      return;
+    }
+    const ease = window.gsap?.parseEase("case-two-step") || (t => t*t*(3-2*t));
+    if (engine) engine.scrollTo(y, {duration, easing:ease, lerp:0, force:true});
+    else if (window.gsap) {
+      const cursor = {y:scrollY};
+      gsap.to(cursor,{y,duration,ease,onUpdate:()=>window.scrollTo(0,cursor.y)});
+    } else window.scrollTo({top:y,behavior:"smooth"});
+  }
   function go(el, event) {
     const selector = el.getAttribute("data-anchor-target") || (el.getAttribute("href") === "#back-to-top" ? "top" : null);
     let target = null;
@@ -26,33 +36,16 @@
       if (align === "end") y += r.height - innerHeight;
     }
     y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
-    const motion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const engine = typeof lenis !== "undefined" ? lenis : window.lenis;
-    if (engine) {
-      const centre = el.hasAttribute("data-lenis-centre");
-      if (centre) engine.scrollTo(target, {
-        offset: -(innerHeight - target.offsetHeight) / 2,
-        duration: SETTINGS.centreDuration,
-        easing: centreEase,
-        immediate: motion
-      }); else engine.scrollTo(y, {
-        duration: Math.min(3, SETTINGS.duration + .52 * Math.sqrt(Math.abs(y-scrollY)/innerHeight)),
-        easing: easing,
-        immediate: motion
-      });
-    } else window.scrollTo({
-      top: y,
-      behavior: motion ? "instant" : "smooth"
-    });
+    scrollToY(y);
   }
   document.addEventListener("click", (event => {
     const el = event.target.closest('[data-anchor-target],a[href="#back-to-top"]');
-    if (el) go(el, event);
+    if (el && !el.matches(".scroll_arrow_mask")) go(el, event);
   }), true);
   document.addEventListener("keydown", (event => {
     if (![ "Enter", " " ].includes(event.key)) return;
     const el = event.target.closest('[data-anchor-target],a[href="#back-to-top"]');
     if (el && !el.matches("a,button")) go(el, event);
   }), true);
-  window.JKAnchors = {};
+  window.JKAnchors = {scrollToY};
 })();

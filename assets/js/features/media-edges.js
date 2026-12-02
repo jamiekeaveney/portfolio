@@ -2,7 +2,7 @@
 (() => {
   const desktop = matchMedia('(min-width:62rem) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
   const ns = 'http://www.w3.org/2000/svg';
-  let overlay, filterNode, mapImage, displacement, frame, lastWheel = -Infinity, previous, measuredAt = 0, lastY = scrollY, edgePath, strength = 0, target = 0;
+  let overlay, filterNode, mapImage, displacement, frame, lastWheel = -Infinity, previous, measuredAt = 0, lastY = scrollY, flood, gallery, maps, strength = 0, target = 0;
 
   function svgNode(name, attributes) {
     const node = document.createElementNS(ns, name);
@@ -10,7 +10,7 @@
     return node;
   }
 
-  function build() {
+  function makeMap(horizontal) {
     // Red encodes the horizontal sample offset. Green is neutral throughout.
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 65;
@@ -20,27 +20,34 @@
       const curve = 1 - ((y - 32) / 32) ** 2;
       for (let x = 0; x < 65; x++) {
         const offset = (65 * y + x) * 4;
-        map.data[offset] = 128 + 127 * (x - 32) / 32 * curve;
-        map.data[offset + 1] = 128;
+        map.data[offset] = horizontal ? 128 : 128 + 127 * (x - 32) / 32 * curve;
+        map.data[offset + 1] = horizontal ? 128 + 127 * (y-32)/32 * (1-((x-32)/32)**2) : 128;
         map.data[offset + 3] = 255;
       }
     }
     context.putImageData(map, 0, 0);
+    return canvas.toDataURL();
+  }
+  function build() {
+    maps = [makeMap(false),makeMap(true)];
     const svg = svgNode('svg', {width:0,height:0,'aria-hidden':'true'});
     filterNode = svgNode('filter', {id:'jk-scroll-pinch',x:0,y:0,width:innerWidth,height:innerHeight,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
-    mapImage = svgNode('feImage', {href:canvas.toDataURL(),x:0,y:0,width:innerWidth,height:innerHeight,preserveAspectRatio:'none',result:'offset'});
-    displacement = svgNode('feDisplacementMap', {in:'SourceGraphic',in2:'offset',xChannelSelector:'R',yChannelSelector:'G',scale:0});
-    filterNode.append(mapImage, displacement);
+    mapImage = svgNode('feImage', {href:maps[0],x:0,y:0,width:innerWidth,height:innerHeight,preserveAspectRatio:'none',result:'offset'});
+    displacement = svgNode('feDisplacementMap', {in:'cropped',in2:'offset',xChannelSelector:'R',yChannelSelector:'G',scale:0});
+    const crop = svgNode('feComposite',{in:'SourceGraphic',in2:'offset',operator:'in',result:'cropped'});
+    displacement.setAttribute('result','warped');
+    flood = svgNode('feFlood',{result:'matte'});
+    const merge = svgNode('feMerge',{});
+    merge.append(svgNode('feMergeNode',{in:'matte'}),svgNode('feMergeNode',{in:'warped'}));
+    filterNode.append(mapImage,crop,displacement,flood,merge);
     svg.append(filterNode);
+    svg.style.position='absolute';
+    svg.style.pointerEvents='none';
+    document.body.append(svg);
     overlay = document.createElement('div');
     overlay.className = 'scroll_pinch';
     overlay.setAttribute('aria-hidden','true');
     overlay.hidden = true;
-    const sides = svgNode('svg', {viewBox:'0 0 1000 1000',preserveAspectRatio:'none','aria-hidden':'true'});
-    sides.classList.add('scroll_pinch_edges');
-    edgePath = svgNode('path', {fill:'#242424'});
-    sides.append(edgePath);
-    overlay.append(svg,sides);
     document.body.append(overlay);
   }
 
@@ -49,6 +56,8 @@
     frame = 0;
     strength = target = 0;
     if (overlay) overlay.hidden = true;
+    if(gallery) gallery.style.removeProperty("filter");
+    gallery=null;
   }
   function paint(now) {
     if (document.hidden || document.documentElement.hasAttribute('data-transitioning')) return stop();
@@ -57,24 +66,14 @@
     if (now - measuredAt > 70) target = 0;
     strength += (target - strength) * (1 - Math.exp(-dt / (target > strength ? 95 : 135)));
     if (!target && strength < .012) return stop();
-    const scale = document.documentElement.clientWidth * .23 * strength;
+    const scale = (gallery ? innerHeight*.21 : document.documentElement.clientWidth*.19) * strength;
     displacement.setAttribute('scale', scale.toFixed(2));
-    // Cover reflected backdrop samples beyond the real viewport with the transition grey.
-    const width = document.documentElement.clientWidth;
-    const left = [], right = [];
-    for (let step = 0; step <= 24; step++) {
-      const t = step / 24;
-      const offset = scale * 4 * t * (1 - t);
-      const inset = 500 * offset / (width + offset);
-      left.push(inset.toFixed(2) + ' ' + 1000*t);
-      right.push((1000-inset).toFixed(2) + ' ' + 1000*t);
-    }
-    edgePath.setAttribute('d','M0 0 L'+left.join(' L')+' L0 1000Z M1000 0 L'+right.join(' L')+' L1000 1000Z');
     frame = requestAnimationFrame(paint);
   }
-  function moved(distance) {
+  function moved(distance, gallerySurface = null) {
     const now = performance.now();
     if (!Number.isFinite(distance) || Math.abs(distance) < .01 || !desktop.matches || now-lastWheel > 450 || document.documentElement.matches('[data-loader-active],[data-transitioning]')) return;
+    if (frame && gallery !== gallerySurface) stop();
     const dt = Math.max(8, Math.min(42,now-measuredAt));
     measuredAt = now;
     const speed = Math.abs(distance)/dt;
@@ -85,7 +84,12 @@
       node.setAttribute('width', document.documentElement.clientWidth);
       node.setAttribute('height', innerHeight);
     }
-    overlay.hidden = false;
+    gallery = gallerySurface;
+    mapImage.setAttribute('href',maps[gallery ? 1 : 0]);
+    flood.setAttribute('flood-color',document.documentElement.dataset.themeStatus === 'light' ? '#e5e5e2' : '#242424');
+    flood.setAttribute('flood-opacity',gallery ? 0 : 1);
+    overlay.hidden = Boolean(gallery);
+    if(gallery) gallery.style.filter = 'url(#jk-scroll-pinch)';
     previous = now;
     frame = requestAnimationFrame(paint);
   }
