@@ -500,6 +500,7 @@
       duration: SETTINGS.expandDuration,
       ease: SETTINGS.expandEase
     }, 0);
+    taperFlight(tl, oldMedia, SETTINGS.expandDuration);
     tl.to(oldMedia, {
       left: to.left,
       top: to.top,
@@ -512,6 +513,13 @@
       autoAlpha: 1
     }, SETTINGS.headerRevealAt).call((() => window.JKReveals?.play(next, true)), null, SETTINGS.headerRevealAt);
     return active;
+  }
+  function taperFlight(timeline, element, duration) {
+    const flat = "polygon(0% 0%,100% 0%,100% 100%,0% 100%)";
+    timeline.fromTo(element, {clipPath:flat}, {
+      clipPath:"polygon(.9% 0%,99.1% 0%,100% 100%,0% 100%)",
+      duration:duration/2, ease:"sine.inOut", yoyo:true, repeat:1
+    }, 0);
   }
   function returnToWork(current, next, href) {
     if (active) return active;
@@ -696,6 +704,7 @@
       duration: .5,
       ease: "power1.out"
     }, .7);
+    taperFlight(tl, stage, 1.3);
     if (dissolve) tl.to(dissolve, {
       opacity: 1,
       duration: .35,

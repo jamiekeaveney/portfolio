@@ -225,8 +225,8 @@
   .project_action_label {display:block;position:relative;transition:none}
 }
 .process_panel .editorial_text_small {color:var(--_theme---color--text-muted)}
-.footer_project_entry {gap:0;align-items:flex-start;color:inherit}
-.footer_project_entry .footer_project_count {font-size:.65em;line-height:1;margin:0 0 0 .1em;top:.08em;color:inherit}
-.footer_project_entry:is(:hover,:focus-within) .footer_project_count {color:var(--_theme---color--text-muted)}
+.footer_project_entry {gap:0}
+.footer_project_entry .button_wrap:has(> .footer_project_count) {position:relative;overflow:visible;padding-inline-end:.92em}
+.footer_project_entry .button_wrap > .footer_project_count {position:absolute;inset-inline-end:0;top:.08em;margin:0;color:inherit;font-size:.57em;line-height:1;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.project_action_label,.nav_role,.nav_contact,.nav_clock {transition:none!important}}
 </style>

@@ -138,7 +138,12 @@
 /* Webflow shares the image element across slots with very different rendered widths. */
 (() => {
   let observer;
-  function sizeImages(page) {
+  function mount(page) {
+    for (const entry of page.querySelectorAll('.footer_project_entry')) {
+      const count = entry.querySelector('.footer_project_count');
+      const link = entry.querySelector('.button_wrap');
+      if (count && link) link.append(count);
+    }
     observer?.disconnect();
     observer = new ResizeObserver(entries => {
       for (const {target, contentRect} of entries) {
@@ -147,8 +152,8 @@
     });
     for (const image of page.querySelectorAll('img.media_image[srcset]')) observer.observe(image);
   }
-  sizeImages(document);
-  window.barba?.hooks.beforeEnter(({next}) => sizeImages(next.container));
+  mount(document);
+  window.barba?.hooks.beforeEnter(({next}) => mount(next.container));
 })();
 
 /* The positioned poster is also the measured media handoff rectangle. */
