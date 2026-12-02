@@ -294,6 +294,7 @@
     cover.remove();
     oldMedia.style.transition = "none";
     oldMedia.style.transform = "none";
+    oldMedia.style.translate = "none";
     oldMedia.style.filter = "none";
     oldMedia.style.clipPath = "none";
     gsap.set(oldMedia, {

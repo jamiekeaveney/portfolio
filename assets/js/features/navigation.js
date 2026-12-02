@@ -189,17 +189,8 @@
         scale: false,
         prune: true
       });
-      const hidden = "inset(0% 0% 100% 0%)", shown = "inset(0% 0% 0% 0%)";
-      groupReveal = gsap.fromTo(compactGroups, {
-        clipPath: compact ? shown : hidden
-      }, {
-        clipPath: compact ? hidden : shown,
-        duration: SETTINGS.fadeDuration,
-        onComplete() {
-          applyLayout();
-          gsap.set(compactGroups, {clearProps: "clipPath"});
-        }
-      });
+      applyLayout();
+
     }
     function syncPosition() {
       routeY = null;

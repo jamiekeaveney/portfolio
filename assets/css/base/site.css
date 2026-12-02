@@ -183,7 +183,7 @@ transition-duration:.3s!important;transition-timing-function:ease!important;
  
  .projects_wrap[data-work-mode="list"] .work_nav_wrap{display:flex;}
 }
-.work_nav_button{flex:0 0 2.5rem;background:rgba(255,255,255,.07);}
+.work_nav_button{flex:0 0 2.5rem;background:#141414;color:#fff;}
 .work_nav_button:hover{background:rgba(255,255,255,.15);}
 .page_shell{--control-separator-gap:var(--_spacing---space--1,.5rem);}
 .work_controls,.work_nav_counter{gap:var(--control-separator-gap,.5rem);}
@@ -199,8 +199,8 @@ transition-duration:.3s!important;transition-timing-function:ease!important;
 .case_nav_current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .case_nav_count{display:inline-flex;align-items:center;gap:var(--control-separator-gap,.5rem);font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:.5rem;}
 .case_nav_controls{margin-left:auto;}
-.case_nav_controls .case_nav_link{display:flex;flex:0 0 2.5rem;width:2.5rem;height:2.5rem;justify-content:center;align-items:center;border-radius:50%;background:rgba(255,255,255,.07);}
-.case_nav_controls .case_nav_link:hover{background:rgba(255,255,255,.15);}
+.case_nav_controls .case_nav_link{display:flex;flex:0 0 2.5rem;width:2.5rem;height:2.5rem;justify-content:center;align-items:center;border-radius:50%;background:#141414;color:#fff;}
+.case_nav_controls .case_nav_link:hover{background:#292929;}
 .case_nav_controls svg,.case_nav_back svg{width:1rem;height:1rem;flex:none;}
 @media(max-width:47.9375rem){.case_nav_current,.case_nav_separator{display:none}.case_nav_row{gap:1rem}.case_nav_controls{gap:.5rem}.case_nav_count{font-size:.85rem}}
 
@@ -393,4 +393,4 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
 /* Oversized secondary type has its own neutral tone in the light palette. */
 html[data-theme-status="light"] :is(.is-large-display[data-current-year]){color:#999}
 
-@media(min-width:62rem){[data-case-nav]{mix-blend-mode:difference}.case_nav_current{color:white}}
+@media(min-width:62rem){[data-case-nav]{mix-blend-mode:normal}.case_nav_count,.case_nav_context{mix-blend-mode:difference;color:#fff}.case_nav_current{color:white}}

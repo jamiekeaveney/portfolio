@@ -291,7 +291,7 @@ function runPageLeaveAnimation(t) {
   const e = document.querySelector("[data-transition-wrap]"), n = e.querySelector("[data-transition-dark]"), r = gsap.timeline({
     onComplete: () => t.remove()
   });
-  return closeMenuIfOpen(), (reducedMotion || isPopstate) ? r.set(t, {
+  return closeMenuIfOpen(), reducedMotion ? r.set(t, {
     autoAlpha: 0
   }) : (r.set(e, {
     zIndex: 2
@@ -315,13 +315,15 @@ function runPageLeaveAnimation(t) {
 function runPageEnterAnimation(t, restoreY) {
   const e = gsap.timeline(), n = restoreY ?? 0;
   if (restoreY != null || isPopstate) gsap.set(t, {
-    top: -n
+    top: -n,
+    clipPath: reducedMotion ? "none" : "inset("+n+"px 0 max(0px, calc(100% - "+n+"px - 100dvh)) 0)"
   });
   const settle = () => {
+    gsap.set(t,{clearProps:"clipPath"});
     resetPage(t, n);
     if (restoreY > 0) window.JKReveals?.restore(t, n);
   };
-  return (reducedMotion || isPopstate) ? (e.set(t, {
+  return reducedMotion ? (e.set(t, {
     autoAlpha: 1
   }), e.add("pageReady"), e.call(settle, null, "pageReady"), new Promise((t => e.call(t, null, "pageReady")))) : (e.set(t, {
     zIndex: 3

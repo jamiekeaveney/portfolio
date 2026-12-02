@@ -7,7 +7,7 @@
   };
   // Expo-out for service headings; keep the existing in-out curve for the header/footer anchors.
     const centreEase = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
-  const easing = x => x < .5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+  const easing = x => (1 - Math.cos(Math.PI * x)) / 2;
   function go(el, event) {
     const selector = el.getAttribute("data-anchor-target") || (el.getAttribute("href") === "#back-to-top" ? "top" : null);
     let target = null;
@@ -36,7 +36,7 @@
         easing: centreEase,
         immediate: motion
       }); else engine.scrollTo(y, {
-        duration: SETTINGS.duration,
+        duration: Math.min(3, SETTINGS.duration + .52 * Math.sqrt(Math.abs(y-scrollY)/innerHeight)),
         easing: easing,
         immediate: motion
       });

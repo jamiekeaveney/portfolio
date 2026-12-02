@@ -13,7 +13,9 @@ const root = {left: 70, top: 165};
 const flight = {style: {}};
 for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
   scrollMotion.place(flight, from, to, root, progress);
-  assert.deepEqual(flight.style, {
+  const {clipPath,...geometry} = flight.style;
+  assert.equal(Boolean(clipPath),progress>0 && progress<1);
+  assert.deepEqual(geometry, {
     left: 80 * progress + 'px', top: 25 + 600 * progress + 'px',
     width: 200 + 400 * progress + 'px', height: 112.5 + 225 * progress + 'px'
   });

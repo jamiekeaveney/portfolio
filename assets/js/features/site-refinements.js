@@ -134,3 +134,50 @@
     once: true
   }); else boot();
 })();
+
+/* Webflow shares the image element across slots with very different rendered widths. */
+(() => {
+  let observer;
+  function sizeImages(page) {
+    observer?.disconnect();
+    observer = new ResizeObserver(entries => {
+      for (const {target, contentRect} of entries) {
+        if (contentRect.width > 0) target.sizes = Math.ceil(contentRect.width) + 'px';
+      }
+    });
+    for (const image of page.querySelectorAll('img.media_image[srcset]')) observer.observe(image);
+  }
+  sizeImages(document);
+  window.barba?.hooks.beforeEnter(({next}) => sizeImages(next.container));
+})();
+
+/* The positioned poster is also the measured media handoff rectangle. */
+(() => {
+  const fine = matchMedia('(min-width:62rem) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  let host, frame, x, y;
+  function reset() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    host?.style.removeProperty('--card-x');
+    host?.style.removeProperty('--card-y');
+    host = null;
+  }
+  function paint() {
+    frame = 0;
+    const rect = host.getBoundingClientRect();
+    const axis = (pointer,start,size) => Math.max(-1,Math.min(1,2*(pointer-start)/size-1));
+    host.style.setProperty('--card-x', (axis(x,rect.left,rect.width)*Math.min(rect.width*.037,28))+'px');
+    host.style.setProperty('--card-y', (axis(y,rect.top,rect.height)*Math.min(rect.height*.035,22))+'px');
+  }
+  document.addEventListener('pointermove', event => {
+    if (!fine.matches || document.documentElement.hasAttribute('data-transitioning')) return;
+    const next = event.target.closest('.home_card_visual,.work_card_link,.work_list_center');
+    if (next !== host) {reset();host = next}
+    if (!host) return;
+    x=event.clientX;y=event.clientY;
+    if (!frame) frame=requestAnimationFrame(paint);
+  },{passive:true});
+  document.addEventListener('pointerout',event=>{if (!event.relatedTarget) reset()});
+  window.barba?.hooks.beforeLeave(reset);
+  fine.addEventListener('change',reset);
+})();

@@ -2,7 +2,7 @@
 (() => {
   const desktop = matchMedia('(min-width:62rem) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
   const ns = 'http://www.w3.org/2000/svg';
-  let overlay, filterNode, mapImage, displacement, frame, lastWheel, previous, strength = 0, target = 0;
+  let overlay, filterNode, mapImage, displacement, frame, lastWheel = -Infinity, previous, measuredAt = 0, lastY = scrollY, edgePath, strength = 0, target = 0;
 
   function svgNode(name, attributes) {
     const node = document.createElementNS(ns, name);
@@ -36,7 +36,11 @@
     overlay.className = 'scroll_pinch';
     overlay.setAttribute('aria-hidden','true');
     overlay.hidden = true;
-    overlay.append(svg);
+    const sides = svgNode('svg', {viewBox:'0 0 1000 1000',preserveAspectRatio:'none','aria-hidden':'true'});
+    sides.classList.add('scroll_pinch_edges');
+    edgePath = svgNode('path', {fill:'#242424'});
+    sides.append(edgePath);
+    overlay.append(svg,sides);
     document.body.append(overlay);
   }
 
@@ -48,21 +52,25 @@
   }
   function paint(now) {
     if (document.hidden || document.documentElement.hasAttribute('data-transitioning')) return stop();
-    const dt = Math.min(now - previous, 60);
+    const dt = Math.max(0, Math.min(now - previous, 60));
     previous = now;
-    if (now - lastWheel > 52) target = 0;
-    strength += (target - strength) * (1 - Math.exp(-dt / (target ? 45 : 55)));
+    if (now - measuredAt > 70) target = 0;
+    strength += (target - strength) * (1 - Math.exp(-dt / (target > strength ? 95 : 135)));
     if (!target && strength < .012) return stop();
-    displacement.setAttribute('scale', (Math.min(innerWidth * .135, 165) * strength).toFixed(2));
+    const scale = innerWidth * .23 * strength;
+    displacement.setAttribute('scale', scale.toFixed(2));
+    // Cover reflected backdrop samples beyond the real viewport with the transition grey.
+    const inset = 500 * scale / (innerWidth + scale);
+    edgePath.setAttribute('d', 'M0 0 Q'+2*inset+' 500 0 1000Z M1000 0 Q'+(1000-2*inset)+' 500 1000 1000Z');
     frame = requestAnimationFrame(paint);
   }
-  function wheel(event) {
-    if (event.ctrlKey || !desktop.matches || document.documentElement.matches('[data-loader-active],[data-transitioning]')) return;
+  function moved(distance) {
     const now = performance.now();
-    const pixels = Math.max(Math.abs(event.deltaX), Math.abs(event.deltaY)) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-    const speed = pixels / Math.max(12, Math.min(32, now - (lastWheel || 0)));
-    lastWheel = now;
-    target = Math.min(1, Math.max(0, (speed - 2.4) / 8));
+    if (!Number.isFinite(distance) || Math.abs(distance) < .01 || !desktop.matches || now-lastWheel > 450 || document.documentElement.matches('[data-loader-active],[data-transitioning]')) return;
+    const dt = Math.max(8, Math.min(42,now-measuredAt));
+    measuredAt = now;
+    const speed = Math.abs(distance)/dt;
+    target = Math.min(1,Math.max(0,(speed-.95)/4));
     if (!target || frame) return;
     if (!overlay) build();
     for (const node of [filterNode, mapImage]) {
@@ -74,7 +82,14 @@
     frame = requestAnimationFrame(paint);
   }
   if (!CSS.supports('backdrop-filter','url("#jk-scroll-pinch")')) return;
-  window.addEventListener('wheel',wheel,{passive:true});
+  window.addEventListener('wheel',event=>{if (!event.ctrlKey) lastWheel=performance.now()}, {passive:true});
+  window.addEventListener('scroll',()=>{
+    const y = Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
+    const distance = y-lastY;
+    lastY = y;
+    if (distance) moved(distance);
+  }, {passive:true});
+  window.JKScrollPinch = {moved};
   desktop.addEventListener('change',stop);
   document.addEventListener('visibilitychange',stop);
 })();

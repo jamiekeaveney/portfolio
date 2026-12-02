@@ -389,6 +389,8 @@ const initWorkSlider = (() => {
       if (!S.wrap) return;
       const position = S.wrap(S.cur);
       if (position === S.paintedPosition) return;
+      if (Number.isFinite(S.lastPinchPosition)) globalThis.JKScrollPinch?.moved(S.cur-S.lastPinchPosition);
+      S.lastPinchPosition=S.cur;
       S.paintedPosition = position;
       track.style.transform = "translate3d(" + position + "px,0,0)";
       var span = S.pitch * N;
@@ -622,7 +624,9 @@ const initWorkSlider = (() => {
         L.cur += (L.tgt - L.cur) * (1 - Math.exp(-9.05 * Math.min(deltaTime, 50) / 1e3));
         if (Math.abs(L.tgt - L.cur) < .5) L.cur = L.tgt;
       }
-      const direction = Math.sign(L.cur - (L.paintedValue ?? L.cur));
+      const movement=L.cur - (L.paintedValue ?? L.cur);
+      if (movement) globalThis.JKScrollPinch?.moved(movement);
+      const direction = Math.sign(movement);
       while (L.cur > L.off0 + L.span) {
         L.cur -= L.span;
         L.tgt -= L.span;
