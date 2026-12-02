@@ -779,7 +779,12 @@
     }), true);
     barba.hooks.before((d => {
       if (["back", "forward", "popstate"].includes(d.trigger)) {
-        pair = pending = null;
+        pending = null;
+        const saved = origin();
+        const cardOrigin = saved?.path === "/" || saved?.path === "/projects";
+        const returning = desktopMedia.matches && cardOrigin && saved.path === d.next.url.path &&
+          saved.href === d.current.url.path && d.current.container.matches("[data-case-page]");
+        pair = returning ? {next:d.next.container,returning:true,href:d.current.url.path} : null;
         return;
       }
       const trigger = d.trigger instanceof Element ? d.trigger.closest("a") : null;
