@@ -9,7 +9,7 @@ const owner=root.closest('[data-project-lightbox]');
 const home=root.closest('.hero_reel_media');
 if(home){
   const media=root.querySelector('.showreel_media');
-  if(media){media.dataset.reveal='load';media.dataset.revealEffect='height';media.dataset.revealOrder='0';media.dataset.revealDelay='.1';}
+  if(media){const icon=root.querySelector('.showreel_play_icon');if(icon)media.append(icon);media.dataset.reveal='load';media.dataset.revealEffect='height';media.dataset.revealOrder='0';media.dataset.revealDelay='.1';}
   root.setAttribute('data-flip-element','target');
   const info=home.querySelector(':scope > .showreel_info');
   if(info)root.querySelector('.showreel_card').appendChild(info);
@@ -510,6 +510,7 @@ function initMiniShowreelPlayer() {
         focusable()[0]?.focus({preventScroll:true});
       }
     };
+    nativeWindow.JKScrollMediaMotion?.animateFlight(pw.querySelector('.showreel_stage'), duration, root.dataset.lightboxPhase === 'closing' ? -1 : 1);
     Flip.from(state, {
       duration: duration,
       ease: ease,
@@ -535,6 +536,7 @@ function initMiniShowreelPlayer() {
     if (lb) lb.style.zIndex = String(zIndex);
     if (pw) pw.style.zIndex = String(zIndex);
 
+    nativeWindow.JKScrollMediaMotion?.animateFlight(pw.querySelector('.showreel_stage'), duration, root.dataset.lightboxPhase === 'closing' ? -1 : 1);
     Flip.from(state, {
       duration: duration,
       ease: ease,

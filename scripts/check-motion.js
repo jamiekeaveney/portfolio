@@ -13,15 +13,15 @@ const root = {left: 70, top: 165};
 const flight = {style: {}};
 for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
   scrollMotion.place(flight, from, to, root, progress);
-  const {clipPath,...geometry} = flight.style;
-  assert.equal(Boolean(clipPath),progress>0 && progress<1);
+  const {transform,...geometry} = flight.style;
+  assert.equal(Boolean(transform),progress>0 && progress<1);
   assert.deepEqual(geometry, {
     left: 80 * progress + 'px', top: 25 + 600 * progress + 'px',
     width: 200 + 400 * progress + 'px', height: 112.5 + 225 * progress + 'px'
   });
 }
 
-assert.equal(flight.style.transform, undefined, 'Scroll velocity cannot skew the portrait');
+assert.equal(flight.style.transform, '', 'The portrait lands flat');
 
 // Run the actual title-flight controller. Its body-level words must track the
 // navigation fade while their geometry tween is still unfinished.
@@ -35,7 +35,7 @@ const slash = {style: {}};
 const page = {querySelector: () => hero};
 let activeTween;
 const titleContext = {
-  page, title, slash, flights,
+  page, title, slash, flights, innerHeight: 900,
   matchMedia: () => ({matches: true}),
   NodeFilter: {SHOW_TEXT: 4},
   getComputedStyle: element => ({fontSize: element === hero ? '80px' : '20px', fontFamily: 'Delight', fontWeight: '500', letterSpacing: '0px', ...element.style}),

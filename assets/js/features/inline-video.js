@@ -145,6 +145,7 @@
     if (!window.barba) return;
     barba.hooks.beforeLeave(d => states.get(d.current.container)?.());
     barba.hooks.afterOnce(d => init(d.next.container));
+    barba.hooks.beforeEnter(d => {if (['back','forward','popstate'].includes(d.trigger)) init(d.next.container);});
     barba.hooks.afterEnter(d => init(d.next.container));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});

@@ -57,11 +57,19 @@
     if (now - measuredAt > 70) target = 0;
     strength += (target - strength) * (1 - Math.exp(-dt / (target > strength ? 95 : 135)));
     if (!target && strength < .012) return stop();
-    const scale = innerWidth * .23 * strength;
+    const scale = document.documentElement.clientWidth * .23 * strength;
     displacement.setAttribute('scale', scale.toFixed(2));
     // Cover reflected backdrop samples beyond the real viewport with the transition grey.
-    const inset = 500 * scale / (innerWidth + scale);
-    edgePath.setAttribute('d', 'M0 0 Q'+2*inset+' 500 0 1000Z M1000 0 Q'+(1000-2*inset)+' 500 1000 1000Z');
+    const width = document.documentElement.clientWidth;
+    const left = [], right = [];
+    for (let step = 0; step <= 24; step++) {
+      const t = step / 24;
+      const offset = scale * 4 * t * (1 - t);
+      const inset = 500 * offset / (width + offset);
+      left.push(inset.toFixed(2) + ' ' + 1000*t);
+      right.push((1000-inset).toFixed(2) + ' ' + 1000*t);
+    }
+    edgePath.setAttribute('d','M0 0 L'+left.join(' L')+' L0 1000Z M1000 0 L'+right.join(' L')+' L1000 1000Z');
     frame = requestAnimationFrame(paint);
   }
   function moved(distance) {
@@ -70,11 +78,11 @@
     const dt = Math.max(8, Math.min(42,now-measuredAt));
     measuredAt = now;
     const speed = Math.abs(distance)/dt;
-    target = Math.min(1,Math.max(0,(speed-.95)/4));
+    target = Math.min(1,Math.max(0,(speed-2.15)/5.5));
     if (!target || frame) return;
     if (!overlay) build();
     for (const node of [filterNode, mapImage]) {
-      node.setAttribute('width', innerWidth);
+      node.setAttribute('width', document.documentElement.clientWidth);
       node.setAttribute('height', innerHeight);
     }
     overlay.hidden = false;
@@ -82,7 +90,7 @@
     frame = requestAnimationFrame(paint);
   }
   if (!CSS.supports('backdrop-filter','url("#jk-scroll-pinch")')) return;
-  window.addEventListener('wheel',event=>{if (!event.ctrlKey) lastWheel=performance.now()}, {passive:true});
+  window.addEventListener('wheel',event=>{if (!event.ctrlKey) lastWheel=performance.now()}, {passive:true,capture:true});
   window.addEventListener('scroll',()=>{
     const y = Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
     const distance = y-lastY;

@@ -380,7 +380,7 @@ const initWorkSlider = (() => {
       }
       if (frozen || fading) return;
       if (!S.snap.t) {
-        S.cur += (S.tgt - S.cur) * (1 - Math.pow(1 - .1, Math.min(deltaTime, 50) / 16.667));
+        S.cur += (S.tgt - S.cur) * (1 - Math.pow(1 - .165, Math.min(deltaTime, 50) / 16.667));
         if (Math.abs(S.tgt - S.cur) < .5) S.cur = S.tgt;
       }
       renderSlide();
@@ -621,7 +621,7 @@ const initWorkSlider = (() => {
       }
       if (frozen || fading) return;
       if (!L.snap.t) {
-        L.cur += (L.tgt - L.cur) * (1 - Math.exp(-9.05 * Math.min(deltaTime, 50) / 1e3));
+        L.cur += (L.tgt - L.cur) * (1 - Math.exp(-10.8 * Math.min(deltaTime, 50) / 1e3));
         if (Math.abs(L.tgt - L.cur) < .5) L.cur = L.tgt;
       }
       const movement=L.cur - (L.paintedValue ?? L.cur);
@@ -749,7 +749,7 @@ const initWorkSlider = (() => {
       if (isMobile() || fading || locked()) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
       var delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * unit;
-      if (mode === "slide") delta *= 1.25; else delta = clamp(-120, 120, delta);
+      delta *= 1.25;
       if (mode === "slide") {
         event.preventDefault();
         killSnap(S.snap);

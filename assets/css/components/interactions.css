@@ -145,3 +145,38 @@ html[data-touch-input] :is(.showreel_card,.showreel_wrap):focus-within{outline:n
 }
 
 .error_game_wrap > :is(.button_wrap,.error_game_control):is(:hover,:focus-visible) { color: #888; }
+
+/* Keep both desktop card captions on the same baseline and motion curve. */
+@media(min-width:62rem) and (hover:hover) and (pointer:fine){
+  .home_card_wrap .home_card_caption,.work_card_link .work_card_meta {font-size:var(--_typography---font-size--text-main);line-height:var(--_typography---line-height--body);gap:0;display:flex;flex-direction:column}
+  .home_card_wrap:hover .home_card_caption,.work_card_link:hover .work_card_meta {text-shadow:none!important}
+  .work_card_link .work_card_meta,.work_card_link:is(:hover,:focus-within) .work_card_meta {--inset:clamp(.65rem,1.3vw,1.5rem);top:calc(100% + .75rem);bottom:auto;left:0;transform:translateY(0);transition:left 1s cubic-bezier(.19,1,.22,1),transform 1s cubic-bezier(.19,1,.22,1)}
+  .work_card_link:is(:hover,:focus-within) .work_card_meta {left:var(--inset)!important;top:calc(100% + .75rem)!important;bottom:auto!important;transform:translateY(calc(-100% - var(--inset) - .75rem))}
+  .project_card_visual .project_card_action {pointer-events:auto;cursor:pointer}
+  .project_card_visual .project_card_action:hover {background:#dedede}
+  :is(.home_card_visual,.work_card_thumb) .work_card_poster {isolation:isolate;backface-visibility:hidden;clip-path:inset(0 round var(--radius--radius,.75rem))}
+}
+.nav_copyright {display:none}
+@media(min-width:62rem){
+  .nav_wrap .nav_copyright {display:block;position:absolute;right:var(--site--margin);transition:opacity .3s ease;pointer-events:none}
+  .nav_wrap .theme_toggle_wrap {transition:opacity .3s ease,visibility .3s}
+  .nav_wrap[data-wf--navigation--variant="top-of-page"] .theme_toggle_wrap {opacity:0;visibility:hidden}
+  .nav_wrap[data-wf--navigation--variant="scrolled"] .nav_copyright {opacity:0}
+}
+.footer_project_entry .button_wrap:has(> .footer_project_count){padding-inline-end:.7em!important}
+.footer_project_entry .button_wrap > .footer_project_count{font-size:.46em!important;top:.27em!important}
+.services_heading_button[data-service-number]::before {content:attr(data-service-number) / "";color:var(--_theme---color--text-muted);font-size:var(--_typography---font-size--text-small);letter-spacing:var(--_typography---letter-spacing--main)}
+@media(max-width:61.9375rem){
+  #services .section_contain.is-services-intro {position:relative;top:auto}
+  #services .services_browser {padding-bottom:1.75rem}
+  #services .services_heading_button::before {transform:none;margin:.4em .65em 0 0}
+  .split_section_copy .split_copy_label {font-size:var(--_typography---font-size--text-main);line-height:1.35;letter-spacing:normal;margin-bottom:.45em}
+  .split_section_copy:has(.split_copy_label) p {font-size:var(--_typography---font-size--text-main);line-height:1.5;letter-spacing:normal}
+  .split_section_copy p + .split_copy_label {margin-top:1.6rem}
+}
+@media(min-width:62rem) and (hover:hover) and (pointer:fine){
+  .work_card_link .work_card_meta {pointer-events:none;max-width:62%}
+  .work_list_center .work_list_media:not([data-work-state="active"]) .project_card_action {visibility:hidden!important;pointer-events:none}
+  .work_list_center .work_card_meta {display:none!important}
+  .home_card_wrap .home_card_caption,.work_card_link .work_card_meta {text-shadow:none!important}
+}

@@ -95,6 +95,14 @@
     gsap.registerPlugin(ScrollTrigger, Flip);
     init(document.querySelector("[data-case-page]"));
     barba.hooks.afterOnce((d => {if(!states.has(d.next.container))init(d.next.container);}));
+    barba.hooks.beforeEnter(d => {
+      if (!['back','forward','popstate'].includes(d.trigger)) return;
+      const grid=d.next.container.querySelector('.case_index_grid');
+      if (!grid) return;
+      const items=Array.from(grid.children);
+      const index=items.findIndex(item=>item.querySelector('a')?.pathname===d.next.url.path);
+      if (index >= 0) grid.append(...items.slice(index+1),...items.slice(0,index+1));
+    });
     barba.hooks.afterEnter((d => init(d.next.container)));
     barba.hooks.after(d => {
       dispose(d.current.container);

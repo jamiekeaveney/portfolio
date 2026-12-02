@@ -214,9 +214,10 @@
         } : {
           autoAlpha: 1
         };
+        if (effect === "height" && el.matches(".showreel_media")) {from.opacity=0;to.opacity=1;}
         const followers = effect === "height" && el.matches(".showreel_media") ? [ ...el.parentElement.querySelectorAll(".showreel_info") ] : [];
         if (followers.length) gsap.set(followers, {
-          y: -el.offsetHeight
+          opacity: 0, y: -el.offsetHeight
         });
         const t = gsap.fromTo(el, from, {
           ...to,
@@ -225,7 +226,7 @@
           paused: true,
           onUpdate: function() {
             if (followers.length) gsap.set(followers, {
-              y: -el.offsetHeight * (1 - this.ratio)
+              opacity: this.ratio, y: -el.offsetHeight * (1 - this.ratio)
             });
             if (el.matches("[data-case-nav]") && el.inert) gsap.set(el, {
               autoAlpha: 0
@@ -234,7 +235,7 @@
           onComplete: () => {
             entry.completed = true;
             if (followers.length) gsap.set(followers, {
-              clearProps: "transform"
+              clearProps: "transform,opacity"
             });
             if (!el.inert) gsap.set(el, {
               clearProps: effect === "height" ? "clipPath" : effect === "rise" ? "opacity,visibility,transform" : "opacity,visibility"
@@ -328,7 +329,7 @@
     prepare(page);
     const s=pages.get(page);if(!s)return;
     s.entries.forEach(e=>{
-      const top=e.el.getBoundingClientRect().top+window.scrollY;
+      const top=e.el.getBoundingClientRect().top-page.getBoundingClientRect().top;
       if(e.el.dataset.reveal==='load'||top<y+innerHeight){e.prepareSplit?.();e.played=e.started=e.completed=true;e.tween?.delay(0).progress(1);}
     });
   }

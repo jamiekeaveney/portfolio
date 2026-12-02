@@ -139,6 +139,9 @@
 (() => {
   let observer;
   function mount(page) {
+    page.querySelectorAll('.services_heading_button').forEach((button,index)=>{
+      button.dataset.serviceNumber=String(index+1).padStart(2,'0');
+    });
     for (const entry of page.querySelectorAll('.footer_project_entry')) {
       const count = entry.querySelector('.footer_project_count');
       const link = entry.querySelector('.button_wrap');

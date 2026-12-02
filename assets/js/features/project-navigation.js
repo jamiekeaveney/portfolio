@@ -58,6 +58,8 @@
       const large = ranges(hero), small = ranges(title);
       if (!large.length || large.length !== small.length || large.some((r,i) => r.toString() !== small[i].toString())) { settle(); return; }
       const source = compact ? large : small, target = compact ? small : large;
+      const visible = range => {const r=range.getBoundingClientRect();return r.height>0 && r.top+r.height>0 && r.top<innerHeight;};
+      if (!target.every(visible) || (!previous.length && !source.some(visible))) {settle();return;}
       const from = getComputedStyle(compact ? hero : title), to = getComputedStyle(compact ? title : hero);
       const destinationSize = parseFloat(to.fontSize), destinationSpacing = parseFloat(to.letterSpacing) || 0;
       pieces = source.map((range,i) => {

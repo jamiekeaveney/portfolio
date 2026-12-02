@@ -318,6 +318,14 @@ function runPageEnterAnimation(t, restoreY) {
     top: -n,
     clipPath: reducedMotion ? "none" : "inset("+n+"px 0 max(0px, calc(100% - "+n+"px - 100dvh)) 0)"
   });
+  if (restoreY != null) {
+    window.JKReveals?.restore(t,n);
+    const origin=t.getBoundingClientRect().top;
+    for (const image of t.querySelectorAll('img[loading="lazy"]')) {
+      const rect=image.getBoundingClientRect();
+      if (rect.bottom-origin >= n && rect.top-origin <= n+innerHeight) image.loading='eager';
+    }
+  }
   const settle = () => {
     gsap.set(t,{clearProps:"clipPath"});
     resetPage(t, n);
