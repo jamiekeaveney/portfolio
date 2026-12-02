@@ -229,4 +229,15 @@
 .footer_project_entry .button_wrap:has(> .footer_project_count) {position:relative;overflow:visible;padding-inline-end:.92em}
 .footer_project_entry .button_wrap > .footer_project_count {position:absolute;inset-inline-end:0;top:.08em;margin:0;color:inherit;font-size:.57em;line-height:1;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.project_action_label,.nav_role,.nav_contact,.nav_clock {transition:none!important}}
+/* Keep the counter in the page blending context. Fixed ancestors isolate their descendants. */
+@media(min-width:62rem){
+  html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_count) {position:static;z-index:auto}
+  html:not([data-transitioning]) .case_nav_row:has(.case_nav_count),
+  html:not([data-transitioning]) .case_nav_controls:has(.case_nav_count) {display:contents!important}
+  html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_controls .case_nav_link) {position:fixed;z-index:30;bottom:var(--site--margin);height:2.5rem;margin:0}
+  .case_nav_wrap .case_nav_context {left:var(--site--margin)}
+  .case_nav_wrap .case_nav_count {right:calc(var(--site--margin) + 5rem + 1.8rem)}
+  .case_nav_controls .case_nav_link {pointer-events:auto;right:var(--site--margin)}
+  .case_nav_controls .case_nav_link[data-case-direction="prev"] {right:calc(var(--site--margin) + 3.15rem)}
+}
 </style>
