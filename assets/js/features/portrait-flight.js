@@ -36,11 +36,11 @@
         destination.style.visibility = p<1 ? 'hidden' : '';
         flight.hidden = !inFlight;
         flight.style.visibility = inFlight ? 'visible' : 'hidden';
-        if (!inFlight) {motion.rise(flight,0,1,0);return;}
+        if (!inFlight) {motion.reset(flight);return;}
         const from = origin.getBoundingClientRect(), to = target.getBoundingClientRect();
         const root = (flight.offsetParent || page).getBoundingClientRect();
         const style = getComputedStyle(origin);
-        motion.place(flight, from, to, root, p);
+        motion.place(flight, from, to, root, p, flight, trigger.getVelocity());
         flight.style.opacity = String(motion.mix(Number(style.opacity), 1, p));
         flight.style.borderRadius = motion.mix(parseFloat(style.borderTopLeftRadius) || 0,
           parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0, p) + 'px';
@@ -59,7 +59,7 @@
       paint(track);
       release=()=>{
         size.disconnect();window.removeEventListener('resize', afterLayout);cancelAnimationFrame(frame);
-        track.kill();motion.rise(flight,0,1,0);flight.remove();
+        track.kill();motion.reset(flight);flight.remove();
         slot.style.removeProperty('width');image.style.removeProperty('visibility');destination.style.removeProperty('visibility');
       };
     }

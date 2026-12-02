@@ -4,14 +4,13 @@
   function scrollToY(y) {
     const engine = window.JKProject?.lenis() || window.lenis;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const distance = Math.abs(y - scrollY) / innerHeight;
-    const duration = Math.min(1.7, .85 + .25 * Math.sqrt(distance));
+    const duration = .75;
     if (reduced) {
       if (engine) engine.scrollTo(y, {immediate:true, force:true});
       else window.scrollTo({top:y, behavior:"instant"});
       return;
     }
-    const ease = window.gsap?.parseEase("case-two-step") || (t => t*t*(3-2*t));
+    const ease = t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
     if (engine) engine.scrollTo(y, {duration, easing:ease, lerp:0, force:true});
     else if (window.gsap) {
       const cursor = {y:scrollY};

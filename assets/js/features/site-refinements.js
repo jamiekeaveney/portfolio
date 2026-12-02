@@ -17,12 +17,14 @@
     const serviceMedia=page.querySelector('#services .services_sticky_media');
     if(!labels.length&&!serviceLabel)return;
     let serviceNatural=0,serviceLabelStyle=serviceLabel?.style.translate||'';
-    const measureService=()=>{if(serviceMedia){const box=serviceMedia.closest('.is-services-media');serviceNatural=(box||serviceMedia).getBoundingClientRect().top+scrollY;}};
+    let lastY, labelTop;
+    const measureService=()=>{lastY=undefined;labelTop=8*parseFloat(getComputedStyle(document.documentElement).fontSize);if(serviceMedia){const box=serviceMedia.closest('.is-services-media');serviceNatural=(box||serviceMedia).getBoundingClientRect().top+scrollY;}};
     measureService();ScrollTrigger.addEventListener('refresh',measureService);
     let frozen=false;
     const tick=()=>{
-      if(frozen)return;
-      const top=8*parseFloat(getComputedStyle(document.documentElement).fontSize);
+      if(frozen || lastY===scrollY)return;
+      lastY=scrollY;
+      const top=labelTop;
       const positions=labels.map(s=>{
         const r=s.el.getBoundingClientRect(),natural=r.top-s.offset;
         const boundary=labels.find(label=>label.el===s.end);

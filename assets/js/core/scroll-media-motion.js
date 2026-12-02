@@ -9,73 +9,57 @@
     return from + (to - from) * progress;
   }
 
-  // Red is neutral. Green samples the pixels along an S-shaped vertical path.
-  // A larger displacement near the lower edge gives the trailing corner more travel.
-  let mapURL, defs, serial = 0;
-  const filters = new WeakMap();
-  const ns = 'http://www.w3.org/2000/svg';
-  function svg(name, attributes) {
-    const node = document.createElementNS(ns, name);
-    for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,value);
-    return node;
+  const springs = new WeakMap();
+  function reset(element) {
+    const spring = springs.get(element);
+    if (!spring) return;
+    cancelAnimationFrame(spring.frame);
+    element.style.scale = spring.original;
+    springs.delete(element);
   }
-  function rise(element, progress, direction, height) {
-    const wave = Math.sin(Math.PI * progress);
-    let entry = filters.get(element);
-    if (wave < .001 || !height) {
-      if (entry) {
-        element.style.filter = entry.previous;
-        entry.filter.remove();
-        filters.delete(element);
+
+  // A fast move stretches the single media face along its travel axis.
+  // Relax once input stops. Its reciprocal cross-axis scale preserves area.
+  function stretch(element, progress, velocity) {
+    if (progress <= 0 || progress >= 1) return reset(element);
+    const target = Math.min(.045, Math.abs(velocity) / 80000) * Math.sin(Math.PI * progress);
+    let spring = springs.get(element);
+    if (!spring) {
+      if (target < .0005) return;
+      spring = {amount:0, original:element.style.scale, last:performance.now()};
+      springs.set(element, spring);
+      function tick(now) {
+        const dt = Math.min(50, Math.max(0, now - spring.last));
+        spring.last = now;
+        const goal = now - spring.updated < 50 ? spring.target : 0;
+        spring.amount += (goal - spring.amount) * (1 - Math.exp(-dt / (goal ? 40 : 85)));
+        if (!goal && spring.amount < .0002) return reset(element);
+        const y = 1 + spring.amount;
+        element.style.scale = (1/y).toFixed(5) + ' ' + y.toFixed(5);
+        spring.frame = requestAnimationFrame(tick);
       }
-      return;
+      spring.frame = requestAnimationFrame(tick);
     }
-    if (!entry) {
-      if (!defs) {
-        defs = svg('svg',{width:0,height:0,'aria-hidden':'true'});
-        defs.style.position='absolute';
-        document.body.append(defs);
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 65;
-        const ctx = canvas.getContext('2d'), data = ctx.createImageData(65,65);
-        for (let y=0;y<65;y++) for (let x=0;x<65;x++) {
-          const index = 4*(y*65+x);
-          data.data[index] = 128;
-          data.data[index+1] = 128 + 126*Math.cos(Math.PI*x/64)*(.35+.65*y/64);
-          data.data[index+3] = 255;
-        }
-        ctx.putImageData(data,0,0);
-        mapURL = canvas.toDataURL();
-      }
-      const id = 'jk-media-rise-'+(++serial);
-      const filter = svg('filter',{id,x:'-2%',y:'-25%',width:'104%',height:'150%','color-interpolation-filters':'sRGB'});
-      const map = svg('feImage',{href:mapURL,x:0,y:'-25%',width:'100%',height:'150%',preserveAspectRatio:'none',result:'offset'});
-      const displacement = svg('feDisplacementMap',{in:'SourceGraphic',in2:'offset',xChannelSelector:'R',yChannelSelector:'G'});
-      filter.append(map,displacement);defs.append(filter);
-      entry = {filter,displacement,previous:element.style.filter};
-      filters.set(element,entry);
-      element.style.filter='url(#'+id+')';
-    }
-    entry.displacement.setAttribute('scale',(direction*wave*height*.34).toFixed(2));
+    spring.target = target;
+    spring.updated = performance.now();
   }
   function animateFlight(element, duration, direction) {
     if (!element || !duration || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const clock = {progress:0}, height=element.offsetHeight;
-    const restore = () => rise(element,0,direction,height);
+    const clock = {progress:0};
     return gsap.to(clock,{progress:1,duration,ease:'none',onUpdate(){
-      rise(element,clock.progress,direction,height);
-    },onComplete:restore,onInterrupt:restore});
+      stretch(element,clock.progress,direction * 1600 / duration);
+    },onComplete:()=>reset(element),onInterrupt:()=>reset(element)});
   }
 
   // Both anchors and the containing block are measured in the same viewport frame.
-  function place(element, from, to, container, progress, media = element) {
+  function place(element, from, to, container, progress, media = element, velocity = 0) {
     const style = element.style;
-    rise(media,progress,from.width < to.width ? 1 : -1,mix(from.height,to.height,progress));
+    stretch(media, progress, velocity);
     style.left = (mix(from.left, to.left, progress) - container.left) + 'px';
     style.top = (mix(from.top, to.top, progress) - container.top) + 'px';
     style.width = mix(from.width, to.width, progress) + 'px';
     style.height = mix(from.height, to.height, progress) + 'px';
   }
 
-  window.JKScrollMediaMotion = Object.freeze({edgeRamp, mix, place, rise, animateFlight});
+  window.JKScrollMediaMotion = Object.freeze({edgeRamp, mix, place, reset, animateFlight});
 })();

@@ -72,29 +72,6 @@
     const center=page.querySelector('[data-work-list-center]');
     if(!center)return;
     const root=center.closest('.projects_wrap');
-    let zoom,previousMedia;
-    function settleThumbnail(){
-      zoom?.kill();
-      previousMedia?.querySelector('.work_list_thumbnail')?.style.removeProperty('--list-thumb-scale');
-      zoom=null;
-    }
-    function updateThumbnail(){
-      const active=center.querySelector('[data-work-list-media][data-work-state="active"]');
-      if(active===previousMedia)return;
-      const changedDuringUse=active && previousMedia?.isConnected && motion.matches &&
-        root.dataset.workMode==='list' && !root.hasAttribute('data-work-switching') &&
-        !document.documentElement.hasAttribute('data-transitioning');
-      settleThumbnail();
-      previousMedia=active;
-      if(!changedDuringUse)return;
-      const image=active.querySelector('.work_list_thumbnail');
-      if(image)zoom=gsap.fromTo(image,{'--list-thumb-scale':1.12},{'--list-thumb-scale':1,duration:1,ease:'expo.out',
-        onComplete:()=>image.style.removeProperty('--list-thumb-scale')});
-    }
-    const thumbnailObserver=new MutationObserver(updateThumbnail);
-    thumbnailObserver.observe(center,{childList:true,subtree:true,attributes:true,attributeFilter:['data-work-state']});
-    updateThumbnail();
-    function reset(){settleThumbnail();}
     function sync(){
       if(root.dataset.workMode!=='list' || !matchMedia("(min-width:62rem)").matches)return;
       const box=center.getBoundingClientRect();
@@ -109,8 +86,7 @@
     const observer=new MutationObserver(sync);
     observer.observe(root,{attributeFilter:['data-work-mode']});observer.observe(center,{childList:true,subtree:true});
     sync();
-    page.addEventListener('click',reset,{signal,capture:true});
-    signal.addEventListener('abort',()=>{observer.disconnect();thumbnailObserver.disconnect();reset();});
+    signal.addEventListener('abort',()=>{observer.disconnect();});
   }
   function editorial(page,signal) {
     const heading=page.querySelector('[data-statement-endings][data-highlight-text]');

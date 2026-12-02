@@ -3,12 +3,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 // Exercise the shared response rather than two copies of its tuning values.
-const fakeNode = () => ({style:{},setAttribute(){},append(){},remove(){}});
-const scrollContext = {window:{},document:{
-  body:fakeNode(),createElementNS:fakeNode,createElement:()=>({
-    getContext:()=>({createImageData:()=>({data:new Uint8ClampedArray(65*65*4)}),putImageData(){}}),toDataURL:()=>'image'
-  })
-}};
+let frameCallback;
+const scrollContext = {window:{}, performance:{now:()=>0},
+  requestAnimationFrame(fn){frameCallback=fn;return 1;},
+  cancelAnimationFrame(){frameCallback=null;}
+};
 vm.runInNewContext(fs.readFileSync('assets/js/core/scroll-media-motion.js', 'utf8'), scrollContext);
 const scrollMotion = scrollContext.window.JKScrollMediaMotion;
 // Moving the page or reversing the scroll must never change a given flight fraction.
@@ -20,14 +19,20 @@ for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
   scrollMotion.place(flight, from, to, root, progress, surface);
   const {transform,...geometry} = flight.style;
   assert.equal(transform,undefined);
-  assert.equal(Boolean(surface.style.filter),progress>0 && progress<1);
+  assert.equal(surface.style.filter,"");
   assert.deepEqual(geometry, {
     left: 80 * progress + 'px', top: 25 + 600 * progress + 'px',
     width: 200 + 400 * progress + 'px', height: 112.5 + 225 * progress + 'px'
   });
 }
 
-assert.equal(surface.style.filter, '', 'The media lands flat');
+scrollMotion.place(flight,from,to,root,.5,surface,12000);
+frameCallback(16);
+const [sx,sy]=surface.style.scale.split(' ').map(Number);
+assert.ok(sy>1 && sy<=1.045 && Math.abs(sx*sy-1)<.0001);
+assert.equal(flight.style.scale,undefined,'The caption wrapper stays undistorted');
+for(let t=32;t<1600 && frameCallback;t+=16) frameCallback(t);
+assert.equal(surface.style.scale,undefined,'A paused flight relaxes at mid-progress');
 
 // Run the actual title-flight controller. Its body-level words must track the
 // navigation fade while their geometry tween is still unfinished.

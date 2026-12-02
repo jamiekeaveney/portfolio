@@ -138,7 +138,6 @@
   transition: none !important;
 }
 
-.work_list_thumbnail { scale: var(--list-thumb-scale, 1); }
 .work_mode_flip_image { scale: 1; }
 :where([data-work-switching]) .work_card_wrap { pointer-events: none !important; }
 

@@ -69,7 +69,7 @@ const initWorkSlider = (() => {
       return (n < 10 ? "0" : "") + n;
     };
     var setStatus = function(s) {
-      root.setAttribute("data-work-status", s);
+      if (root.dataset.workStatus !== s) root.setAttribute("data-work-status", s);
     };
     var isMobile = function() {
       return mq.matches;
@@ -81,7 +81,7 @@ const initWorkSlider = (() => {
       return frozen || transitioning || document.documentElement.hasAttribute("data-transitioning") || document.documentElement.style.overflow === "hidden";
     };
     var track = $("[data-work-track]");
-    const gallerySurface = root.querySelector(".work_gallery_wrap");
+    const galleryMotion = matchMedia("(prefers-reduced-motion:no-preference)");
     var listEl = $("[data-work-list]");
     var listLeft = $('[data-work-list-track="left"]');
     var listRight = $('[data-work-list-track="right"]');
@@ -366,6 +366,8 @@ const initWorkSlider = (() => {
       if (cards.length < 2) return;
       S.pitch = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
       if (!S.pitch) return;
+      S.faces = cards.map(card => card.querySelector(".work_card_thumb"));
+      S.viewport = root.clientWidth;
       var span = S.pitch * N;
       const wrap = gsap.utils.wrap(-span, 0);
       S.wrap = position => wrap(position) - galleryBuffer * S.pitch;
@@ -379,17 +381,30 @@ const initWorkSlider = (() => {
       }
       if (frozen || fading) return;
       if (!S.snap.t) {
-        S.cur += (S.tgt - S.cur) * (1 - Math.pow(1 - .165, Math.min(deltaTime, 50) / 16.667));
-        if (Math.abs(S.tgt - S.cur) < .5) S.cur = S.tgt;
+        S.cur += (S.tgt - S.cur) * (1 - Math.exp(-8 * Math.min(deltaTime, 50) / 1000));
+        if (Math.abs(S.tgt - S.cur) < .02) S.cur = S.tgt;
       }
+      const velocity = (S.cur - (S.lastPosition ?? S.cur)) / Math.max(deltaTime, 1);
+      S.lastPosition = S.cur;
       renderSlide();
+      if (galleryMotion.matches && S.faces && (velocity || S.bending)) {
+        const strength = Math.min(.065, Math.abs(velocity) * .014);
+        S.bending = strength > .0001;
+        const half = S.viewport / 2;
+        S.faces.forEach((face, i) => {
+          if (!face) return;
+          const centre = S.paintedPosition + (i + .5) * S.pitch;
+          const x = (centre - half) / half;
+          const value = S.bending && Math.abs(centre-half) < half+S.pitch
+            ? '1 ' + (1 - strength * Math.max(0, 1-x*x)).toFixed(4) : '';
+          if (face.style.scale !== value) face.style.scale = value;
+        });
+      }
     }
     function renderSlide() {
       if (!S.wrap) return;
       const position = S.wrap(S.cur);
       if (position === S.paintedPosition) return;
-      if (Number.isFinite(S.lastPinchPosition)) globalThis.JKScrollPinch?.moved(S.cur-S.lastPinchPosition, gallerySurface);
-      S.lastPinchPosition=S.cur;
       S.paintedPosition = position;
       track.style.transform = "translate3d(" + position + "px,0,0)";
       var span = S.pitch * N;
@@ -407,6 +422,9 @@ const initWorkSlider = (() => {
     function killSlide() {
       killSnap(S.snap);
       gsap.ticker.remove(slideTick);
+      S.faces?.forEach(face => { if (face) face.style.scale = ""; });
+      S.lastPosition = null;
+      S.bending = false;
     }
     root.addEventListener("keydown", event => {
       if (isMobile() || locked() || fading || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
@@ -624,7 +642,6 @@ const initWorkSlider = (() => {
         if (Math.abs(L.tgt - L.cur) < .5) L.cur = L.tgt;
       }
       const movement=L.cur - (L.paintedValue ?? L.cur);
-      if (movement) globalThis.JKScrollPinch?.moved(movement);
       const direction = Math.sign(movement);
       while (L.cur > L.off0 + L.span) {
         L.cur -= L.span;
