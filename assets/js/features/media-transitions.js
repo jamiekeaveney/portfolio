@@ -500,7 +500,7 @@
       duration: SETTINGS.expandDuration,
       ease: SETTINGS.expandEase
     }, 0);
-    window.JKScrollMediaMotion.animateFlight(oldMedia, SETTINGS.expandDuration, 1);
+    window.JKScrollMediaMotion.animateFlight(oldMedia, SETTINGS.expandDuration, 1, x-from.left+(w-from.width)/2, y-from.top+(h-from.height)/2);
     tl.to(oldMedia, {
       left: to.left,
       top: to.top,
@@ -566,7 +566,7 @@
       return fallbackReturn(current, next, returnY);
     }
     // Land in the exact inner hover frame, then release to native CSS hover at completion.
-        if (!touch && !contextPreview) card?.setAttribute("data-jk-return-hover", "");
+    if (!touch && !contextPreview) card?.setAttribute("data-jk-return-hover", "");
     card?.setAttribute("data-jk-return-measure", "");
     if (work && touch) {
       const r = targetMedia.getBoundingClientRect(), navBottom = document.querySelector(".nav_bar")?.getBoundingClientRect().bottom || 80;
@@ -697,7 +697,7 @@
       duration: .5,
       ease: "power1.out"
     }, .7);
-    window.JKScrollMediaMotion.animateFlight(stage, 1.3, -1);
+    window.JKScrollMediaMotion.animateFlight(stage, 1.3, -1, to.left-from.left+(to.width-from.width)/2, to.top-from.top+(to.height-from.height)/2);
     if (dissolve) tl.to(dissolve, {
       opacity: 1,
       duration: .35,

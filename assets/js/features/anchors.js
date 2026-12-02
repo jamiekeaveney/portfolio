@@ -1,10 +1,9 @@
 /* Shared Lenis anchor owner. Uses the boilerplate's existing Lenis instance; survives Barba swaps. */
 (() => {
   if (window.JKAnchors) return;
-  function scrollToY(y) {
+  function scrollToY(y, duration = .75) {
     const engine = window.JKProject?.lenis() || window.lenis;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = .75;
     if (reduced) {
       if (engine) engine.scrollTo(y, {immediate:true, force:true});
       else window.scrollTo({top:y, behavior:"instant"});
@@ -35,7 +34,7 @@
       if (align === "end") y += r.height - innerHeight;
     }
     y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
-    scrollToY(y);
+    scrollToY(y, selector === "top" ? 1.25 : .75);
   }
   document.addEventListener("click", (event => {
     const el = event.target.closest('[data-anchor-target],a[href="#back-to-top"]');

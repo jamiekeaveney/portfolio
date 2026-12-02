@@ -14,7 +14,7 @@ const scrollMotion = scrollContext.window.JKScrollMediaMotion;
 const from = {left: 70, top: 190, width: 200, height: 112.5};
 const to = {left: 150, top: 790, width: 600, height: 337.5};
 const root = {left: 70, top: 165};
-const flight = {style: {}}, surface = {style:{filter:""}};
+const flight = {style: {}}, effect = {pause(){},cancel(){this.cancelled=true;}}, surface = {style:{filter:""},animate(frames){this.frames=frames; return effect;}};
 for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
   scrollMotion.place(flight, from, to, root, progress, surface);
   const {transform,...geometry} = flight.style;
@@ -28,11 +28,11 @@ for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
 
 scrollMotion.place(flight,from,to,root,.5,surface,12000);
 frameCallback(16);
-const [sx,sy]=surface.style.scale.split(' ').map(Number);
-assert.ok(sy>1 && sy<=1.045 && Math.abs(sx*sy-1)<.0001);
-assert.equal(flight.style.scale,undefined,'The caption wrapper stays undistorted');
+assert.ok(effect.currentTime>1000 && effect.currentTime<=2000);
+assert.notEqual(surface.frames[0].transform,surface.frames[2].transform);
+assert.equal(flight.style.transform,undefined,'The caption wrapper stays undistorted');
 for(let t=32;t<1600 && frameCallback;t+=16) frameCallback(t);
-assert.equal(surface.style.scale,undefined,'A paused flight relaxes at mid-progress');
+assert.ok(effect.cancelled,'A paused flight relaxes at mid-progress');
 
 // Run the actual title-flight controller. Its body-level words must track the
 // navigation fade while their geometry tween is still unfinished.
