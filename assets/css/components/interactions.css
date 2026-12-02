@@ -58,13 +58,15 @@ html.is-lightbox-open,html.is-lightbox-open body{overflow:hidden!important}
 
 @media(min-width:62rem){
  .home_hero_heading,.home_hero_heading [data-wordmark-end]{position:relative}
+ .home_hero_heading{padding-inline-end:.18em}
+ .home_hero_heading [data-wordmark-end]::after{inset-inline-end:-.78em!important}
  .home_hero_heading:not(:has([data-wordmark-end]))::after,
  .home_hero_heading [data-wordmark-end]::after{
    content:"©" / "";
    position:absolute;
-   inset-block-start:.38em;
-   inset-inline-end:.20em;
-   font-size:.12em;
+   inset-block-start:.54em;
+   inset-inline-end:0;
+   font-size:.23em;
    font-weight:var(--_typography---font--primary-medium,500);
    line-height:1;
    letter-spacing:0;

@@ -775,6 +775,10 @@
       }
     }), true);
     barba.hooks.before((d => {
+      if (["back", "forward", "popstate"].includes(d.trigger)) {
+        pair = pending = null;
+        return;
+      }
       const trigger = d.trigger instanceof Element ? d.trigger.closest("a") : null;
       const captured = pending?.page === d.current.container && pending.href === d.next.url.href ? pending : null;
       const mediaSource = captured?.source || (trigger?.matches(".home_card_visual,.home_card_caption,.work_card_link,.work_list_media") ? trigger.closest(".home_card_wrap") || trigger : null);

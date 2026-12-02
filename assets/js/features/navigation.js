@@ -239,6 +239,12 @@
       }
     };
     applyLayout();
+    let projectCount;
+    function renderProjectCount(scope) {
+      if (projectCount == null) return;
+      scope.querySelectorAll('[data-count-display="projects"]').forEach(el => { el.textContent = "(" + projectCount + ")"; });
+    }
+    window.barba?.hooks.beforeEnter(({next}) => renderProjectCount(next.container));
     async function updateProjectCount() {
       const displays = nav.querySelectorAll('[data-count-display="projects"]');
       if (!displays.length) return;
@@ -252,7 +258,8 @@
           const path = new URL(item.textContent.trim(), location.href).pathname.replace(/\/$/, "");
           if (/^\/project\/[^/]+$/.test(path)) paths.add(path);
         }
-        for (const display of displays) display.textContent = "(" + paths.size + ")";
+        projectCount = paths.size;
+        renderProjectCount(document);
       } catch {
         // The number authored in the Navigation component remains visible offline.
       }

@@ -24,7 +24,7 @@
       face.className = 'portrait_flight_image';
       face.removeAttribute('style'); face.alt = '';
       flight.append(face); page.append(flight);
-      let track, frame, tilt = 0;
+      let track, frame;
       function paint(trigger) {
         if (frozen || !trigger) return;
         const p = trigger.progress;
@@ -51,19 +51,15 @@
       }
       track = ScrollTrigger.create({trigger:slot,start:'center center',endTrigger:target,end:'center center',
         onUpdate:paint,onRefresh:afterLayout});
-      function momentum(_,dt) {
-        if (frozen) return;
-        tilt=motion.updateTilt(face,tilt,track.getVelocity(),dt,track.progress);
-      }
       const size = new ResizeObserver(afterLayout);
       size.observe(origin);size.observe(target);
       size.observe(origin.closest('.section_wrap') || slot);
       size.observe(target.parentElement);
       window.addEventListener('resize', afterLayout);
-      gsap.ticker.add(momentum);paint(track);
+      paint(track);
       release=()=>{
         size.disconnect();window.removeEventListener('resize', afterLayout);cancelAnimationFrame(frame);
-        gsap.ticker.remove(momentum);track.kill();flight.remove();
+        track.kill();flight.remove();
         slot.style.removeProperty('width');image.style.removeProperty('visibility');destination.style.removeProperty('visibility');
       };
     }

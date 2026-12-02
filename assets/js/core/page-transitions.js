@@ -202,7 +202,7 @@ function finishLoaderCover(){
   document.dispatchEvent(new CustomEvent('jk:loader-finished'));
 }
 function runPageOnceAnimation(page) {
-  const y=navType==='reload'?getSavedScroll(location.href):0;
+  const y=(navType==='reload'||navType==='back_forward')?getSavedScroll(location.href):0;
   page.dataset.restoreScroll=String(y>0);
   const wrap=document.querySelector('[data-load-wrap]');
   if(!wrap || reducedMotion || navType==='back_forward') {
@@ -291,7 +291,7 @@ function runPageLeaveAnimation(t) {
   const e = document.querySelector("[data-transition-wrap]"), n = e.querySelector("[data-transition-dark]"), r = gsap.timeline({
     onComplete: () => t.remove()
   });
-  return closeMenuIfOpen(), reducedMotion ? r.set(t, {
+  return closeMenuIfOpen(), (reducedMotion || isPopstate) ? r.set(t, {
     autoAlpha: 0
   }) : (r.set(e, {
     zIndex: 2
@@ -321,7 +321,7 @@ function runPageEnterAnimation(t, restoreY) {
     resetPage(t, n);
     if (restoreY > 0) window.JKReveals?.restore(t, n);
   };
-  return reducedMotion ? (e.set(t, {
+  return (reducedMotion || isPopstate) ? (e.set(t, {
     autoAlpha: 1
   }), e.add("pageReady"), e.call(settle, null, "pageReady"), new Promise((t => e.call(t, null, "pageReady")))) : (e.set(t, {
     zIndex: 3

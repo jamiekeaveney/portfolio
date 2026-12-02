@@ -19,17 +19,7 @@ for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
   });
 }
 
-let positive = 0, negative = 0;
-for (let frame = 0; frame < 180; frame++) {
-  positive = scrollMotion.approach(positive, 10000, 1000 / 60);
-  negative = scrollMotion.approach(negative, -10000, 1000 / 60);
-  assert.ok(positive <= scrollMotion.settings.maximumDegrees);
-  assert.equal(negative, -positive, 'Up/down scroll have the same strength');
-}
-assert.ok(positive > 31.99);
-for (let frame = 0; frame < 180; frame++) positive = scrollMotion.approach(positive, 0, 1000 / 60);
-assert.ok(positive < .001, 'The media settles at rest instead of holding a distorted pose');
-assert.equal(scrollMotion.transform(10), 'perspective(43.75rem) rotateX(-6deg) rotateY(10deg)');
+assert.equal(flight.style.transform, undefined, 'Scroll velocity cannot skew the portrait');
 
 // Run the actual title-flight controller. Its body-level words must track the
 // navigation fade while their geometry tween is still unfinished.
