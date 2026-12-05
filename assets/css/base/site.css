@@ -391,6 +391,5 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
 }
 
 
-html[data-theme-status="light"] :is(.is-large-display[data-current-year]){color:#999}
 
 @media(min-width:62rem){[data-case-nav]{mix-blend-mode:normal}.case_nav_count,.case_nav_context{mix-blend-mode:difference;color:#fff}.case_nav_current{color:white}}
