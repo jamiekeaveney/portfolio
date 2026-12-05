@@ -9,16 +9,14 @@
   for (const event of ["wheel","touchstart","pointerdown","keydown"]) {
     window.addEventListener(event,cancelFallback,{passive:true});
   }
-  function scrollToY(y) {
+  function scrollToY(y, duration = y === 0 ? 1.25 : .75) {
     cancelFallback();
     const engine = window.JKProject?.lenis() || window.lenis;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const from = scrollY;
-    const distance = Math.abs(y - from);
-    const duration = Math.min(1.65, .76 + .28 * Math.sqrt(distance / innerHeight));
-    const easing = t => (1 - Math.cos(Math.PI * t)) / 2;
+    const easing = t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
     if (engine) {
-      engine.scrollTo(y,{duration,easing,immediate:reduced});
+      engine.scrollTo(y,{duration,easing,lerp:0,force:true,immediate:reduced});
       return;
     }
     const start = performance.now();

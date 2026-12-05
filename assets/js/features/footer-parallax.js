@@ -36,7 +36,7 @@
         }
         const paint=()=>{
           if(frozen)return;
-          const height=name.offsetHeight,top=stage.getBoundingClientRect().top-(page.hasAttribute?.("data-loader-revealing")?(Number(gsap.getProperty(page,"y"))||0):0);
+          const height=name.offsetHeight,top=stage.getBoundingClientRect().top-((page.hasAttribute?.("data-loader-revealing") || page.hasAttribute?.("data-stack-entering"))?(Number(gsap.getProperty(page,"y"))||0):0);
           if(!height)return;
           const progress=Math.max(0,Math.min(1,(innerHeight-top)/height));
           const offset=-overlap*(1-progress);
@@ -59,7 +59,7 @@
   }
   function freeze(page){states.forEach((s,el)=>{if(page?.contains(el))s.freeze();});}
   function dispose(page){states.forEach((s,el)=>{if(page?.contains(el)){s.dispose();states.delete(el);}});}
-  window.JKFooter={freeze,refresh(page){states.forEach((s,el)=>{if(page?.contains(el))s.refresh();});}};
+  window.JKFooter={prepare:init,freeze,refresh(page){states.forEach((s,el)=>{if(page?.contains(el))s.refresh();});}};
   function boot(){
     if(!window.gsap||!window.ScrollTrigger)return;
     document.addEventListener('jk:loader-prepare',e=>init(e.detail.page));

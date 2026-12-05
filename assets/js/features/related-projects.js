@@ -133,6 +133,7 @@ JKProject.register((s => {
   }, {signal: s.abort.signal});
   function paintProgress() {
     frame = 0;
+    if (s.page.hasAttribute("data-page-leaving")) return;
     const y = scroller.scrollTop;
     const end = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
     const atEnd = end > 0 && end - y <= 2;
@@ -176,6 +177,7 @@ JKProject.register((s => {
     start: "top bottom",
     end: () => "+=" + innerHeight * 1.45,
     onUpdate() {
+      if (s.page.hasAttribute("data-page-leaving")) return;
       const lib = window.JKStickyLibrary;
       if (!lib || getComputedStyle(sticky).position !== "sticky") return;
       const engage = wrap.getBoundingClientRect().top + scrollY;

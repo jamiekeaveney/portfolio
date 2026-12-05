@@ -52,6 +52,7 @@ JKProject.register((s => {
     });
   }
   function followHeader({detail}) {
+    if (page.hasAttribute("data-page-leaving")) return;
     compact = detail.compact;
     if (!busy) sizeHero(JKProject.transitioning ? 0 : detail.duration, detail.ease);
   }

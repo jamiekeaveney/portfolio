@@ -115,7 +115,35 @@ function closeMenuIfOpen() {
   })), !0);
 }
 
+// A fixed Barba container has a different sticky containing block. Keep the
+// visible footer at its measured position while the page itself travels.
+const footerHistory = new Map();
+function readFooterPose(page) {
+  for (const selector of [".case_next_wrap", ".footer_wrap"]) {
+    for (const wrap of page.querySelectorAll(selector)) {
+      const rect = wrap.getBoundingClientRect();
+      if (!rect.height || rect.top >= innerHeight || rect.bottom <= 0) continue;
+      const sticky = wrap.querySelector(".case_next_sticky");
+      return {selector,index:[...page.querySelectorAll(selector)].indexOf(wrap),
+        top:rect.top,gridTop:sticky?.querySelector(".case_index_grid")?.getBoundingClientRect().top,width:innerWidth};
+    }
+  }
+}
+
+function placeFooter(page, pose) {
+  const sticky = page.querySelectorAll(pose.selector)[pose.index]?.querySelector(".case_next_sticky");
+  const grid = sticky?.querySelector(".case_index_grid");
+  if (!grid || pose.gridTop == null || getComputedStyle(sticky).position !== "sticky") return;
+  const priorTop = sticky.style.top, priorPosition = sticky.style.position;
+  sticky.style.position = "relative";
+  sticky.style.top = "0px";
+  sticky.style.top = (pose.gridTop - grid.getBoundingClientRect().top) + "px";
+  return () => {sticky.style.position = priorPosition;sticky.style.top = priorTop;};
+}
+
 function freezeContainer(t) {
+  const pose = readFooterPose(t);
+  t.dataset.pageLeaving = "";
   window.JKFooter?.freeze(t);
   const e = getCurrentScroll();
   lenis && lenis.stop(), gsap.set(t, {
@@ -124,6 +152,7 @@ function freezeContainer(t) {
     left: 0,
     right: 0
   }), window.scrollTo(0, 0);
+  if (pose) placeFooter(t,pose);
 }
 
 function resetPage(t, e) {
@@ -274,7 +303,7 @@ function runPageOnceAnimation(page) {
     .to(bar,{scaleY:0,opacity:0,duration:.4,ease:'sine.inOut'},'revealPage+='+PARALLAX_MOTION.duration)
     .fromTo(page,{y:'12vh'},{y:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,immediateRender:false},'revealPage')
     .fromTo(overlay,{opacity:PARALLAX_MOTION.overlay},{opacity:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage');
-  tl.call(()=>document.dispatchEvent(new Event('jk:nav-reveal')),null,'revealPage+=.85');
+  tl.call(()=>document.dispatchEvent(new Event('jk:nav-reveal')),null,'revealPage+='+PARALLAX_MOTION.duration);
   tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
     .to(splits[0].lines,{yPercent:-125,duration:1,ease:'expo.out'},1.45)
     .add('changeGreeting',1.75)
@@ -313,7 +342,11 @@ function runPageLeaveAnimation(t) {
 }
 
 function runPageEnterAnimation(t, restoreY) {
-  const e = gsap.timeline(), n = restoreY ?? 0;
+  const e = gsap.timeline();
+  let n = restoreY ?? 0;
+  const pose = isPopstate && n > 0 && footerHistory.get(location.href);
+  const wrap = pose && pose.width === innerWidth && t.querySelectorAll(pose.selector)[pose.index];
+  if (wrap) n = Math.max(0,wrap.getBoundingClientRect().top - t.getBoundingClientRect().top - pose.top);
   if (restoreY != null || isPopstate) gsap.set(t, {
     top: -n,
     clipPath: reducedMotion ? "none" : "inset("+n+"px 0 max(0px, calc(100% - "+n+"px - 100dvh)) 0)"
@@ -326,8 +359,11 @@ function runPageEnterAnimation(t, restoreY) {
       if (rect.bottom-origin >= n && rect.top-origin <= n+innerHeight) image.loading='eager';
     }
   }
+  if (wrap) window.JKFooter?.prepare(t);
+  const releaseFooter = wrap && placeFooter(t,pose);
   if (!reducedMotion) t.setAttribute("data-stack-entering","");
   const settle = () => {
+    if (releaseFooter) releaseFooter();
     t.removeAttribute("data-stack-entering");
     gsap.set(t,{clearProps:"clipPath"});
     resetPage(t, n);
@@ -363,6 +399,9 @@ barba.hooks.before((t => {
   closeMenuIfOpen();
   isPopstate = ["popstate", "back", "forward"].includes(t.trigger);
   historyScrollTarget = isPopstate ? getSavedScroll(t.next.url.href) : undefined;
+  const pose = readFooterPose(t.current.container);
+  if (pose) footerHistory.set(t.current.url.href,pose);
+  else footerHistory.delete(t.current.url.href);
   saveScrollPosition(t.current.url.href, getCurrentScroll()),
   freezeContainer(t.current.container), document.documentElement.setAttribute("data-transitioning", "");
   document.documentElement.classList.add("page_shell_transitioning");
@@ -379,7 +418,16 @@ barba.hooks.before((t => {
 })), barba.hooks.enter(t => syncNavState(t.next.url.path)), barba.hooks.afterEnter((t => {
   initAfterEnterFunctions(t.next.container), lenis && (lenis.resize(), lenis.start()), 
   hasScrollTrigger && ScrollTrigger.refresh();
-})), barba.hooks.after((() => {
+})), barba.hooks.after((d => {
+  const pose = isPopstate && historyScrollTarget > 0 && footerHistory.get(d.next.url.href);
+  const wrap = pose && pose.width === innerWidth && d.next.container.querySelectorAll(pose.selector)[pose.index];
+  if (wrap) {
+    const y = Math.max(0,scrollY + wrap.getBoundingClientRect().top - pose.top);
+    window.scrollTo(0,y);
+    lenis?.resize();
+    lenis?.scrollTo(y,{immediate:true,force:true});
+    window.JKFooter?.refresh(d.next.container);
+  }
   isPopstate = false;
   historyScrollTarget = undefined;
   document.documentElement.removeAttribute("data-transitioning");

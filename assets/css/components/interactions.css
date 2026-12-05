@@ -240,10 +240,10 @@ html [data-wf--button--variant="button-large"] .button_main{
 }
 
 @media(min-width:62rem){
-  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_contact{grid-column:4/7}
+  html .nav_wrap:is([data-wf--navigation--variant="top-of-page"],[data-wf--navigation--variant="scrolled"]) .nav_contact{grid-column:5/7}
   html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links{grid-column:7/9}
   html .nav_wrap[data-wf--navigation--variant="top-of-page"] :is(.nav_clock,.theme_toggle_wrap){display:flex;visibility:visible;opacity:1;pointer-events:auto}
-  .case_next_wrap .case_next_sticky{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--_spacing---space--8) + var(--_spacing---space--2))}
+  .case_next_wrap .case_next_sticky{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--_spacing---space--8) + var(--_spacing---space--3))}
 }
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
   html .project_card_visual .work_card_poster{transition-property:width,height}
@@ -317,10 +317,10 @@ html[data-theme-status] .case_nav_context :is(.case_nav_current,.case_nav_back){
 html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_context){opacity:1!important}
 html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_controls .case_nav_link){opacity:var(--case-nav-alpha,1)}
 
-.nav_brand .nav_wordmark{position:relative;width:max-content;padding-inline-end:.34em}
-.nav_brand .nav_wordmark::after{content:"©" / "";position:absolute;inset-block-start:.51em;inset-inline-end:0;font-size:.30em;font-weight:var(--_typography---font--primary-medium,500);line-height:1;letter-spacing:0;pointer-events:none}
+.nav_brand .nav_logo_char:last-child .nav_logo_glyph{padding-inline-end:.42em}
+.nav_brand .nav_logo_char:last-child .nav_logo_glyph::after{content:"©" / "";position:absolute;inset-block-start:.63em;inset-inline-end:0;font-size:.40em;font-weight:var(--_typography---font--primary-medium,500);line-height:1;letter-spacing:0;pointer-events:none}
+.nav_brand .nav_logo_char:last-child .nav_logo_glyph:first-child{position:relative}
 @media(min-width:62rem){
-  html .nav_wrap .nav_contact{grid-column:4/7}
   .nav_contact .nav_role{white-space:nowrap}
 }
 :root{--portfolio-control-fade:.3s ease}
@@ -338,3 +338,8 @@ html .work_nav_button{transition:background-color var(--portfolio-control-fade),
 
 .editorial_overlap{border-top:1px solid var(--_theme---color--border)}
 [data-stack-entering]::before{content:"";position:absolute;inset:0 0 auto;z-index:5;height:1px;background:var(--_theme---color--border);pointer-events:none}
+
+@media(min-width:62rem) and (hover:hover) and (pointer:fine){
+  html .project_card_visual .project_card_action{border-radius:.30em}
+  html .home_card_visual .project_card_action{padding:.65em 1em}
+}

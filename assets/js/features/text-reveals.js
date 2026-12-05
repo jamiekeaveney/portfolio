@@ -349,17 +349,14 @@
     if (navBar && !motion.matches) {
       const startNav = () => navIntro?.play();
       const settleNav = () => { if (motion.matches) navIntro?.progress(1); };
-      // Clip the shared bar, leaving its wordmark glyphs and link rollover masks intact.
       navIntro = gsap.fromTo(navBar, {
-        clipPath: "inset(0% 0% 100% 0%)",
-        visibility: "hidden"
+        autoAlpha: 0
       }, {
-        clipPath: "inset(0% 0% 0% 0%)",
-        visibility: "visible",
+        autoAlpha: 1,
         duration: .6,
         ease: "sine.inOut",
         paused: true,
-        clearProps: "clipPath,visibility",
+        clearProps: "opacity,visibility",
         onComplete() {
           document.removeEventListener("jk:nav-reveal", startNav);
           motion.removeEventListener("change", settleNav);
