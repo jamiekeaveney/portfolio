@@ -340,10 +340,27 @@
   vertical-align: .075em;
   background-color: currentColor;
 }
-:is(.work_nav_counter, .work_nav_number, .case_nav_count, .case_nav_number, .services_number, .process_index, .showreel_text.is-showreel-year, .education_timeline_marker, .cv_number, .cv_date, .nav_project_count, .footer_project_count, .nav_time, .player_time .player_text, .footer_copyright),
+:is(.work_nav_counter, .work_nav_number, .case_nav_count, .case_nav_number, .services_number, .process_index, .showreel_text.is-showreel-year, .education_timeline_marker, .cv_date, .nav_project_count, .footer_project_count, .nav_time, .player_time .player_text, .footer_copyright),
 #services .services_heading_button[data-service-number]::before {
   font-family: var(--portfolio-accent-family);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+}
+
+/* The small and body tiers use Plex. The display tier begins at 1.25rem. */
+body, p, li, figcaption, h6, input, textarea, select,
+:is(.u-text-style-main,.u-text-style-small,.u-text-style-h6,.nav_role,.nav_location,.nav_clock,.nav_menu_track,.nav_mobile_group,.nav_mobile_appearance,.nav_mobile_detail_link,.nav_link_text,.button_text_mask,.loader_messages_mask,.showreel_text,.services_caption,.services_summary,.project_card_details,.project_action_label,.work_controls,.case_cursor,.jk_close_cursor,.case_nav_back,.case_nav_separator,.case_nav_current,.case_description,.case_meta_value,.case_index_card,.case_index_card .case_index_title,.project_hero_deliverables_value,.project_hero_summary,.projects_browser_intro_text,.editorial_hero_subtitle,.editorial_support_title,.editorial_support_copy,.editorial_text_small,.cv_row .cv_role,.cv_description,.cv_stat_copy,.clients_name,.clients_metadata,.faq_toggle,.faq_answer,.footer_editorial_note,.footer_rights,.error_game_control,.split_copy_label) {
+  font-family: var(--portfolio-accent-family);
+}
+:is(h1,h2,h3,h4,h5,.u-text-style-large,.u-text-style-display,.nav_wordmark,.loader_brand,.home_hero_heading,.home_hero_intro_text,.home_intro_heading,.work_display,.services_heading_button,.project_hero_title,.case_index_heading,.editorial_heading,.editorial_hero_title,.clients_heading,.process_panel_title,.education_timeline_heading,.statement_heading,.cv_stat .cv_number,.faq_icon,.marquee_text,.footer_editorial_contact,.footer_contact_link,.error_game_heading,.error_game_poster),
+[data-wf--button--variant="footer-navigation"] .button_text_mask,
+.work_list_label .project_card_details {
+  font-family: var(--_typography---font--primary-family);
+}
+@media (max-width: 61.99rem) {
+  .nav_mobile_row .nav_mobile_link {font-family: var(--_typography---font--primary-family)}
+}
+@media (max-width: 479px) {
+  .home_hero_intro_text {font-family: var(--portfolio-accent-family)}
 }
 </style>
