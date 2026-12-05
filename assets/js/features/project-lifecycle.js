@@ -75,7 +75,7 @@
       if (s.layoutFrame) return;
       s.layoutFrame = requestAnimationFrame(() => {
         s.layoutFrame = 0;
-        if (!page.isConnected || s.busy || document.documentElement.hasAttribute("data-transitioning")) return;
+        if (!page.isConnected || s.busy || s.resizingHero || document.documentElement.hasAttribute("data-transitioning")) return;
         const height = page.offsetHeight;
         if (!forceRefresh && measuredHeight === height) return;
         measuredHeight = height;

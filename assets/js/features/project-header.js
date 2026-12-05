@@ -13,22 +13,33 @@ JKProject.register((s => {
   const featured = s.featured;
   const media = [featured, ...rail.querySelectorAll(".case_media_wrap")].filter(Boolean);
   let compact = document.querySelector(".nav_wrap")?.dataset.navCompact === "true";
-  let heroFlip;
-  function sizeHero() {
-    if (featured) featured.style.width = compact && !s.expanded ? rail.offsetWidth + "px" : "";
+  const opening = featured?.closest(".case_featured");
+  const marker = document.createComment("project opening media");
+  if (opening) {
+    opening.before(marker);
+    rail.prepend(opening);
+  }
+  let heroMotion;
+  function sizeHero(duration = 0, ease = SETTINGS.ease) {
+    if (!featured) return;
+    heroMotion?.kill();
+    const width = compact && !s.expanded ? rail.getBoundingClientRect().width : root.clientWidth;
+    // Animate the box in flow so its aspect ratio reserves the real height on every frame.
+    s.resizingHero = duration > 0;
+    heroMotion = gsap.to(featured, {width, duration, ease, overwrite:"auto", onComplete() {
+      s.resizingHero = false;
+      s.refreshLayout?.(true);
+    }});
+    const visible = compact && !s.expanded;
+    gsap.to(details, {autoAlpha:visible ? 1 : 0, duration:Math.min(duration,.4), overwrite:"auto"});
+    details.inert = !visible;
   }
   function followHeader({detail}) {
     compact = detail.compact;
-    if (!featured || busy) return;
-    heroFlip?.progress(1);
-    const state = Flip.getState(featured);
-    sizeHero();
-    if (detail.duration && !JKProject.transitioning)
-      heroFlip = Flip.from(state, {scale:true, duration:detail.duration, ease:detail.ease});
+    if (!busy) sizeHero(JKProject.transitioning ? 0 : detail.duration, detail.ease);
   }
   sizeHero();
   document.addEventListener("jk:nav-layout", followHeader, {signal:abort.signal});
-  window.addEventListener("resize", sizeHero, {signal:abort.signal});
   if (featured) {
     featured.tabIndex = 0;
     featured.setAttribute("role", "button");
@@ -79,19 +90,13 @@ JKProject.register((s => {
       });
       window.scrollTo(0, savedY);
     };
-    // The details remain in their own grid column at their original width throughout.
-        gsap.to(details, {
-      autoAlpha: expanding ? 0 : 1,
-      duration: SETTINGS.duration,
-      ease: SETTINGS.ease,
-      overwrite: "auto"
-    });
-    heroFlip?.progress(1);
-    const state = Flip.getState(media);
+    const previousWidth = rail.getBoundingClientRect().width;
     s.expanded = expanding;
     root.setAttribute("data-list-grid-view", expanding ? "grid" : "list");
     rail.classList.toggle("case_media_rail_expanded", expanding);
-    sizeHero();
+    const destinationWidth = rail.getBoundingClientRect().width;
+    const duration = JKProject.reduced() ? 0 : SETTINGS.duration;
+    sizeHero(duration);
     featured?.setAttribute("aria-label", label());
     keepScroll();
     details.style.pointerEvents = expanding ? "none" : "";
@@ -99,15 +104,12 @@ JKProject.register((s => {
       toggle.textContent = label();
       toggle.setAttribute("aria-expanded", String(expanding));
     }
-    flip = Flip.from(state, {
-      duration: SETTINGS.duration,
-      ease: SETTINGS.ease,
-      scale: true,
-      nested: true,
+    flip = gsap.fromTo(rail, {width:previousWidth}, {
+      width:destinationWidth,
+      duration,
+      ease:SETTINGS.ease,
       onComplete() {
-        gsap.set(media, {
-          clearProps: "transform,height,borderRadius"
-        });
+        rail.style.removeProperty("width");
         sizeHero();
         JKProject.lenis()?.resize();
         ScrollTrigger.refresh();
@@ -147,7 +149,10 @@ JKProject.register((s => {
   }
   s.cleanups.push((() => {
     flip?.kill();
-    heroFlip?.kill();
+    heroMotion?.kill();
+    if (opening) marker.replaceWith(opening);
+    details.inert = false;
+    rail.style.removeProperty("width");
     if (featured) featured.style.width = "";
     unlock();
     rail.classList.remove("case_media_rail_expanded");

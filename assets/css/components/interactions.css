@@ -58,7 +58,7 @@ html.is-lightbox-open,html.is-lightbox-open body{overflow:hidden!important}
 
 @media(min-width:62rem){
  .home_hero_heading,.home_hero_heading [data-wordmark-end]{position:relative}
- .home_hero_heading{padding-inline-end:.26em}
+ .home_hero_heading{padding-inline-end:.34em}
  .home_hero_heading [data-wordmark-end]::after{inset-inline-end:-.92em!important}
  .home_hero_heading:not(:has([data-wordmark-end]))::after,
  .home_hero_heading [data-wordmark-end]::after{
@@ -211,7 +211,7 @@ html[data-touch-input] :is(.showreel_card,.showreel_wrap):focus-within{outline:n
 
 @media(min-width:62rem){
   .nav_wrap .nav_copyright{position:static;grid-column:10/-1;grid-row:1;justify-self:end;align-self:start;padding-top:.8rem;line-height:var(--_typography---line-height--intro)}
-  body:not(:has(.hero_reel_media)) .nav_copyright::before{content:"© "}
+  .nav_copyright::before{content:"© "}
   .nav_wrap .nav_clock{display:none}
 }
 .case_featured [data-project-lightbox]{display:none}
@@ -223,4 +223,18 @@ html :is(.case_nav_wrap,.case_nav_controls,.case_nav_link,.work_nav_wrap,.work_n
   html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{background:white;border-color:white;color:black}
   html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_aside{color:black}
   html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_aside_background{background:transparent}
+}
+
+@media(min-width:62rem){
+  .home_hero_heading_wrap .home_hero_heading .reveal_line_mask{clip-path:inset(0 -.36em)}
+  .case_media_rail > .case_featured{padding:0;margin:0 0 var(--site--gutter);width:100%}
+  .case_layout:has(.case_media_rail > .case_featured) .case_details{margin-top:0}
+}
+html [data-wf--button--variant="button-large"] .button_main{
+  background:var(--project-control-bg);border-color:transparent;
+  transition:background-color 1s cubic-bezier(.19,1,.22,1),color 1s cubic-bezier(.19,1,.22,1)
+}
+@media(hover:hover){
+  html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{border-color:transparent}
+  html[data-theme-status="light"] [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{background:#111;color:white;border-color:transparent}
 }
