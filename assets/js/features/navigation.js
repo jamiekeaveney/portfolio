@@ -44,6 +44,32 @@
     if (window.JKHeader) return;
     const nav = document.querySelector(".nav_wrap");
     if (!nav) return;
+    const role = nav.querySelector(".nav_role");
+    if (role) role.textContent = "Motion & editing\nfor film and TV";
+    const links = nav.querySelector(".nav_links");
+    const socialSources = nav.querySelectorAll('.nav_mobile_wrap a[href*="linkedin.com/"],.nav_mobile_wrap a[href*="x.com/"]');
+    if (links && socialSources.length) {
+      const socials = links.cloneNode(false);
+      socials.classList.add("nav_desktop_socials");
+      socials.setAttribute("aria-label","Social links");
+      socials.setAttribute("data-nav-fade","");
+      for (const source of socialSources) {
+        const item = links.lastElementChild.cloneNode(true);
+        item.removeAttribute("data-nav-flip");
+        const link = item.querySelector("a");
+        link.href = source.href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.removeAttribute("data-barba-update");
+        link.removeAttribute("aria-current");
+        link.classList.remove("w--current");
+        link.querySelectorAll(".button_text").forEach(text => {
+          text.textContent = source.hostname.endsWith("linkedin.com") ? "LinkedIn" : "Twitter";
+        });
+        socials.append(item);
+      }
+      links.after(socials);
+    }
     const toggle = nav.querySelector("#nav-toggle");
     const panel = nav.querySelector(".nav_mobile_wrap");
     function syncMenu() {
@@ -125,11 +151,12 @@
         yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"sine.inOut"
       }, 0);
       if (lines.length) heroTween.fromTo(lines, {yPercent:0}, {
-        yPercent:-45, duration:.80, stagger:Math.min(.08,.20/Math.max(1,lines.length-1)), ease:"none"
+        yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"sine.inOut"
       }, 0);
       const elements = [...chars, ...lines, ...arrows];
       heroTween.fromTo(elements, {opacity:1}, {opacity:0, duration:1, ease:"none"}, 0);
-      if (arrows.length) heroTween.fromTo(arrows, {y:0}, {y:"-1.5rem",duration:1}, 0);
+      const frames = [...arrows].map(el=>el.querySelector(".scroll_arrow_frame")).filter(Boolean);
+      if (frames.length) heroTween.fromTo(frames, {yPercent:0}, {yPercent:-120,duration:1,ease:"sine.inOut"}, 0);
       seekHeroText(routeY ?? scrollY);
     }
     function moveHero() {

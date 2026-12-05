@@ -71,8 +71,8 @@
 .loader_bar{min-height:0;transition:none;will-change:transform,height;overflow:hidden}
 .loader_brand{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:inherit;color:var(--loader-ink,#fff)}
 .loader_messages{position:absolute;bottom:3.5rem;left:0;width:100%;display:flex;justify-content:center;align-items:center;color:var(--loader-ink,#fff)}
-.loader_messages_message{position:absolute;white-space:nowrap;text-transform:none;padding-bottom:.25em;margin-bottom:-.25em;font-family:var(--_typography---font--primary-family);font-size:var(--_typography---font-size--text-main,1rem);letter-spacing:var(--_typography---letter-spacing--main)}
-.loader_messages_mask{padding-bottom:.25em;margin-bottom:-.25em}
+.loader_messages_message{position:absolute;white-space:nowrap;text-transform:none;line-height:var(--_typography---line-height--small,1.1);font-family:var(--_typography---font--primary-family);font-size:var(--_typography---font-size--text-main,1rem);letter-spacing:var(--_typography---letter-spacing--main)}
+.loader_messages_mask{line-height:inherit;padding-bottom:.08em;margin-bottom:-.08em}
 
 .loader_bar{background:var(--loader-ink,#fff)}
 

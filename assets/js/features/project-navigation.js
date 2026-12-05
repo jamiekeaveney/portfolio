@@ -21,7 +21,7 @@
       // The travelling words are outside the navigation's DOM. Follow its live
       // fade independently of their movement, including a fade begun mid-flight.
       const style = getComputedStyle(nav);
-      const opacity = style.visibility === 'hidden' || style.display === 'none' ? '0' : style.opacity;
+      const opacity = style.visibility === 'hidden' || style.display === 'none' ? '0' : nav.style.opacity || style.opacity;
       pieces.forEach(piece => { piece.node.style.opacity = opacity; });
     }
     function settle() {
@@ -148,6 +148,19 @@
       controls.append(count, prev, next);
       row.append(context, controls);
       bindTitle(page,title,slash);
+      // A translucent parent isolates difference blending. On desktop the fixed
+      // controls receive its fade individually and keep sampling the page below.
+      const fade = new MutationObserver(syncFade);
+      function syncFade() {
+        const alpha = nav.style.opacity || "1";
+        if (nav.style.getPropertyValue("--case-nav-alpha") !== alpha)
+          nav.style.setProperty("--case-nav-alpha",alpha);
+      }
+      syncFade();
+      fade.observe(nav,{attributes:true,attributeFilter:["style"]});
+      const cleanupTitle = flights.get(page);
+      flights.set(page,()=>{fade.disconnect();cleanupTitle?.();});
+
       order().then((paths => {
         const idx = paths.indexOf(location.pathname);
         if (idx >= 0) {

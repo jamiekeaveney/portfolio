@@ -364,42 +364,16 @@
     const deferredSections = !matchMedia("(min-width:62rem)").matches ? [...next.querySelectorAll('.case_section')] : [];
     if (deferredSections.length) gsap.set(deferredSections, {autoAlpha:0});
     const to = media.getBoundingClientRect(), actualVideo = media.querySelector(".media_preview video") || media.querySelector("video");
-    let video, videoParent, videoSibling, videoStyle, videoClass, ready = false;
-    if (actualVideo) {
-      video = actualVideo;
-      videoParent = video.parentNode;
-      videoSibling = video.nextSibling;
-      videoStyle = video.getAttribute("style");
-      videoClass = video.className;
-      oldMedia.prepend(video);
-      video.className = "case_index_video";
-      video.muted = true;
-      video.playsInline = true;
-      const previewSource = portfolioPreviewSource(video);
-      if (!video.getAttribute("src") && previewSource) video.src = previewSource;
-      video.preload = "auto";
-      const matchTime = () => {
-        try {
-          if (source.urls?.[0] === (video.currentSrc || video.src) && source.times[0] > 0) video.currentTime = source.times[0];
-        } catch {}
-      };
-      if (video.readyState >= 1) matchTime(); else video.addEventListener("loadedmetadata", matchTime, {
-        once: true
-      });
-      const showFrame = () => {
-        ready = true;
-        if ((heldFrame || image) && oldMedia.isConnected) gsap.to(heldFrame || image, {
-          opacity: 0,
-          duration: SETTINGS.posterFadeDuration,
-          ease: SETTINGS.posterEase,
-          overwrite: true
-        });
-      };
-      video.play().then((() => {
-        if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(showFrame); else if (video.readyState >= 2) requestAnimationFrame(showFrame); else video.addEventListener("loadeddata", showFrame, {
-          once: true
-        });
-      })).catch((() => {}));
+    // Decode the destination film in its permanent player. Moving a playing
+    // video between parents can discard its composited frame on the handoff.
+    if (actualVideo && !navigator.connection?.saveData) {
+      const url = portfolioPreviewSource(actualVideo);
+      if (url && !actualVideo.getAttribute("src")) actualVideo.src = url;
+      if (url) actualVideo.play().then(() => {
+        const ready = () => actualVideo.setAttribute("data-preview-frame","");
+        if (actualVideo.requestVideoFrameCallback) actualVideo.requestVideoFrameCallback(ready);
+        else if (actualVideo.readyState >= 2) ready();
+      }).catch(() => {});
     }
     gsap.set(media, {
       autoAlpha: 0
@@ -424,25 +398,27 @@
         ease: SETTINGS.resolveEase
       },
       onComplete() {
-        if (video) {
-          videoParent.insertBefore(video, videoSibling?.parentNode === videoParent ? videoSibling : null);
-          video.className = videoClass;
-          if (videoStyle === null) video.removeAttribute("style"); else video.setAttribute("style", videoStyle);
-          if (!ready && image) {
-            const poster = image.cloneNode(true);
-            poster.className = "case_index_image";
-            media.append(poster);
-            const removePoster = () => gsap.to(poster, {
-              opacity: 0,
-              duration: SETTINGS.posterCleanupDuration,
-              onComplete: () => poster.remove()
-            });
-            if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(removePoster); else video.addEventListener("loadeddata", removePoster, {
-              once: true
-            });
-          }
+        if (next.parentNode !== parent) parent.append(next);
+        // Keep the frame the visitor actually saw on top until the permanent
+        // player has a decoded frame, or its own poster is needed as fallback.
+        const handoff = heldFrame || image;
+        if (handoff) {
+          handoff.removeAttribute("style");
+          handoff.className = "case_handoff_frame";
+          media.append(handoff);
+          let timer, observer;
+          const dissolve = () => {
+            clearTimeout(timer);
+            observer?.disconnect();
+            gsap.to(handoff,{opacity:0,duration:SETTINGS.posterCleanupDuration,
+              ease:SETTINGS.posterEase,onComplete:()=>handoff.remove()});
+          };
+          if (actualVideo && !actualVideo.hasAttribute("data-preview-frame") && !actualVideo.error) {
+            observer = new MutationObserver(dissolve);
+            observer.observe(actualVideo,{attributes:true,attributeFilter:["data-preview-frame"]});
+            timer = setTimeout(dissolve,1500);
+          } else dissolve();
         }
-        parent.append(next);
         current.remove();
         stage.remove();
         gsap.set([ media, hero ], {
