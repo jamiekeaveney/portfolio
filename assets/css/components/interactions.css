@@ -238,3 +238,27 @@ html [data-wf--button--variant="button-large"] .button_main{
   html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{border-color:transparent}
   html[data-theme-status="light"] [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{background:#111;color:white;border-color:transparent}
 }
+
+@media(min-width:62rem){
+  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_contact{grid-column:4/7}
+  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links{grid-column:7/10}
+  html .nav_wrap[data-wf--navigation--variant="top-of-page"] :is(.nav_clock,.theme_toggle_wrap){display:flex;visibility:visible;opacity:1;pointer-events:auto}
+  .case_next_wrap .case_next_sticky{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:var(--_spacing---space--8)}
+}
+@media(min-width:62rem) and (hover:hover) and (pointer:fine){
+  html .project_card_visual .work_card_poster{transition-property:width,height}
+  [data-work-switching] .work_list_center{pointer-events:none}
+  [data-work-switching] .work_list_center .work_card_poster{width:100%!important;height:100%!important;translate:none;transition:none}
+  [data-work-switching] .work_list_center .project_card_action{visibility:hidden!important}
+}
+.cv_row .cv_hover_tile{background:var(--project-control-bg);opacity:1}
+html .statement_inner{mix-blend-mode:difference;color:#fff}
+html[data-theme-status] .statement_inner [data-highlight-text]{color:#fff!important;mix-blend-mode:normal}
+.statement_sticky{background-color:var(--_theme---color--background)}
+@media(min-width:62rem) and (prefers-reduced-motion:no-preference){
+  [data-horizontal-section] .process_overlay{display:block;background:var(--portfolio-parallax-shade)}
+  html .footer_main::after,html[data-theme-status] .footer_main::after{background:var(--portfolio-parallax-shade)}
+}
+
+:root{--portfolio-parallax-shade:#141414}
+html [data-transition-dark],html .loader_reveal_overlay,html .page_shell[data-theme-status="light"] .loader_reveal_overlay{background:var(--portfolio-parallax-shade)}

@@ -111,13 +111,7 @@ JKProject.register((s => {
     e?.preventDefault();
     if (fired || document.documentElement.hasAttribute("data-transitioning")) return;
     if (new URL(card.href).pathname === location.pathname) {
-      JKProject.lenis()?.scrollTo(0, {
-        duration: SETTINGS.returnTopDuration
-      });
-      if (!JKProject.lenis()) window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
+      window.JKAnchors.scrollToY(0);
       return;
     }
     fired = true;

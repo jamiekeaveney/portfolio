@@ -26,13 +26,30 @@ JKProject.register((s => {
     const width = compact && !s.expanded ? rail.getBoundingClientRect().width : root.clientWidth;
     // Animate the box in flow so its aspect ratio reserves the real height on every frame.
     s.resizingHero = duration > 0;
-    heroMotion = gsap.to(featured, {width, duration, ease, overwrite:"auto", onComplete() {
-      s.resizingHero = false;
-      s.refreshLayout?.(true);
-    }});
     const visible = compact && !s.expanded;
-    gsap.to(details, {autoAlpha:visible ? 1 : 0, duration:Math.min(duration,.4), overwrite:"auto"});
-    details.inert = !visible;
+    const clearance = details.getBoundingClientRect().left - featured.getBoundingClientRect().left;
+    let revealed = false;
+    gsap.killTweensOf(details, "opacity,visibility");
+    function reveal() {
+      if (!visible || revealed) return;
+      revealed = true;
+      details.inert = false;
+      gsap.to(details,{autoAlpha:1,duration:duration ? .38 : 0,overwrite:"auto"});
+    }
+    if (!visible) {
+      details.inert = true;
+      gsap.to(details,{autoAlpha:0,duration:Math.min(duration,.28),overwrite:"auto"});
+    }
+    heroMotion = gsap.to(featured, {width, duration, ease, overwrite:"auto",
+      onUpdate() {
+        if (parseFloat(featured.style.width) <= clearance) reveal();
+      },
+      onComplete() {
+        reveal();
+        s.resizingHero = false;
+        s.refreshLayout?.(true);
+      }
+    });
   }
   function followHeader({detail}) {
     compact = detail.compact;
@@ -151,6 +168,7 @@ JKProject.register((s => {
     flip?.kill();
     heroMotion?.kill();
     if (opening) marker.replaceWith(opening);
+    gsap.killTweensOf(details, "opacity,visibility");
     details.inert = false;
     rail.style.removeProperty("width");
     if (featured) featured.style.width = "";

@@ -3,7 +3,7 @@
     compactAfter: 64,
     expandBefore: 24,
     desktopWidth: 992,
-    heroExitViewportFraction: .4,
+    heroExitViewportFraction: .5,
     layoutDuration: .95,
     layoutEase: "case-two-step",
     layoutCurve: "0.625, 0.05, 0, 1",
@@ -44,13 +44,6 @@
     if (window.JKHeader) return;
     const nav = document.querySelector(".nav_wrap");
     if (!nav) return;
-    const details = nav.querySelector('.nav_clock')?.parentElement;
-    if (details) {
-      const year=document.createElement('span');
-      year.className='nav_copyright';
-      year.textContent=String(new Date().getFullYear());
-      details.append(year);
-    }
     const toggle = nav.querySelector("#nav-toggle");
     const panel = nav.querySelector(".nav_mobile_wrap");
     function syncMenu() {
@@ -109,7 +102,7 @@
         wordmark.append(mask);
       }));
     }
-    let heroTween, arrowTween;
+    let heroTween;
     let heroPage = document.querySelector('[data-barba="container"]');
     function seekHeroText(y) {
       if (!heroTween) return;
@@ -127,30 +120,20 @@
       const lines = heroPage.querySelectorAll("[data-home-intro-exit] .hero_scroll_line");
       if (!chars.length && !lines.length) return;
       heroTween = gsap.timeline({paused:true, defaults:{duration:SETTINGS.layoutDuration, ease:"none"}});
-      // Keep the wordmark's original 1.05s scrubbed span. Each successive
-      // letter now starts later while the paragraph keeps its own timing.
+      const arrows = heroPage.querySelectorAll("[data-home-arrow-exit],.section_wrap.is-home-hero .scroll_arrow_mask");
       if (chars.length) heroTween.fromTo(chars, {yPercent:0}, {
-        yPercent:-120, duration:.85, stagger:{amount:.20}, ease:"sine.inOut"
+        yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"sine.inOut"
       }, 0);
-      if (lines.length) {
-        const stagger = parseFloat(lines[0].closest("[data-home-intro-exit]").dataset.linesStagger) ||
-          parseFloat(getComputedStyle(root).getPropertyValue("--motion-line-stagger")) || .1;
-        heroTween.fromTo(lines, {yPercent:0}, {yPercent:-120, stagger}, 0);
-      }
+      if (lines.length) heroTween.fromTo(lines, {yPercent:0}, {
+        yPercent:-120, duration:.70, stagger:{amount:.30}, ease:"sine.inOut"
+      }, 0);
+      const elements = [...chars, ...lines, ...arrows];
+      heroTween.fromTo(elements, {opacity:1}, {opacity:0, duration:1, ease:"none"}, 0);
+      if (arrows.length) heroTween.fromTo(arrows, {y:0}, {y:"-1.5rem",duration:1}, 0);
       seekHeroText(routeY ?? scrollY);
     }
-    function moveHeroArrow(hidden, immediate = false) {
-      const arrows = heroPage?.querySelectorAll("[data-home-arrow-exit],.section_wrap.is-home-hero .scroll_arrow_mask");
-      if (!arrows?.length || !window.gsap) return;
-      if (innerWidth < SETTINGS.desktopWidth) { hidden = false; immediate = true; }
-      arrowTween?.kill();
-      if (window.CustomEase) CustomEase.create(SETTINGS.layoutEase, SETTINGS.layoutCurve);
-      arrowTween = gsap.to(arrows, {y:hidden ? "-1.5rem" : 0, autoAlpha:hidden ? 0 : 1,
-        duration:immediate ? 0 : .3, ease:SETTINGS.layoutEase, overwrite:true});
-    }
-    function moveHero(hidden, immediate) {
+    function moveHero() {
       refreshHeroText();
-      moveHeroArrow(hidden, immediate);
     }
     let routeY = null;
     let compact = scrollY > SETTINGS.compactAfter, desktop = innerWidth >= SETTINGS.desktopWidth, tween, groupReveal, locked = false;
@@ -181,7 +164,6 @@
       const state = animate ? Flip.getState(moving) : null;
       document.dispatchEvent(new CustomEvent('jk:nav-layout',{detail:{compact:next,fadeDuration:SETTINGS.fadeDuration,duration:animate?(options.duration??SETTINGS.layoutDuration):0,ease:options.ease??SETTINGS.layoutEase}}));
       compact = next;
-      moveHeroArrow(next, immediate);
       applyLayout(animate && next);
       if (!animate) {
         applyLayout();
@@ -302,7 +284,6 @@
       routeY = typeof getCurrentScroll === "function" ? getCurrentScroll() : scrollY;
       heroTween?.kill();
       heroTween = null;
-      arrowTween?.pause();
       heroPage = null;
       return freeze(page);
     };

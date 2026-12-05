@@ -75,9 +75,9 @@
 .work_list_col {
   --work-list-mask: linear-gradient(
     to bottom,
-    transparent calc(var(--list-midpoint, 50%) - var(--work-mask-half)),
+    transparent calc(var(--list-midpoint, 50%) - var(--list-thumb-half,var(--work-mask-half))),
     #000 var(--list-midpoint, 50%),
-    transparent calc(var(--list-midpoint, 50%) + var(--work-mask-half))
+    transparent calc(var(--list-midpoint, 50%) + var(--list-thumb-half,var(--work-mask-half)))
   );
   -webkit-mask-image: var(--work-list-mask);
   mask-image: var(--work-list-mask);

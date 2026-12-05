@@ -846,6 +846,7 @@ const initWorkSlider = (() => {
         const midpoint=r.top-host.top+r.height/2;
         listCenter.style.top=midpoint+'px';
         listEl.style.setProperty('--list-midpoint',midpoint+'px');
+        listEl.style.setProperty('--list-thumb-half',r.height/2+'px');
         L.align=midpoint-L.rowH/2;
       }
       if(saved===null)gallery.removeAttribute('style');else gallery.setAttribute('style',saved);
@@ -931,19 +932,28 @@ const initWorkSlider = (() => {
         borderRadius: getComputedStyle(source).borderRadius,
         pointerEvents: "none"
       });
+      const galleryOut = mode === "slide";
+      const peers = galleryOut ? $$(".work_card_wrap", track).filter(el => !el.contains(source)) : [];
+      function peerShift(el, anchor) {
+        const r = el.getBoundingClientRect();
+        return Math.sign((r.left + r.width / 2) - (anchor.left + anchor.width / 2)) * r.width * .32;
+      }
       const outgoing = mode === "list" ? [ listLeft, listRight, numLeft, numRight ] : $$(".work_card_wrap", track);
       gsap.set(visualLayers(source), {
         visibility: "hidden"
       });
       modeTarget = source;
-      modeTween = gsap.timeline().to(outgoing, {
+      modeTween = gsap.timeline();
+      if (peers.length) modeTween.to(peers, {x:(_,el)=>peerShift(el,rect),duration:.3,ease:"power2.in"},0);
+      modeTween.to(outgoing, {
         autoAlpha: 0,
         duration: .3,
         ease: "power1.out"
-      }).call((() => {
+      },0).call((() => {
         gsap.set([ ...visualLayers(source), ...outgoing ], {
           clearProps: "opacity,visibility"
         });
+        if (peers.length) gsap.set(peers,{clearProps:"transform"});
         applyMode(next);
         killSlide();
         killList();
@@ -959,6 +969,8 @@ const initWorkSlider = (() => {
           visibility: "hidden"
         });
         const content = mode === "list" ? [ listLeft, listRight, numLeft, numRight ] : [ ...$$(".work_card_wrap", track).filter((el => !el.contains(target))), ...$$(".work_card_meta", target.closest(".work_card_wrap")) ];
+        const entering = mode === "slide" ? content.filter(el=>el.matches(".work_card_wrap")) : [];
+        if (entering.length) gsap.set(entering,{x:(_,el)=>peerShift(el,to)});
         gsap.set(content, {
           autoAlpha: 0
         });
@@ -969,6 +981,7 @@ const initWorkSlider = (() => {
             gsap.set(content, {
               clearProps: "opacity,visibility"
             });
+            if (entering.length) gsap.set(entering,{clearProps:"transform"});
             cancelModeFlip();
             resume();
           }
@@ -983,7 +996,9 @@ const initWorkSlider = (() => {
           autoAlpha: 1,
           duration: .65,
           ease: "expo.out"
-        }, .3).set(visualLayers(target),{clearProps:'visibility'},1);
+        }, .3);
+        if (entering.length) modeContentTween.to(entering,{x:0,duration:.7,ease:"expo.out"},.3);
+        modeContentTween.set(visualLayers(target),{clearProps:'visibility'},1);
       }));
     }
     viewBtns.forEach((function(button) {
