@@ -317,4 +317,32 @@
     background:var(--control-solid);color:var(--control-solid-ink);
   }
 }
+
+/* Editorial accents: section markers, quieter directory labels and project folios. */
+:root {
+  --portfolio-accent-family: "IBM Plex Mono", ui-monospace, monospace;
+  --portfolio-accent-size: clamp(.75rem, .68rem + .16vw, .875rem);
+}
+:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_details_label, .case_index_eyebrow, .footer_eyebrow) {
+  font-family: var(--portfolio-accent-family);
+  font-size: var(--portfolio-accent-size);
+  font-weight: 500;
+  letter-spacing: .065em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_index_eyebrow)::before {
+  content: "";
+  display: inline-block;
+  inline-size: .55em;
+  block-size: .55em;
+  margin-inline-end: .7em;
+  vertical-align: .075em;
+  background-color: currentColor;
+}
+:is(.work_nav_counter, .work_nav_number, .case_nav_count, .case_nav_number) {
+  font-family: var(--portfolio-accent-family);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
 </style>
