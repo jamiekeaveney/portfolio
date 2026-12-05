@@ -272,10 +272,10 @@
 .nav_wrap .nav_desktop_socials { display:none; }
 .nav_social_link { display:inline-flex; color:inherit; text-decoration:none; }
 .nav_social_mask { display:block; position:relative; overflow:hidden; line-height:inherit; }
-.nav_social_label { display:block; transition:transform 1s cubic-bezier(.19,1,.22,1); }
+.nav_social_mask > span { display:block; transition:transform 1s cubic-bezier(.19,1,.22,1); }
 .nav_social_repeat { position:absolute; top:100%; left:0; white-space:nowrap; }
-.nav_social_link:is(:hover,:focus-visible) .nav_social_label { transform:translateY(-100%); }
-@media(prefers-reduced-motion:reduce) { .nav_social_label { transition:none; } }
+.nav_social_link:is(:hover,:focus-visible) .nav_social_mask > span { transform:translateY(-100%); }
+@media(prefers-reduced-motion:reduce) { .nav_social_mask > span { transition:none; } }
 @media(min-width:62rem) {
   .nav_role { white-space:nowrap; }
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_desktop_socials {
@@ -294,4 +294,26 @@
 .hero_reel_media .showreel_media {flex:1 1 auto;min-height:0;width:100%;height:100%}
 .showreel_stage > .showreel_poster {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 [data-mini-showreel-status="not-active"] .player_wrap.is-showreel {opacity:0;pointer-events:none}
+
+/* Keep the same resting fills in the authoring canvas, before theme initialisation. */
+:root:not([data-theme-status]) {
+  --control-glass:rgb(34 34 34 / 65%);
+  --control-solid:white;
+  --control-solid-ink:#111;
+}
+:root:not([data-theme-status]):is(.u-theme-light,:has(body.u-theme-light)) {
+  --control-glass:rgb(227 227 223 / 67%);
+  --control-solid:#111;
+  --control-solid-ink:white;
+}
+:root:not([data-theme-status]) :is([data-wf--button--variant="button-large"] .button_main,.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link) {
+  background:var(--control-glass);color:var(--_theme---color--foreground);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+:root:not([data-theme-status]) .cv_row .cv_hover_tile {background:var(--control-glass);opacity:1}
+@media(hover:hover) {
+  :root:not([data-theme-status]) :is([data-wf--button--variant="button-large"]:hover .button_main,.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover) {
+    background:var(--control-solid);color:var(--control-solid-ink);
+  }
+}
 </style>
