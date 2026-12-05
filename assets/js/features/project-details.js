@@ -27,7 +27,7 @@ JKProject.register((s => {
     duration: SETTINGS.followDuration,
     ease: SETTINGS.ease
   });
-  const media = [ ...s.rail.querySelectorAll(".case_media_wrap") ];
+  const media = [s.featured, ...s.rail.querySelectorAll(".case_media_wrap")].filter(Boolean);
   let pointer = JKProject.pointer || {
     x: innerWidth / 2,
     y: innerHeight / 2,
@@ -57,7 +57,7 @@ JKProject.register((s => {
   function tick() {
     pointer = JKProject.pointer || pointer;
     const hit = pointer.known ? document.elementFromPoint(pointer.x, pointer.y)?.closest(".case_media_wrap") : null;
-    const show = !!hit && s.rail.contains(hit) && s.ready && !!s.toggleMedia && !JKProject.transitioning && !document.querySelector('[data-mini-showreel-status="active"][data-mini-showreel-player]') && !document.documentElement.hasAttribute("data-transitioning");
+    const show = !!hit && (s.rail.contains(hit) || hit === s.featured) && s.ready && !!s.toggleMedia && !JKProject.transitioning && !document.querySelector('[data-mini-showreel-status="active"][data-mini-showreel-player]') && !document.documentElement.hasAttribute("data-transitioning");
     text.textContent = s.cursorLabel?.() || SETTINGS.label;
     x(pointer.x + 18);
     y(pointer.y + 22);

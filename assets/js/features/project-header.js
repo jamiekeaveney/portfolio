@@ -10,7 +10,36 @@ JKProject.register((s => {
   const {page: page, root: root, rail: rail, details: details, first: first, toggle: toggle, abort: abort} = s;
   if (!first || innerWidth < SETTINGS.minimumWidth || matchMedia("(pointer:coarse)").matches) return;
   let flip, busy = false, unlock = () => {};
-  const media = [ ...rail.querySelectorAll(".case_media_wrap") ];
+  const featured = s.featured;
+  const media = [featured, ...rail.querySelectorAll(".case_media_wrap")].filter(Boolean);
+  let compact = document.querySelector(".nav_wrap")?.dataset.navCompact === "true";
+  let heroFlip;
+  function sizeHero() {
+    if (featured) featured.style.width = compact && !s.expanded ? rail.offsetWidth + "px" : "";
+  }
+  function followHeader({detail}) {
+    compact = detail.compact;
+    if (!featured || busy) return;
+    heroFlip?.progress(1);
+    const state = Flip.getState(featured);
+    sizeHero();
+    if (detail.duration && !JKProject.transitioning)
+      heroFlip = Flip.from(state, {scale:true, duration:detail.duration, ease:detail.ease});
+  }
+  sizeHero();
+  document.addEventListener("jk:nav-layout", followHeader, {signal:abort.signal});
+  window.addEventListener("resize", sizeHero, {signal:abort.signal});
+  if (featured) {
+    featured.tabIndex = 0;
+    featured.setAttribute("role", "button");
+    featured.setAttribute("aria-label", SETTINGS.compactLabel);
+    featured.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        change();
+      }
+    }, {signal:abort.signal});
+  }
   const label = () => s.expanded ? SETTINGS.expandedLabel : SETTINGS.compactLabel;
   s.cursorLabel = label;
   const change = () => {
@@ -57,10 +86,13 @@ JKProject.register((s => {
       ease: SETTINGS.ease,
       overwrite: "auto"
     });
+    heroFlip?.progress(1);
     const state = Flip.getState(media);
     s.expanded = expanding;
     root.setAttribute("data-list-grid-view", expanding ? "grid" : "list");
     rail.classList.toggle("case_media_rail_expanded", expanding);
+    sizeHero();
+    featured?.setAttribute("aria-label", label());
     keepScroll();
     details.style.pointerEvents = expanding ? "none" : "";
     if (toggle) {
@@ -74,8 +106,9 @@ JKProject.register((s => {
       nested: true,
       onComplete() {
         gsap.set(media, {
-          clearProps: "transform,width,height,borderRadius"
+          clearProps: "transform,height,borderRadius"
         });
+        sizeHero();
         JKProject.lenis()?.resize();
         ScrollTrigger.refresh();
         keepScroll();
@@ -114,6 +147,8 @@ JKProject.register((s => {
   }
   s.cleanups.push((() => {
     flip?.kill();
+    heroFlip?.kill();
+    if (featured) featured.style.width = "";
     unlock();
     rail.classList.remove("case_media_rail_expanded");
     details.style.pointerEvents = "";

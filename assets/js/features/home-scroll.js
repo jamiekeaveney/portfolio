@@ -11,18 +11,17 @@
     const destination = page.querySelector('.hero_reel_destination[data-flip-element="wrapper"]');
     const end = page.querySelector('[data-flip-element="end"]');
     if (!target || !destination || !end) return;
-    const surface = target.querySelector(".showreel_media");
     const originalStyle = target.getAttribute("style");
     const staticMedia = matchMedia("(max-width: 61.9375rem), (prefers-reduced-motion: reduce)");
     const fade = [ ...page.querySelectorAll("[data-flip-fade]") ].filter((el => !el.matches("[data-home-scroll],[data-home-intro-exit],[data-home-arrow-exit],.scroll_arrow_mask") && !el.querySelector("[data-home-scroll],[data-home-intro-exit],[data-home-arrow-exit],.scroll_arrow_mask")));
     let track, refreshFrame, suspended = false;
-    const restore = () => {motion.reset(surface || target); if(originalStyle === null) target.removeAttribute("style"); else target.setAttribute("style", originalStyle);};
+    const restore = () => {if(originalStyle === null) target.removeAttribute("style"); else target.setAttribute("style", originalStyle);};
     function paint(trigger) {
       if (suspended || !trigger) return;
       const from = home.getBoundingClientRect();
       const to = destination.getBoundingClientRect();
       const container = target.offsetParent?.getBoundingClientRect() || from;
-      motion.place(target, from, to, container, trigger.progress, surface || target, trigger.getVelocity());
+      motion.place(target, from, to, container, trigger.progress);
       if (fade.length) gsap.set(fade, {autoAlpha: Math.max(0, 1 - trigger.progress / .4)});
     }
     function afterRefresh(trigger) {
@@ -55,7 +54,6 @@
       suspend() {
         suspended = true;
         track?.disable(false);
-        motion.reset(surface || target);
       },
       resume() {
         suspended = false;

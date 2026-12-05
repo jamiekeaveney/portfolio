@@ -6,6 +6,10 @@ if(!root||mounted.has(root))return;
 const abort=new AbortController();
 const page=root.closest('[data-barba="container"]')||nativeWindow.document;
 const owner=root.closest('[data-project-lightbox]');
+if(owner && root.closest('.case_featured')){
+  owner.remove();
+  return;
+}
 const home=root.closest('.hero_reel_media');
 if(home){
   const media=root.querySelector('.showreel_media');
@@ -510,7 +514,6 @@ function initMiniShowreelPlayer() {
         focusable()[0]?.focus({preventScroll:true});
       }
     };
-    nativeWindow.JKScrollMediaMotion?.animateFlight(pw.querySelector('.showreel_stage'), duration, root.dataset.lightboxPhase === 'closing' ? -1 : 1);
     Flip.from(state, {
       duration: duration,
       ease: ease,
@@ -536,7 +539,6 @@ function initMiniShowreelPlayer() {
     if (lb) lb.style.zIndex = String(zIndex);
     if (pw) pw.style.zIndex = String(zIndex);
 
-    nativeWindow.JKScrollMediaMotion?.animateFlight(pw.querySelector('.showreel_stage'), duration, root.dataset.lightboxPhase === 'closing' ? -1 : 1);
     Flip.from(state, {
       duration: duration,
       ease: ease,

@@ -44,13 +44,11 @@
     if (window.JKHeader) return;
     const nav = document.querySelector(".nav_wrap");
     if (!nav) return;
-    const descriptor = nav.querySelector('.nav_role');
-    if (descriptor) descriptor.textContent = 'Motion design and editing for film and entertainment.';
     const details = nav.querySelector('.nav_clock')?.parentElement;
     if (details) {
       const year=document.createElement('span');
       year.className='nav_copyright';
-      year.textContent='© '+new Date().getFullYear();
+      year.textContent=String(new Date().getFullYear());
       details.append(year);
     }
     const toggle = nav.querySelector("#nav-toggle");

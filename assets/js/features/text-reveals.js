@@ -97,7 +97,7 @@
         tween: null
       };
       s.entries.push(entry);
-      const mode = el.dataset.split, effect = el.dataset.revealEffect || "fade";
+      const mode = el.dataset.split, effect = el.matches("[data-case-nav]") ? "fade" : el.dataset.revealEffect || "fade";
       if (mode && window.SplitText) {
         const prepareSplit = () => {
           s.splits.push(SplitText.create(el, {

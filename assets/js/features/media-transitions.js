@@ -362,7 +362,7 @@
     // This avoids exposing its fixed-container layout during the mobile handoff.
     const deferredSections = !matchMedia("(min-width:62rem)").matches ? [...next.querySelectorAll('.case_section')] : [];
     if (deferredSections.length) gsap.set(deferredSections, {autoAlpha:0});
-    const to = media.getBoundingClientRect(), actualVideo = media.querySelector(".showreel_poster") || media.querySelector("video");
+    const to = media.getBoundingClientRect(), actualVideo = media.querySelector(".media_preview video") || media.querySelector("video");
     let video, videoParent, videoSibling, videoStyle, videoClass, ready = false;
     if (actualVideo) {
       video = actualVideo;
@@ -500,7 +500,6 @@
       duration: SETTINGS.expandDuration,
       ease: SETTINGS.expandEase
     }, 0);
-    window.JKScrollMediaMotion.animateFlight(oldMedia, SETTINGS.expandDuration, 1, x-from.left+(w-from.width)/2, y-from.top+(h-from.height)/2);
     tl.to(oldMedia, {
       left: to.left,
       top: to.top,
@@ -697,7 +696,6 @@
       duration: .5,
       ease: "power1.out"
     }, .7);
-    window.JKScrollMediaMotion.animateFlight(stage, 1.3, -1, to.left-from.left+(to.width-from.width)/2, to.top-from.top+(to.height-from.height)/2);
     if (dissolve) tl.to(dissolve, {
       opacity: 1,
       duration: .35,

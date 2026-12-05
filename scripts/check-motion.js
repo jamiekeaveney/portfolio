@@ -26,13 +26,7 @@ for (const progress of [0, .25, .5, 1, .5, .25, 0]) {
   });
 }
 
-scrollMotion.place(flight,from,to,root,.5,surface,12000);
-frameCallback(16);
-assert.ok(effect.currentTime>1000 && effect.currentTime<=2000);
-assert.notEqual(surface.frames[0].transform,surface.frames[2].transform);
-assert.equal(flight.style.transform,undefined,'The caption wrapper stays undistorted');
-for(let t=32;t<1600 && frameCallback;t+=16) frameCallback(t);
-assert.ok(effect.cancelled,'A paused flight relaxes at mid-progress');
+assert.equal(surface.frames, undefined, 'Placement never deforms the media surface');
 
 // Run the actual title-flight controller. Its body-level words must track the
 // navigation fade while their geometry tween is still unfinished.
