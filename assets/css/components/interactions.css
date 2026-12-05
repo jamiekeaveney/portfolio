@@ -240,10 +240,10 @@ html [data-wf--button--variant="button-large"] .button_main{
 }
 
 @media(min-width:62rem){
-  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_contact{grid-column:4/7}
-  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links{grid-column:7/10}
+  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_contact{grid-column:5/7}
+  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links{grid-column:8/10}
   html .nav_wrap[data-wf--navigation--variant="top-of-page"] :is(.nav_clock,.theme_toggle_wrap){display:flex;visibility:visible;opacity:1;pointer-events:auto}
-  .case_next_wrap .case_next_sticky{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:var(--_spacing---space--8)}
+  .case_next_wrap .case_next_sticky{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--_spacing---space--8) + var(--_spacing---space--2))}
 }
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
   html .project_card_visual .work_card_poster{transition-property:width,height}
@@ -262,3 +262,30 @@ html[data-theme-status] .statement_inner [data-highlight-text]{color:#fff!import
 
 :root{--portfolio-parallax-shade:#141414}
 html [data-transition-dark],html .loader_reveal_overlay,html .page_shell[data-theme-status="light"] .loader_reveal_overlay{background:var(--portfolio-parallax-shade)}
+
+html {
+  --control-glass:rgb(26 26 26 / 77%);
+  --control-solid:#fff;
+  --control-solid-ink:#111;
+}
+html[data-theme-status="light"] {
+  --control-glass:rgb(232 232 230 / 80%);
+  --control-solid:#111;
+  --control-solid-ink:#fff;
+}
+html[data-theme-status] body :is([data-wf--button--variant="button-large"] .button_main,.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link) {
+  background:var(--control-glass);
+  color:var(--project-control-ink);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+@media(hover:hover){
+  html[data-theme-status] body :is([data-wf--button--variant="button-large"]:hover .button_main,.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover) {
+    background:var(--control-solid);
+    color:var(--control-solid-ink);
+  }
+}
+html[data-theme-status] .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_current) {
+  mix-blend-mode:normal;
+  color:var(--_theme---color--foreground);
+}

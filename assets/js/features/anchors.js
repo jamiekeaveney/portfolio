@@ -1,13 +1,35 @@
 /* Shared Lenis anchor owner. Uses the boilerplate's existing Lenis instance; survives Barba swaps. */
 (() => {
   if (window.JKAnchors) return;
-  function scrollToY(y) {
-    const engine = window.JKProject?.lenis() || window.lenis;
-    // Finish any wheel interpolation before handing this movement to the browser.
-    if (engine?.isScrolling === "smooth") engine.scrollTo(scrollY, {immediate:true, force:true});
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({top:y, behavior:reduced ? "instant" : "smooth"});
+  let frame = 0;
+  function cancelFallback() {
+    cancelAnimationFrame(frame);
+    frame = 0;
   }
+  for (const event of ["wheel","touchstart","pointerdown","keydown"]) {
+    window.addEventListener(event,cancelFallback,{passive:true});
+  }
+  function scrollToY(y) {
+    cancelFallback();
+    const engine = window.JKProject?.lenis() || window.lenis;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const from = scrollY;
+    const distance = Math.abs(y - from);
+    const duration = Math.min(1.65, .76 + .28 * Math.sqrt(distance / innerHeight));
+    const easing = t => (1 - Math.cos(Math.PI * t)) / 2;
+    if (engine) {
+      engine.scrollTo(y,{duration,easing,immediate:reduced});
+      return;
+    }
+    const start = performance.now();
+    function paint(now) {
+      const t = reduced ? 1 : Math.min(1,(now - start) / (duration * 1000));
+      window.scrollTo({top:from + (y-from)*easing(t),behavior:"instant"});
+      frame = t < 1 ? requestAnimationFrame(paint) : 0;
+    }
+    paint(start);
+  }
+  window.barba?.hooks.beforeLeave(cancelFallback);
   function go(el, event) {
     const selector = el.getAttribute("data-anchor-target") || (el.getAttribute("href") === "#back-to-top" ? "top" : null);
     let target = null;

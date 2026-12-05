@@ -221,8 +221,8 @@
         });
         const t = gsap.fromTo(el, from, {
           ...to,
-          duration: effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
-          ease: SETTINGS.ease,
+          duration: el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
+          ease: el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
           paused: true,
           onUpdate: function() {
             if (followers.length) gsap.set(followers, {

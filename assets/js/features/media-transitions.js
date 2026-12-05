@@ -90,6 +90,7 @@
     const distance = Math.max(Math.abs(l), Math.abs(r));
     return el => left.includes(el) ? -distance : distance;
   }
+  window.JKGalleryPeers = {offsets:peerOffsets, duration:SETTINGS.expandDuration, ease:SETTINGS.expandEase};
   function floatNavigation(current, next) {
     const layer = document.createElement("div");
     layer.className = "case_navigation_transition";

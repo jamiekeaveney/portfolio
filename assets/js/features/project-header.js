@@ -8,7 +8,7 @@ JKProject.register((s => {
     compactLabel: "View full width"
   };
   const {page: page, root: root, rail: rail, details: details, first: first, toggle: toggle, abort: abort} = s;
-  if (!first || innerWidth < SETTINGS.minimumWidth || matchMedia("(pointer:coarse)").matches) return;
+  if (!root || !rail || !details || !(first || s.featured) || innerWidth < SETTINGS.minimumWidth || matchMedia("(pointer:coarse)").matches) return;
   let flip, busy = false, unlock = () => {};
   const featured = s.featured;
   const media = [featured, ...rail.querySelectorAll(".case_media_wrap")].filter(Boolean);

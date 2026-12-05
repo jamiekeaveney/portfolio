@@ -46,7 +46,7 @@ const initWorkSlider = (() => {
     destroy();
     connectHooks();
     let frozen = transitioning || document.documentElement.hasAttribute("data-transitioning");
-    let modeTween = null, modeGhost = null, modeContentTween = null, modeTarget = null;
+    let modeTween = null, modeGhost = null, modeContext = null;
     const visualLayers = el => el ? [ ...el.children ].filter((n => !n.matches(".work_card_meta"))) : [];
     var abort = new AbortController;
     var sig = {
@@ -859,19 +859,16 @@ const initWorkSlider = (() => {
     }
     function cancelModeFlip() {
       modeTween?.kill();
-      modeContentTween?.kill();
+      modeContext?.revert();
       modeGhost?.remove();
-      if (modeTarget) gsap.set(visualLayers(modeTarget), {
-        clearProps: "visibility,opacity"
-      });
-      modeTween = modeContentTween = modeGhost = modeTarget = null;
+      modeTween = modeContext = modeGhost = null;
       root.removeAttribute("data-work-switching");
       fading = false;
     }
     function freeze() {
       if (fading) {
-        modeTween?.progress(1);
-        modeContentTween?.progress(1);
+        modeTween?.progress(mode === "list" ? 1 : 0);
+        if (fading) cancelModeFlip();
       }
       frozen = true;
       settleNumber();
@@ -932,74 +929,36 @@ const initWorkSlider = (() => {
         borderRadius: getComputedStyle(source).borderRadius,
         pointerEvents: "none"
       });
-      const galleryOut = mode === "slide";
-      const peers = galleryOut ? $$(".work_card_wrap", track).filter(el => !el.contains(source)) : [];
-      function peerShift(el, anchor) {
-        const r = el.getBoundingClientRect();
-        return Math.sign((r.left + r.width / 2) - (anchor.left + anchor.width / 2)) * r.width * .32;
-      }
-      const outgoing = mode === "list" ? [ listLeft, listRight, numLeft, numRight ] : $$(".work_card_wrap", track);
-      gsap.set(visualLayers(source), {
-        visibility: "hidden"
+      const forward = next === "list";
+      applyMode(next);
+      killSlide();
+      killList();
+      const target = currentMedia(selected);
+      if (!target) { cancelModeFlip(); resume(); return; }
+      const to = target.getBoundingClientRect();
+      const galleryRect = forward ? rect : to, listRect = forward ? to : rect;
+      const galleryCard = (forward ? source : target).closest(".work_card_wrap");
+      function finishSwitch() { cancelModeFlip(); resume(); }
+      modeContext = gsap.context(() => {
+        gsap.set(track.closest(".work_gallery_wrap"),{display:"flex"});
+        gsap.set(listEl,{display:"block"});
+        gsap.set([...visualLayers(forward ? target : source), ...visualLayers(forward ? source : target)],{visibility:"hidden"});
+        const peers = $$(".work_card_wrap",track).filter(el=>{
+          const box=el.getBoundingClientRect();
+          return el!==galleryCard && box.right>0 && box.left<innerWidth;
+        });
+        const motion=window.JKGalleryPeers, offset=motion.offsets(peers,galleryRect.left+galleryRect.width/2);
+        modeTween=gsap.timeline({paused:true,onComplete:finishSwitch,onReverseComplete:finishSwitch});
+        if(peers.length) modeTween.fromTo(peers,{x:0,autoAlpha:1},{x:(_,el)=>offset(el),autoAlpha:0,duration:motion.duration,ease:motion.ease},0);
+        const caption=galleryCard?.querySelector(".work_card_meta");
+        if(caption) modeTween.fromTo(caption,{autoAlpha:1},{autoAlpha:0,duration:motion.duration,ease:motion.ease},0);
+        const bounds=r=>({left:r.left,top:r.top,width:r.width,height:r.height});
+        modeTween.fromTo(ghost,bounds(galleryRect),{...bounds(listRect),duration:1,ease:"case-two-step"},0);
+        modeTween.fromTo([listLeft,listRight,numLeft,numRight],{autoAlpha:0},{autoAlpha:1,duration:.5,ease:"sine.inOut"},.50);
       });
-      modeTarget = source;
-      modeTween = gsap.timeline();
-      if (peers.length) modeTween.to(peers, {x:(_,el)=>peerShift(el,rect),duration:.3,ease:"power2.in"},0);
-      modeTween.to(outgoing, {
-        autoAlpha: 0,
-        duration: .3,
-        ease: "power1.out"
-      },0).call((() => {
-        gsap.set([ ...visualLayers(source), ...outgoing ], {
-          clearProps: "opacity,visibility"
-        });
-        if (peers.length) gsap.set(peers,{clearProps:"transform"});
-        applyMode(next);
-        killSlide();
-        killList();
-        const target = currentMedia(selected);
-        modeTarget = target;
-        if (!target) {
-          cancelModeFlip();
-          resume();
-          return;
-        }
-        const to = target.getBoundingClientRect();
-        gsap.set(visualLayers(target), {
-          visibility: "hidden"
-        });
-        const content = mode === "list" ? [ listLeft, listRight, numLeft, numRight ] : [ ...$$(".work_card_wrap", track).filter((el => !el.contains(target))), ...$$(".work_card_meta", target.closest(".work_card_wrap")) ];
-        const entering = mode === "slide" ? content.filter(el=>el.matches(".work_card_wrap")) : [];
-        if (entering.length) gsap.set(entering,{x:(_,el)=>peerShift(el,to)});
-        gsap.set(content, {
-          autoAlpha: 0
-        });
-        // Animate the frame's dimensions. Natural media remains object-fit:cover,
-        // so no non-uniform image scale or stretched canvas dissolve is needed.
-                modeContentTween = gsap.timeline({
-          onComplete() {
-            gsap.set(content, {
-              clearProps: "opacity,visibility"
-            });
-            if (entering.length) gsap.set(entering,{clearProps:"transform"});
-            cancelModeFlip();
-            resume();
-          }
-        }).to(ghost, {
-          left: to.left,
-          top: to.top,
-          width: to.width,
-          height: to.height,
-          duration: 1,
-          ease: "case-two-step"
-        }, 0).to(content, {
-          autoAlpha: 1,
-          duration: .65,
-          ease: "expo.out"
-        }, .3);
-        if (entering.length) modeContentTween.to(entering,{x:0,duration:.7,ease:"expo.out"},.3);
-        modeContentTween.set(visualLayers(target),{clearProps:'visibility'},1);
-      }));
+      if (forward) modeTween.play(0);
+      else modeTween.reverse(modeTween.duration());
+
     }
     viewBtns.forEach((function(button) {
       button.addEventListener("click", (function(event) {

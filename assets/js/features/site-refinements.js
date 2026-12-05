@@ -157,20 +157,30 @@
 /* The positioned poster is also the measured media handoff rectangle. */
 (() => {
   const fine = matchMedia('(min-width:62rem) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
-  let host, frame, x, y;
+  let host, frame, x, y, currentX = 0, currentY = 0, lastTime;
   function reset() {
     cancelAnimationFrame(frame);
     frame = 0;
     host?.style.removeProperty('--card-x');
     host?.style.removeProperty('--card-y');
     host = null;
+    currentX = currentY = 0;
+    lastTime = undefined;
   }
-  function paint() {
+  function paint(now) {
     frame = 0;
     const rect = host.getBoundingClientRect();
     const axis = (pointer,start,size) => Math.max(-1,Math.min(1,2*(pointer-start)/size-1));
-    host.style.setProperty('--card-x', (axis(x,rect.left,rect.width)*Math.min(rect.width*.037,28))+'px');
-    host.style.setProperty('--card-y', (axis(y,rect.top,rect.height)*Math.min(rect.height*.035,22))+'px');
+    const targetX = axis(x,rect.left,rect.width)*Math.min(rect.width*.037,28);
+    const targetY = axis(y,rect.top,rect.height)*Math.min(rect.height*.035,22);
+    const weight = 1 - Math.exp(-Math.min(64,now - (lastTime ?? now-16.67))/105);
+    currentX += (targetX-currentX)*weight;
+    currentY += (targetY-currentY)*weight;
+    host.style.setProperty('--card-x',currentX+'px');
+    host.style.setProperty('--card-y',currentY+'px');
+    lastTime = now;
+    if (Math.max(Math.abs(targetX-currentX),Math.abs(targetY-currentY))>.04) frame=requestAnimationFrame(paint);
+    else lastTime=undefined;
   }
   document.addEventListener('pointermove', event => {
     if (!fine.matches || document.documentElement.hasAttribute('data-transitioning')) return;

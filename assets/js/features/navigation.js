@@ -125,7 +125,7 @@
         yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"sine.inOut"
       }, 0);
       if (lines.length) heroTween.fromTo(lines, {yPercent:0}, {
-        yPercent:-120, duration:.70, stagger:{amount:.30}, ease:"sine.inOut"
+        yPercent:-45, duration:.80, stagger:Math.min(.08,.20/Math.max(1,lines.length-1)), ease:"none"
       }, 0);
       const elements = [...chars, ...lines, ...arrows];
       heroTween.fromTo(elements, {opacity:1}, {opacity:0, duration:1, ease:"none"}, 0);

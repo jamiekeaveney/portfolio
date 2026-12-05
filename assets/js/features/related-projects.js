@@ -209,8 +209,8 @@ JKProject.register((s => {
     onToggle: self => {
       gsap.to(nav, {
         autoAlpha: self.isActive ? 0 : 1,
-        duration: SETTINGS.navFadeDuration,
-        ease: SETTINGS.ease,
+        duration: JKProject.reduced() ? 0 : SETTINGS.navFadeDuration,
+        ease: "sine.inOut",
         overwrite: true
       });
       nav.inert = self.isActive;
