@@ -360,7 +360,11 @@ body, p, li, figcaption, h6, input, textarea, select,
 @media (max-width: 61.99rem) {
   .nav_mobile_row .nav_mobile_link {font-family: var(--_typography---font--primary-family)}
 }
+/* These small captions retain semantic heading tags in the CMS. */
+body .cv_row .cv_role, body .case_index_card .case_index_title, body .split_section_copy .split_copy_label {
+  font-family: var(--portfolio-accent-family);
+}
 @media (max-width: 479px) {
-  .home_hero_intro_text {font-family: var(--portfolio-accent-family)}
+  body .home_hero_intro_text, .home_hero_intro_text .hero_scroll_line .reveal_line {font-family: var(--portfolio-accent-family)}
 }
 </style>
