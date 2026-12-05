@@ -299,11 +299,11 @@ html[data-theme-status] .case_nav_wrap :is(.case_nav_context,.case_nav_count,.ca
   }
   html .nav_wrap[data-wf--navigation--variant="scrolled"] .nav_desktop_socials{pointer-events:none;opacity:0}
   .section_wrap.is-home-hero .scroll_arrow_mask{overflow:hidden}
-  html[data-theme-status] .case_nav_wrap :is(.case_nav_context,.case_nav_count){mix-blend-mode:difference;color:#fff}
-  html[data-theme-status] .case_nav_context :is(.case_nav_current,.case_nav_back){color:#fff}
-  .case_nav_context .case_nav_back{opacity:.75}
-  .case_nav_context .case_nav_back:hover{opacity:1}
 }
+html[data-theme-status] .case_nav_wrap :is(.case_nav_context,.case_nav_count){mix-blend-mode:difference;color:#fff}
+html[data-theme-status] .case_nav_context :is(.case_nav_current,.case_nav_back){color:#fff}
+.case_nav_context .case_nav_back{opacity:.75}
+.case_nav_context .case_nav_back:hover{opacity:1}
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
   html .project_card_visual .work_card_poster{z-index:3}
   html .project_card_visual .project_card_action{z-index:2}
@@ -316,9 +316,8 @@ html[data-theme-status] .case_nav_wrap :is(.case_nav_context,.case_nav_count,.ca
   html .work_card_link:not(:has(.work_card_thumb:hover)):not(:focus-visible) .project_card_action,
   html [data-work-switching] .work_card_thumb .project_card_action{visibility:hidden!important;opacity:0}
   html .home_card_wrap:not(:has(.home_card_visual:is(:hover,:focus-visible))) .home_card_visual::after{opacity:0}
+  html .home_card_wrap:not(:has(.home_card_visual:is(:hover,:focus-visible))) .home_card_caption .project_card_name{color:var(--_theme---color--foreground)}
 }
 
-@media(min-width:62rem){
-  html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_context){opacity:1!important}
-  html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_controls .case_nav_link){opacity:var(--case-nav-alpha,1)}
-}
+html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_context){opacity:1!important}
+html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_controls .case_nav_link){opacity:var(--case-nav-alpha,1)}
