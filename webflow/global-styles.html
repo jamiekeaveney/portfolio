@@ -367,4 +367,18 @@ body .cv_row .cv_role, body .case_index_card .case_index_title, body .split_sect
 @media (max-width: 479px) {
   body .home_hero_intro_text, .home_hero_intro_text .hero_scroll_line .reveal_line {font-family: var(--portfolio-accent-family); text-transform: uppercase}
 }
+
+/* Editorial voice and film titles retain their written case at every size. */
+body :is(
+  .home_hero_intro_text, .home_hero_intro_text .hero_scroll_line .reveal_line,
+  .editorial_hero_subtitle p, .editorial_support_copy,
+  .services_caption, .services_summary, .split_section_copy .u-text-muted,
+  .cv_description, .cv_stat_copy, .education_timeline_content .editorial_text_small,
+  .process_panel .editorial_text_small, .faq_answer, .footer_editorial_intro .footer_editorial_note,
+  .projects_browser_intro_text, .project_hero_summary, .case_description,
+  .project_card_name, .case_index_card .case_index_title, .case_nav_current
+) {
+  font-family: var(--_typography---font--primary-family);
+  text-transform: none;
+}
 </style>
