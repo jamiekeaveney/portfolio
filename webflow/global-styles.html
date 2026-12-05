@@ -321,16 +321,30 @@
 <script>
 (() => {
   const selector = '.project_card_visual img[loading="lazy"][sizes="100vw"]';
+  function setSize(image) {
+    const gallery = image.closest('.work_gallery_track');
+    image.sizes = gallery
+      ? '(max-width: 61.9375rem) 100vw, calc(28.5714vw - 1.71429rem)'
+      : 'auto, (max-width: 61.9375rem) 100vw, 50vw';
+  }
   function sizeCardImages(root) {
-    for (const image of root.querySelectorAll(selector)) {
-      image.sizes = 'auto, (max-width: 61.9375rem) 100vw, 50vw';
-    }
+    if (root.matches?.(selector)) setSize(root);
+    root.querySelectorAll(selector).forEach(setSize);
   }
   function initialise() {
+    observer.disconnect();
     sizeCardImages(document);
     window.barba?.hooks?.beforeEnter(({ next }) => sizeCardImages(next.container));
   }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1) sizeCardImages(node);
+      }
+    }
+  });
   if (document.readyState === 'loading') {
+    observer.observe(document.body, { childList: true, subtree: true });
     document.addEventListener('DOMContentLoaded', initialise, { once: true });
   } else {
     initialise();
