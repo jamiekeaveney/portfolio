@@ -155,7 +155,18 @@
       }, 0);
       const elements = [...chars, ...lines, ...arrows];
       heroTween.fromTo(elements, {opacity:1}, {opacity:0, duration:1, ease:"none"}, 0);
-      const frames = [...arrows].map(el=>el.querySelector(".scroll_arrow_frame")).filter(Boolean);
+      // Keep the authored frame free to run its own downward hover rollover.
+      const frames = [...arrows].map(el=>{
+        const frame = el.querySelector(".scroll_arrow_frame");
+        if (!frame) return null;
+        if (!frame.parentElement.classList.contains("hero_arrow_exit")) {
+          const exit = document.createElement("div");
+          exit.className = "hero_arrow_exit";
+          frame.before(exit);
+          exit.append(frame);
+        }
+        return frame.parentElement;
+      }).filter(Boolean);
       if (frames.length) heroTween.fromTo(frames, {yPercent:0}, {yPercent:-120,duration:1,ease:"sine.inOut"}, 0);
       seekHeroText(routeY ?? scrollY);
     }

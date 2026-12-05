@@ -14,7 +14,8 @@
     const engine = window.JKProject?.lenis() || window.lenis;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const from = scrollY;
-    const easing = t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    // Normalise Expo Out so the final frame reaches the endpoint continuously.
+    const easing = t => (1 - 2 ** (-10 * t)) / (1 - 2 ** -10);
     if (engine) {
       engine.scrollTo(y,{duration,easing,lerp:0,force:true,immediate:reduced});
       return;

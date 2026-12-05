@@ -251,7 +251,7 @@ html [data-wf--button--variant="button-large"] .button_main{
   [data-work-switching] .work_list_center .work_card_poster{width:100%!important;height:100%!important;translate:none;transition:none}
   [data-work-switching] .work_list_center .project_card_action{visibility:hidden!important}
 }
-.cv_row .cv_hover_tile{background:var(--project-control-bg);opacity:1}
+.cv_row .cv_hover_tile{background:var(--control-glass);opacity:1}
 html .statement_inner{mix-blend-mode:difference;color:#fff}
 html[data-theme-status] .statement_inner [data-highlight-text]{color:#fff!important;mix-blend-mode:normal}
 .statement_sticky{background-color:var(--_theme---color--background)}
@@ -343,3 +343,5 @@ html .work_nav_button{transition:background-color var(--portfolio-control-fade),
   html .project_card_visual .project_card_action{border-radius:.30em}
   html .home_card_visual .project_card_action{padding:.65em 1em}
 }
+
+.hero_arrow_exit{width:100%;height:100%}

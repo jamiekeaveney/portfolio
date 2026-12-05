@@ -513,18 +513,20 @@
     if (work) {
       if (window.JKWork?.root !== work && typeof initWorkSlider === "function") initWorkSlider(next);
       target = window.JKWork?.restore(href);
-      if (!target) target = work.querySelector("[data-work-item]:not([data-work-clone]) a[href]");
+
     } else if (next.querySelector(".clients_credits")) {
       contextPreview = window.JKHoverAdditions?.prepareReturn(next, savedOrigin?.href || href, savedOrigin?.previewPose);
       target = contextPreview?.media;
     } else if (!work && !contextPreview) {
-      const path = savedOrigin?.href || href;
+      const path = href;
       target = [ ...next.querySelectorAll(".home_card_wrap a[href]") ].find((a => new URL(a.href).pathname === path))?.closest(".home_card_wrap");
     }
     const card = target?.closest(".work_card_wrap,.home_card_wrap") || target?.closest("[data-work-list-center]") || target;
     const touch = matchMedia("(max-width:61.9375rem),(hover:none)").matches;
     const targetMedia = (touch ? target?.matches(".work_card_thumb,.home_card_visual") ? target : target?.querySelector(".work_card_thumb,.home_card_visual") : null) || target?.querySelector("[data-next-media]") || target?.querySelector(".work_card_poster") || target;
     const sources = [ ...current.querySelectorAll(".case_media_wrap,.case_index_media") ].filter((el => {
+      const related = el.closest(".case_index_card");
+      if (related && related.pathname !== href) return false;
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
     }));
@@ -532,7 +534,7 @@
       const r = el.getBoundingClientRect(), visible = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0));
       return visible / (1 + Math.abs((Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2 - innerHeight / 2) / innerHeight);
     };
-    const source = sources.sort(((a, b) => score(b) - score(a)))[0] || current.querySelector(".case_media_wrap");
+    const source = sources.sort(((a, b) => score(b) - score(a)))[0];
     if (!targetMedia || !source) {
       // If media is unavailable, retain the normal page transition; never a case-to-case slide to an index.
       gsap.set(next, {
@@ -712,7 +714,7 @@
       return freeze(page);
     };
     if (leave && enter) {
-      window.runPageLeaveAnimation = current => pair && !JKProject.reduced() ? pair.contextReturn ? active = fallbackReturn(current, pair.next, 0) : pair.returning ? returnToWork(current, pair.next, pair.href) : pair.continuation ? continuation(current, pair.next) : swap(current, pair.next, pair.trigger) : leave(current);
+      window.runPageLeaveAnimation = current => pair && !JKProject.reduced() ? pair.contextReturn ? active = fallbackReturn(current, pair.next, pair.y ?? 0) : pair.returning ? returnToWork(current, pair.next, pair.href) : pair.continuation ? continuation(current, pair.next) : swap(current, pair.next, pair.trigger) : leave(current);
       window.runPageEnterAnimation = (next, restoreY) => pair && !JKProject.reduced() ? active || Promise.resolve() : enter(next, restoreY);
     }
     document.addEventListener("click", (e => {
@@ -808,16 +810,12 @@
         mediaSource: mediaSource,
         continuation: !!mediaSource || trigger?.dataset.caseTransition === "continuation"
       } : null;
-      if (d.current.container?.matches("[data-case-page]") && (d.next.container?.querySelector(".projects_wrap") || d.next.url.path === "/" && origin()?.path === "/")) pair = {
-        next: d.next.container,
-        returning: true,
-        href: d.current.url.path
-      };
-      if (d.current.container?.matches("[data-case-page]") && d.next.url.path === origin()?.path && !pair) pair = {
-        next: d.next.container,
-        contextReturn: true,
-        href: d.current.url.path
-      };
+      const saved = origin();
+      if (d.current.container?.matches("[data-case-page]") && d.next.url.path === saved?.path) {
+        const match = saved.href === d.current.url.path && ["/","/projects","/about"].includes(saved.path);
+        pair = {next:d.next.container,href:d.current.url.path,returning:match,contextReturn:!match,
+          y:saved.path === "/about" ? 0 : saved.y || 0};
+      }
       if (pair?.continuation) d.next.container.dataset.mediaHandoff = "true";
       if (pair && !frozen.get(d.current.container)?.footer) capture(d.current.container, mediaSource);
     }));

@@ -97,6 +97,7 @@
     barba.hooks.afterOnce((d => {if(!states.has(d.next.container))init(d.next.container);}));
     barba.hooks.beforeEnter(d => {
       if (!['back','forward','popstate'].includes(d.trigger)) return;
+      d.next.container.dataset.historyArrival = '';
       const grid=d.next.container.querySelector('.case_index_grid');
       if (!grid) return;
       const items=Array.from(grid.children);

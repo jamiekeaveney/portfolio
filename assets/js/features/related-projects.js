@@ -127,6 +127,23 @@ JKProject.register((s => {
   const passive = {passive: true, signal: s.abort.signal};
   let lastY = scroller.scrollTop, lastEnd = scroller.scrollHeight - scroller.clientHeight;
   let travellingForward = false, lastProgress = -1, frame = 0, scrolled = false, focusScrollUntil = 0;
+  // A restored document can arrive at 100%. Wait for a new forward gesture
+  // before allowing it to advance again, including a wheel at the end stop.
+  let awaitingInput = s.page.hasAttribute("data-history-arrival");
+  let touchY;
+  function resumeForward(forward) {
+    if (!awaitingInput || !forward || document.documentElement.hasAttribute("data-transitioning")) return;
+    awaitingInput = false;
+    travellingForward = true;
+    scheduleProgress();
+  }
+  window.addEventListener("wheel",e=>resumeForward(e.deltaY > 0),passive);
+  window.addEventListener("touchstart",e=>{touchY=e.touches[0]?.clientY;},passive);
+  window.addEventListener("touchmove",e=>resumeForward(e.touches[0]?.clientY < touchY),passive);
+  window.addEventListener("keydown",e=>resumeForward(!e.shiftKey && ["ArrowDown","PageDown","End"," "].includes(e.key)),passive);
+  window.addEventListener("pointerdown",e=>{
+    if (e.clientX >= document.documentElement.clientWidth) resumeForward(true);
+  },passive);
   s.page.addEventListener("focusin", () => {
     travellingForward = false;
     focusScrollUntil = performance.now() + 350;
@@ -159,7 +176,7 @@ JKProject.register((s => {
       message(progress > 0);
       lastProgress = progress;
     }
-    if (atEnd && travellingForward && !JKProject.reduced()) go(cards[0]);
+    if (atEnd && interactive && !awaitingInput && travellingForward && !JKProject.reduced()) go(cards[0]);
   }
   function scheduleProgress() {
     if (!frame) frame = requestAnimationFrame(paintProgress);

@@ -92,7 +92,8 @@
     const nav = document.querySelector(".nav_bar"), offset = !matchMedia("(min-width:62rem)").matches ? -(nav?.getBoundingClientRect().bottom || 80) - 24 : 0;
     const r = target.getBoundingClientRect();
     const align = offset === 0 && arrow.dataset.anchorAlign === 'end' ? r.height - innerHeight : 0;
-    window.JKAnchors.scrollToY(Math.max(0, Math.min(document.documentElement.scrollHeight-innerHeight, r.top+scrollY+offset+align)));
+    const y = Math.max(0, Math.min(document.documentElement.scrollHeight-innerHeight, r.top+scrollY+offset+align));
+    window.JKAnchors.scrollToY(y, selector === "#showreel" ? 1.35 : undefined);
   }), true);
   function boot() {
     if (!window.gsap || !window.ScrollTrigger) return;
