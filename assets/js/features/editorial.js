@@ -291,10 +291,15 @@
       if (states.has(root) || !window.gsap || !window.ScrollTrigger) return;
       const abort = new AbortController, mm = gsap.matchMedia(), splits = [];
       const numberTexts = [ ...root.querySelectorAll("[data-odometer-element]") ].map((el => [ el, el.textContent ]));
-      let numberCleanup;
-      const odometerContext = gsap.context((() => {
-        numberCleanup = initNumberOdometer(root);
-      }), root);
+      let numberCleanup, odometerContext;
+      const numberObserver = new IntersectionObserver(entries => {
+        if (abort.signal.aborted || !entries.some(entry => entry.isIntersecting)) return;
+        numberObserver.disconnect();
+        odometerContext = gsap.context(() => {
+          numberCleanup = initNumberOdometer(root);
+        }, root);
+      }, {rootMargin: "100% 0px"});
+      numberTexts.forEach(([element]) => numberObserver.observe(element));
       const scalingCleanup = initScalingMediaScroll(root);
       const container = root.closest('[data-barba="container"]');
       container?.querySelectorAll('[data-anchor-target="#showreel"]').forEach((a => {
@@ -322,34 +327,46 @@
       });
       root.querySelectorAll("[data-step-timeline-init]").forEach(initStepByStepTimeline);
       mm.add("(prefers-reduced-motion: no-preference)", (() => {
-        const ctx = gsap.context((() => {
-          if (window.SplitText) root.querySelectorAll("[data-highlight-text]").forEach((h => {
-            const split = new SplitText(h, {
-              type: "words,chars",
-              wordsClass: h.hasAttribute("data-statement-endings") ? "statement_word" : "",
-              autoSplit: true,
-              onSplit(self) {
-                gsap.set(self.chars, {
-                  autoAlpha: Number(h.dataset.highlightFade || .2)
-                });
-                return gsap.to(self.chars, {
-                  autoAlpha: 1,
-                  stagger: Number(h.dataset.highlightStagger || .1),
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: h,
-                    start: h.dataset.highlightScrollStart || "top 90%",
-                    end: h.dataset.highlightScrollEnd || "center 40%",
-                    scrub: true,
-                    invalidateOnRefresh: true
-                  }
-                });
-              }
-            });
-            splits.push(split);
-          }));
-        }), root);
+        if (!window.SplitText) return;
+        let active = true;
+        const ctx = gsap.context(() => {}, root);
+        ctx.add("splitHeading", h => {
+          const split = new SplitText(h, {
+            type: "words,chars",
+            wordsClass: h.hasAttribute("data-statement-endings") ? "statement_word" : "",
+            autoSplit: true,
+            onSplit(self) {
+              gsap.set(self.chars, {
+                autoAlpha: Number(h.dataset.highlightFade || .2)
+              });
+              return gsap.to(self.chars, {
+                autoAlpha: 1,
+                stagger: Number(h.dataset.highlightStagger || .1),
+                ease: "none",
+                scrollTrigger: {
+                  trigger: h,
+                  start: h.dataset.highlightScrollStart || "top 90%",
+                  end: h.dataset.highlightScrollEnd || "center 40%",
+                  scrub: true,
+                  invalidateOnRefresh: true
+                }
+              });
+            }
+          });
+          splits.push(split);
+        });
+        const observer = new IntersectionObserver(entries => {
+          if (!active) return;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            ctx.splitHeading(entry.target);
+          }
+        }, {rootMargin: "100% 0px"});
+        root.querySelectorAll("[data-highlight-text]").forEach(h => observer.observe(h));
         return () => {
+          active = false;
+          observer.disconnect();
           splits.splice(0).forEach((s => s.revert()));
           ctx.revert();
         };
@@ -407,17 +424,25 @@
           mm.revert();
           scalingCleanup();
           numberCleanup?.();
-          odometerContext.revert();
+          numberObserver.disconnect();
+          odometerContext?.revert();
+          cancelAnimationFrame(refreshFrame);
           numberTexts.forEach((([el, text]) => el.textContent = text));
           root.querySelectorAll("[data-odometer-initialized]").forEach((el => el.removeAttribute("data-odometer-initialized")));
           root.querySelectorAll("[data-step-timeline-init]").forEach((t => t._stepTimelineMedia?.revert()));
         }
       });
-      document.fonts.ready.then((() => {
-        if (states.has(root)) ScrollTrigger.refresh();
-      }));
+      let refreshFrame = 0;
+      function queueRefresh() {
+        if (abort.signal.aborted || refreshFrame) return;
+        refreshFrame = requestAnimationFrame(() => {
+          refreshFrame = 0;
+          ScrollTrigger.refresh();
+        });
+      }
+      document.fonts.ready.then(queueRefresh);
       root.querySelectorAll("img").forEach((img => {
-        if (!img.complete) img.addEventListener("load", (() => ScrollTrigger.refresh()), {
+        if (!img.complete) img.addEventListener("load", queueRefresh, {
           once: true,
           signal: abort.signal
         });

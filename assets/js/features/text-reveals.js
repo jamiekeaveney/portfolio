@@ -85,10 +85,16 @@
       el.dataset.revealEffect = "rise";
       el.dataset.revealDelay = String(i % 2 * .1);
     }));
-    page.querySelectorAll('[data-reveal="load"],[data-reveal="scroll"]').forEach((el => {
-      if (s.entries.some((e => e.el === el)) || responsive && !el.matches("[data-home-scroll],[data-home-intro-exit]")) return;
-      if (el.closest('[data-reveal="none"],.work_list_wrap,.case_index_card,.clients_credits') || el.closest(".work_card_wrap") && !(mobileCards && el.matches(".work_card_wrap")) || !el.getClientRects().length) return;
-      if ((handoff || page.dataset.mediaHandoff === "true") && el.matches(".case_featured,.case_featured *")) return;
+    const known = new Set(s.entries.map(entry => entry.el));
+    const targets = [];
+    for (const el of page.querySelectorAll('[data-reveal="load"],[data-reveal="scroll"]')) {
+      if (known.has(el) || responsive && !el.matches("[data-home-scroll],[data-home-intro-exit]")) continue;
+      if (el.closest('[data-reveal="none"],.work_list_wrap,.case_index_card,.clients_credits') || el.closest(".work_card_wrap") && !(mobileCards && el.matches(".work_card_wrap"))) continue;
+      if ((handoff || page.dataset.mediaHandoff === "true") && el.matches(".case_featured,.case_featured *")) continue;
+      const rect = el.getClientRects()[0];
+      if (rect) targets.push({el, top:rect.top});
+    }
+    targets.forEach((({el, top}) => {
       const entry = {
         el: el,
         played: responsive || restoring && el.dataset.reveal === "load",
@@ -151,7 +157,7 @@
             }
           }));
         };
-        if (el.dataset.reveal === "scroll" && typeof IntersectionObserver === "function" && el.getBoundingClientRect().top > innerHeight * 1.5) {
+        if (el.dataset.reveal === "scroll" && typeof IntersectionObserver === "function" && top > innerHeight * 1.5) {
           deferScrollSplit(s, entry, prepareSplit);
         } else prepareSplit();
       } else if (effect === "inline-media") {
