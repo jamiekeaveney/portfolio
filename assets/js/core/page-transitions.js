@@ -261,7 +261,7 @@ function runPageOnceAnimation(page) {
   lenis?.stop();document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
   page.setAttribute('data-loader-revealing','');
   const prepared=preparePage();
-  const border=1;
+  const border=page.querySelector(".home_hero_heading") ? 2 : 1;
   const tl=gsap.timeline({defaults:{ease:'loader',duration:3},onComplete:finish,onInterrupt:finish})
     .to(bar,{scaleX:1}).to(fill,{clipPath:'inset(0% 0% 0% 0%)'},'<')
     .add('collapse').addPause('collapse',()=>prepared.then(()=>{if(!finished)tl.resume();}))

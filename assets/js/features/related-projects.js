@@ -4,9 +4,7 @@ JKProject.register((s => {
   const SETTINGS = {
     messageDuration: 1,
     ease: "expo.out",
-    inactiveCardOpacity: .25,
     returnTopDuration: 1,
-    peerFadeDuration: .3,
     visibleProjects: 3,
     navFadeDuration: .3,
     navHideStart: "top 85%"
@@ -101,10 +99,7 @@ JKProject.register((s => {
     }, 0).to(hint, {
       yPercent: active ? 0 : 100
     }, 0);
-    if (!compact && !JKProject.reduced() && cards.length > 1) messageTween.to(cards.slice(1), {
-      opacity: active ? SETTINGS.inactiveCardOpacity : 1,
-      duration: SETTINGS.peerFadeDuration
-    }, 0);
+    grid.toggleAttribute("data-related-dimmed",active && !compact && !JKProject.reduced());
   }
   function go(card, e) {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0)) return;
@@ -121,6 +116,7 @@ JKProject.register((s => {
   cards.forEach(((card, i) => {
     card.dataset.caseTransition = "continuation";
     if (!i) card.dataset.caseSuggested = "";
+    else card.dataset.relatedPeer = "";
     card.addEventListener("click", (e => go(card, e)), {
       signal: s.abort.signal
     });
@@ -226,9 +222,11 @@ JKProject.register((s => {
     ScrollTrigger.removeEventListener("refresh", scheduleProgress);
     cancelAnimationFrame(frame);
     navST?.kill();
+    grid.removeAttribute("data-related-dimmed");
     items.forEach((item => grid.append(item)));
     cards.forEach((card => {
       delete card.dataset.caseSuggested;
+      delete card.dataset.relatedPeer;
       gsap.set(card, {
         clearProps: "opacity"
       });

@@ -45,7 +45,7 @@
     const nav = document.querySelector(".nav_wrap");
     if (!nav) return;
     const role = nav.querySelector(".nav_role");
-    if (role) role.textContent = "Motion & editing\nfor film and TV";
+    if (role) role.textContent = "Motion & editing";
     const links = nav.querySelector(".nav_links");
     const socialSources = nav.querySelectorAll('.nav_mobile_wrap a[href*="linkedin.com/"],.nav_mobile_wrap a[href*="x.com/"]');
     if (links && socialSources.length) {
@@ -171,7 +171,7 @@
       layoutNodes.forEach((el => {
         if (preserveGroups && el.closest("[data-nav-fade]")) return;
         el.classList.remove(scrolledVariant, mobileVariant);
-        if (id) el.classList.add(id);
+        if (id && !(desktop && el.closest(".nav_desktop_socials"))) el.classList.add(id);
       }));
       nav.dataset.navCompact = String(compact);
       nav.setAttribute("data-wf--navigation--variant", desktop ? compact ? "scrolled" : "top-of-page" : "mobile");
