@@ -184,7 +184,7 @@
   }
   document.addEventListener('pointermove', event => {
     if (!fine.matches || document.documentElement.hasAttribute('data-transitioning')) return;
-    const next = event.target.closest('.home_card_visual,.work_card_link,.work_list_center');
+    const next = event.target.closest('.home_card_wrap,.work_card_link,.work_list_center');
     if (next !== host) {reset();host = next}
     if (!host) return;
     x=event.clientX;y=event.clientY;

@@ -64,7 +64,7 @@
         link.removeAttribute("aria-current");
         link.classList.remove("w--current");
         link.querySelectorAll(".button_text").forEach(text => {
-          text.textContent = source.hostname.endsWith("linkedin.com") ? "LinkedIn" : "Twitter";
+          text.textContent = source.hostname.endsWith("linkedin.com") ? "LinkedIn" : "X (Twitter)";
         });
         socials.append(item);
       }

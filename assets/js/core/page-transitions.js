@@ -261,12 +261,12 @@ function runPageOnceAnimation(page) {
   lenis?.stop();document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
   page.setAttribute('data-loader-revealing','');
   const prepared=preparePage();
-  const border=Math.max(1,parseFloat(getComputedStyle(wrap).getPropertyValue('--loader-border-width'))||1);
+  const border=1;
   const tl=gsap.timeline({defaults:{ease:'loader',duration:3},onComplete:finish,onInterrupt:finish})
     .to(bar,{scaleX:1}).to(fill,{clipPath:'inset(0% 0% 0% 0%)'},'<')
     .add('collapse').addPause('collapse',()=>prepared.then(()=>{if(!finished)tl.resume();}))
     .to(bar,{scaleY:border/sweepHeight,duration:.8,ease:'expo.out'},'collapse')
-    .to(bar,{backgroundColor:getComputedStyle(bar).getPropertyValue('--_theme---neutral--600').trim(),duration:.8,ease:'none'},'collapse')
+    .to(bar,{backgroundColor:'var(--_theme---color--border)',duration:.8,ease:'none'},'collapse')
     .add('revealPage')
     .to(content,{y:'-25vh',duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage')
     .to(bg,{clipPath:'inset(0% 0% 100% 0%)',duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage')
@@ -326,7 +326,9 @@ function runPageEnterAnimation(t, restoreY) {
       if (rect.bottom-origin >= n && rect.top-origin <= n+innerHeight) image.loading='eager';
     }
   }
+  if (!reducedMotion) t.setAttribute("data-stack-entering","");
   const settle = () => {
+    t.removeAttribute("data-stack-entering");
     gsap.set(t,{clearProps:"clipPath"});
     resetPage(t, n);
     if (restoreY > 0) window.JKReveals?.restore(t, n);

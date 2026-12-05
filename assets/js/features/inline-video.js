@@ -86,7 +86,7 @@
     function register(video) {
       if (entries.has(video) || video.controls || video.closest('[data-video-ignore],[data-bunny-player-init],[role="dialog"]')) return;
       if (!(video.muted || video.hasAttribute('muted') || video.closest('[data-video="playpause"]'))) return;
-      const host = video.closest('.work_list_center') || video.closest('.work_card_thumb,.home_card_visual,.case_index_card') || video.parentElement;
+      const host = video.closest('.work_list_center') || video.closest('.work_card_link,.home_card_wrap,.case_index_card') || video.parentElement;
       video.autoplay = false;
       entries.set(video, {host, visible:false, playing:undefined, revision:0});
       observer.observe(video);

@@ -264,12 +264,12 @@ html[data-theme-status] .statement_inner [data-highlight-text]{color:#fff!import
 html [data-transition-dark],html .loader_reveal_overlay,html .page_shell[data-theme-status="light"] .loader_reveal_overlay{background:var(--portfolio-parallax-shade)}
 
 html {
-  --control-glass:rgb(50 50 50 / 40%);
+  --control-glass:rgb(34 34 34 / 59%);
   --control-solid:#fff;
   --control-solid-ink:#111;
 }
 html[data-theme-status="light"] {
-  --control-glass:rgb(219 219 215 / 42%);
+  --control-glass:rgb(227 227 223 / 61%);
   --control-solid:#111;
   --control-solid-ink:#fff;
 }
@@ -295,7 +295,7 @@ html[data-theme-status] .case_nav_wrap :is(.case_nav_context,.case_nav_count,.ca
 @media(min-width:62rem){
   html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_desktop_socials,
   html .nav_wrap[data-wf--navigation--variant="scrolled"] .nav_desktop_socials{
-    display:flex;flex-direction:column;grid-column:9/11;grid-row:1;align-self:start;transition:opacity .3s
+    display:flex;flex-direction:column;grid-column:9/11;grid-row:1;align-self:start;align-items:flex-start;justify-self:start;text-align:left;transition:opacity .3s
   }
   html .nav_wrap[data-wf--navigation--variant="scrolled"] .nav_desktop_socials{pointer-events:none;opacity:0}
   .section_wrap.is-home-hero .scroll_arrow_mask{overflow:hidden}
@@ -307,17 +307,16 @@ html[data-theme-status] .case_nav_context :is(.case_nav_current,.case_nav_back){
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
   html .project_card_visual .work_card_poster{z-index:3}
   html .project_card_visual .project_card_action{z-index:2}
-  .home_card_wrap:not(:has(.home_card_visual:is(:hover,:focus-visible))),
-  .work_card_link:not(:has(.work_card_thumb:hover)):not(:focus-visible){--_trigger---off:0!important;--_trigger---on:1!important}
-  html .home_card_wrap:not(:has(.home_card_visual:is(:hover,:focus-visible))) .work_card_poster,
-  html .work_card_link:not(:has(.work_card_thumb:hover)):not(:focus-visible) .work_card_poster,
+  .work_card_link .work_card_meta{pointer-events:auto}
   html [data-work-switching] .work_card_thumb .work_card_poster{width:100%!important;height:100%!important;translate:none}
-  html .home_card_wrap:not(:has(.home_card_visual:is(:hover,:focus-visible))) .project_card_action,
-  html .work_card_link:not(:has(.work_card_thumb:hover)):not(:focus-visible) .project_card_action,
   html [data-work-switching] .work_card_thumb .project_card_action{visibility:hidden!important;opacity:0}
-  html .home_card_wrap:not(:has(.home_card_visual:is(:hover,:focus-visible))) .home_card_visual::after{opacity:0}
-  html .home_card_wrap:not(:has(.home_card_visual:is(:hover,:focus-visible))) .home_card_caption .project_card_name{color:var(--_theme---color--foreground)}
+  html [data-jk-return-hover] .work_card_poster{width:80%!important;height:45cqw!important}
+
 }
 
 html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_context){opacity:1!important}
 html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_controls .case_nav_link){opacity:var(--case-nav-alpha,1)}
+
+.nav_brand .nav_wordmark::after{content:"©" / "";display:inline-block;font-size:.36em;line-height:1;letter-spacing:0;align-self:flex-start;vertical-align:top;margin:.28em 0 0 .12em}
+.editorial_overlap{border-top:1px solid var(--_theme---color--border)}
+[data-stack-entering]::before{content:"";position:absolute;inset:0 0 auto;z-index:5;height:1px;background:var(--_theme---color--border);pointer-events:none}

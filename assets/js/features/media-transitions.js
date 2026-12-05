@@ -63,6 +63,7 @@
     const footer = clicked || pair?.mediaSource || JKProject.states.get(page)?.handoffCard || page.querySelector("[data-case-suggested]");
     frozen.set(page, {
       footer: footer ? {
+        element: footer.querySelector("[data-next-media]"),
         frame: videoFrame(footer),
         clone: footer.cloneNode(true),
         rect: footer.getBoundingClientRect(),
@@ -356,6 +357,7 @@
       JKProject.transitioning = false;
       return swap(current, next, null);
     }
+    if (source.element) gsap.set(source.element, {autoAlpha:0});
     gsap.set(next.querySelector(".case_featured"), {
       clearProps: "transform,clipPath,opacity,visibility"
     });
@@ -553,6 +555,11 @@
         });
       }
     }
+    const bounds = targetMedia.closest(".project_card_visual")?.getBoundingClientRect();
+    const cardOffset = savedOrigin?.href === href && savedOrigin.cardOffset;
+    if (!touch && bounds && cardOffset && targetMedia.matches(".work_card_poster")) {
+      targetMedia.style.translate = (cardOffset.x * bounds.width) + "px " + (cardOffset.y * bounds.height) + "px";
+    }
     const from = source.getBoundingClientRect(), to = targetMedia.getBoundingClientRect();
     card?.removeAttribute("data-jk-return-measure");
     const v = source.querySelector(".showreel_poster") || source.querySelector("video");
@@ -633,6 +640,12 @@
         stage.remove();
         current.remove();
         card?.removeAttribute("data-jk-return-hover");
+        if (targetMedia.style.translate && !touch && bounds && cardOffset) {
+          const landed = targetMedia.style.translate;
+          targetMedia.style.removeProperty("translate");
+          targetMedia.animate([{translate:landed},{translate:getComputedStyle(targetMedia).translate}],
+            {duration:320,easing:"cubic-bezier(.19,1,.22,1)"});
+        }
         contextPreview?.release();
         work?.removeAttribute("data-work-restoring");
         gsap.set(next, {
@@ -738,7 +751,15 @@
           }
         }
         try {
+          const poster = source.querySelector(".work_card_poster");
+          const bounds = poster?.closest(".project_card_visual")?.getBoundingClientRect();
+          const rect = poster?.getBoundingClientRect();
+          const cardOffset = bounds?.width && bounds.height ? {
+            x: (rect.left + rect.width / 2 - bounds.left) / bounds.width - .5,
+            y: (rect.top + rect.height / 2 - bounds.top) / bounds.height - .5
+          } : null;
           sessionStorage.setItem("jk-project-origin", JSON.stringify({
+            cardOffset,
             path: preview ? location.pathname : home ? "/" : "/projects",
             y: scrollY,
             href: new URL(link.href).pathname,
