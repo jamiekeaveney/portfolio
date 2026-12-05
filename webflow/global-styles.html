@@ -323,7 +323,7 @@
   --portfolio-accent-family: "IBM Plex Mono", ui-monospace, monospace;
   --portfolio-accent-size: clamp(.75rem, .68rem + .16vw, .875rem);
 }
-:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_details_label, .case_index_eyebrow, .footer_eyebrow) {
+:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .cv_selected_caption .editorial_support_title, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_details_label, .case_details_row .case_label, .project_hero_deliverables .is-deliverables-label, .case_index_eyebrow, .footer_eyebrow) {
   font-family: var(--portfolio-accent-family);
   font-size: var(--portfolio-accent-size);
   font-weight: 500;
@@ -331,7 +331,7 @@
   line-height: 1.35;
   text-transform: uppercase;
 }
-:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_index_eyebrow)::before {
+:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .cv_selected_caption .editorial_support_title, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_index_eyebrow)::before {
   content: "";
   display: inline-block;
   inline-size: .55em;
@@ -340,7 +340,8 @@
   vertical-align: .075em;
   background-color: currentColor;
 }
-:is(.work_nav_counter, .work_nav_number, .case_nav_count, .case_nav_number, .services_number, .process_index, .showreel_text.is-showreel-year) {
+:is(.work_nav_counter, .work_nav_number, .case_nav_count, .case_nav_number, .services_number, .process_index, .showreel_text.is-showreel-year, .education_timeline_marker, .cv_number, .cv_date, .nav_project_count, .footer_project_count, .nav_time, .player_time .player_text, .footer_copyright),
+#services .services_heading_button[data-service-number]::before {
   font-family: var(--portfolio-accent-family);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
