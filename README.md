@@ -21,7 +21,7 @@ npm run build
 - `assets/js/vendor/sticky-library.js`: adapted Alpacka sticky implementation; copyright and licence in `THIRD_PARTY_NOTICES.md`.
 - `assets/css/base/site.css`: shared layout and component styles. The native Webflow Global Styles component owns Lumos trigger and state rules.
 - `assets/css/components/`: loader, navigation, video player, projects and interaction states.
-- `webflow/global-styles.html` is the versioned source for the single embed inside the Webflow Global Styles component. Update that embed when its column, trigger or state rules change. Serving this block in the component lets the Designer and published pages use the same rules.
+- `webflow/global-styles.html` is the versioned source for the single embed inside the Webflow Global Styles component. Update that embed when its column, trigger or state rules change. The component links to the compiled stylesheet from `assets/css/base/designer.css`, so Designer and published pages use the same rules.
 - `webflow/` contains the site-wide head and footer snippets. Each pins the same version tag for the generated CSS and JavaScript. Update the complete pair together in Webflow. `webflow/LUMOS_REPAIRS.md` records the native system and staging checks.
 
 The empty CSS/JS placeholders and checked-in `node_modules` from the previous structure have been removed. `npm ci` restores build dependencies locally.

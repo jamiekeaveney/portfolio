@@ -234,7 +234,8 @@ function runPageOnceAnimation(page) {
   const y=(navType==='reload'||navType==='back_forward')?getSavedScroll(location.href):0;
   page.dataset.restoreScroll=String(y>0);
   const wrap=document.querySelector('[data-load-wrap]');
-  if(!wrap || reducedMotion || navType==='back_forward') {
+  const projectEntry = ['case', 'projects'].includes(page.dataset.barbaNamespace);
+  if(!wrap || reducedMotion || navType==='back_forward' || projectEntry) {
     if(wrap)gsap.set(wrap,{display:'none'});
     finishLoaderCover();return gsap.timeline().call(()=>resetPage(page,y));
   }

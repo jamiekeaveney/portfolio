@@ -71,6 +71,9 @@ const initWorkSlider = (() => {
       return frozen || transitioning || document.documentElement.hasAttribute("data-transitioning") || document.documentElement.style.overflow === "hidden";
     };
     var track = $("[data-work-track]");
+    for (const poster of track?.querySelectorAll('.project_preview_poster[srcset]') || []) {
+      poster.sizes = '(max-width: 61.9375rem) 198vw, calc(56.44vw - 3.38rem)';
+    }
     const galleryMotion = matchMedia("(prefers-reduced-motion:no-preference)");
     var listEl = $("[data-work-list]");
     var listLeft = $('[data-work-list-track="left"]');

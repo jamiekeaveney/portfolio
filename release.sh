@@ -33,7 +33,7 @@ npm version "$next_version" --no-git-tag-version
 node - "$release_tag" <<'NODE'
 const fs = require('node:fs');
 const tag = process.argv[2];
-for (const file of ['webflow/head.html', 'webflow/footer.html']) {
+for (const file of ['webflow/head.html', 'webflow/footer.html', 'webflow/global-styles.html']) {
   const source = fs.readFileSync(file, 'utf8');
   const portfolioRef = /(https:\/\/cdn\.jsdelivr\.net\/gh\/jamiekeaveney\/portfolio@)(?:(?:release-|v)?\d+\.\d+\.\d+|[0-9a-f]{40})(?=\/dist\/)/g;
   if ([...source.matchAll(portfolioRef)].length !== 1) {
