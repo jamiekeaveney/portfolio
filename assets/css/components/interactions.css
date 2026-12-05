@@ -318,7 +318,7 @@ html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_context){opacity:1!i
 html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_controls .case_nav_link){opacity:var(--case-nav-alpha,1)}
 
 .nav_brand .nav_logo_char:last-child .nav_logo_glyph{padding-inline-end:.42em}
-.nav_brand .nav_logo_char:last-child .nav_logo_glyph::after{content:"©" / "";position:absolute;inset-block-start:.63em;inset-inline-end:0;font-size:.40em;font-weight:var(--_typography---font--primary-medium,500);line-height:1;letter-spacing:0;pointer-events:none}
+.nav_brand .nav_logo_char:last-child .nav_logo_glyph::after{content:"©" / "";position:absolute;inset-block-start:.76em;inset-inline-end:0;font-size:.40em;font-weight:var(--_typography---font--primary-medium,500);line-height:1;letter-spacing:0;pointer-events:none}
 .nav_brand .nav_logo_char:last-child .nav_logo_glyph:first-child{position:relative}
 @media(min-width:62rem){
   .nav_contact .nav_role{white-space:nowrap}
