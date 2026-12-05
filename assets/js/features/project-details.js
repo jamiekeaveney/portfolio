@@ -1,5 +1,5 @@
 JKProject.register((s => {
-  /* TUNE HERE — durations/delays in seconds unless labelled Ms; distances in rem or %. */
+
   const SETTINGS = {
     followDuration: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--motion-cursor-duration")) || .35,
     ease: "expo.out",
@@ -11,7 +11,7 @@ JKProject.register((s => {
   cursor.className = "case_cursor";
   cursor.setAttribute("aria-hidden", "true");
   document.body.append(cursor);
-  // These are runtime animation coordinates; the visual styles live in Designer.
+
     gsap.set(cursor, {
     position: "fixed",
     left: 0,

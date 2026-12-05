@@ -1,4 +1,4 @@
-/* Clipboard result is application state; hover/focus and every visual transition are CSS. */
+
 (() => {
   let clean = () => {};
   function mount(page) {

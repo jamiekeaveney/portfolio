@@ -1,5 +1,5 @@
 <style>
-/* An opting-in wrapper measures available space. Its grid may use a native Column Count mode. */
+
 [data-grid-container] { container-type: inline-size; }
 :where(.u-container, .u-query-container, [data-grid-container]) > *, [data-large-columns] {
   --_responsive---large: 1; --_responsive---medium: 0;
@@ -74,7 +74,7 @@
   [data-xsmall-columns="12"] { display: grid; --_column-count---value: 12; }
 }
 
-/* Interaction owners pass their state to the label, icon, and media inside them. */
+
 :where([data-state]:not([data-state=""])) {
   --_state---true: 1;
   --_state---false: 0;
@@ -131,7 +131,7 @@
 }
 .button_wrap[data-copy-status="copied"] { --copy-confirmed: 1; }
 .is-alternate-text:not(.w-condition-invisible) + .is-alternate-text { display: none; }
-/* Clients and the footer email share one underline driven by their Lumos trigger. */
+
 [data-underline-link="alt"] {
   display: inline-block;
   position: relative;
@@ -164,7 +164,7 @@
     transition-duration: 0s !important;
   }
 }
-/* Shared editorial layout, including the Designer canvas. */
+
 .project_card_action {display:none}
 .nav_role {white-space:pre-line}
 .footer_project_entry {display:flex;align-items:flex-start;gap:.12em;width:fit-content}
@@ -178,7 +178,7 @@
 .split_copy_label {font:inherit;font-weight:500;margin:0 0 .45em}
 .split_section_copy p + .split_copy_label {margin-top:2em}
 @media(min-width:62rem){
-  /* Clip the scrolling letters vertically while leaving room beside the final e. */
+
   .home_hero_heading .reveal_line_mask {overflow:visible!important;clip-path:inset(0 -.25em)}
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_contact {grid-column:5/7}
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links:not(.nav_desktop_socials) {grid-column:7/9}
@@ -244,7 +244,7 @@
 .footer_project_entry .button_wrap:has(> .footer_project_count) {position:relative;overflow:visible;padding-inline-end:.92em}
 .footer_project_entry .button_wrap > .footer_project_count {position:absolute;inset-inline-end:0;top:.08em;margin:0;color:inherit;font-size:.57em;line-height:1;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.project_action_label,.nav_role,.nav_contact,.nav_clock {transition:none!important}}
-/* Keep the counter in the page blending context. Fixed ancestors isolate their descendants. */
+
 @media(min-width:62rem){
   html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_count) {position:static;z-index:auto}
   html:not([data-transitioning]) .case_nav_row:has(.case_nav_count),
@@ -263,7 +263,7 @@
   .case_index_card:is(:hover,:focus-within) .work_card_poster:has(video[data-preview-frame]) :is(.project_preview_poster,.media_preview_poster){opacity:0}
 }
 
-/* Native resting states for the shared navigation and Home hero. */
+
 .nav_brand .nav_wordmark:not(:has(.nav_logo_char)) { position:relative; padding-inline-end:.42em; }
 .nav_brand .nav_wordmark:not(:has(.nav_logo_char))::after,
 .loader_brand > :is(.nav_wordmark,[data-load-logo])::after {
@@ -271,9 +271,9 @@
   font-size:.40em; line-height:1; letter-spacing:0; font-weight:var(--_typography---font--primary-medium,500);
 }
 .nav_wrap .nav_desktop_socials { display:none; }
-/* Keep the final y and its mark together during the brand rollover. */
+
 .nav_wrap .nav_brand .nav_logo_char:last-child .nav_logo_glyph::after {inset-block-start:.76em}
-/* The dim base defines the width. The clipped ink shares its centre and bounds. */
+
 .loader_brand > [data-load-logo] {position:absolute;inset:auto;clip-path:inset(0 100% 0 0);pointer-events:none}
 .loader_brand > .nav_wordmark:first-child {position:relative}
 .loader_brand > :is(.nav_wordmark,[data-load-logo]) {white-space:nowrap;margin:0;padding:0;padding-inline-end:.42em}
@@ -296,7 +296,7 @@
 .showreel_stage > .showreel_poster {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 [data-mini-showreel-status="not-active"] .player_wrap.is-showreel {opacity:0;pointer-events:none}
 
-/* Keep the same resting fills in the authoring canvas, before theme initialisation. */
+
 :root:not([data-theme-status]) {
   --control-glass:rgb(34 34 34 / 65%);
   --control-solid:white;
@@ -317,53 +317,23 @@
     background:var(--control-solid);color:var(--control-solid-ink);
   }
 }
-
-/* Editorial accents: section markers, quieter directory labels and project folios. */
-:root {
-  --portfolio-accent-family: "IBM Plex Mono", ui-monospace, monospace;
-  --portfolio-accent-size: clamp(.75rem, .68rem + .16vw, .875rem);
-}
-:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .cv_selected_caption .editorial_support_title, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_details_label, .case_details_row .case_label, .project_hero_deliverables .is-deliverables-label, .case_index_eyebrow, .footer_eyebrow) {
-  font-family: var(--portfolio-accent-family);
-  font-size: var(--portfolio-accent-size);
-  font-weight: 500;
-  letter-spacing: .065em;
-  line-height: 1.35;
-  text-transform: uppercase;
-}
-:is(.home_intro_label, .services_eyebrow, .section_label_bottom, .editorial_hero_eyebrow > div, .editorial_label, .cv_selected_caption .editorial_support_title, .clients_eyebrow, .cv_sticky_label, .process_label > .editorial_text_small, .project_hero_eyebrow, .case_index_eyebrow)::before {
-  content: "";
-  display: inline-block;
-  inline-size: .55em;
-  block-size: .55em;
-  margin-inline-end: .7em;
-  vertical-align: .075em;
-  background-color: currentColor;
-}
-:is(.work_nav_counter, .work_nav_number, .case_nav_count, .case_nav_number, .services_number, .process_index, .showreel_text.is-showreel-year, .education_timeline_marker, .cv_date, .nav_project_count, .footer_project_count, .player_time .player_text),
-#services .services_heading_button[data-service-number]::before {
-  font-family: var(--portfolio-accent-family); text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-}
-
-/* Delight is the native body face. Reserve mono for labels, credits and numerals. */
-:is(.home_card_caption, .work_card_meta, .project_card_visual) .project_card_client,
-.clients_credit .clients_name {
-  font-family: var(--portfolio-accent-family);
-  text-transform: uppercase;
-}
-:root {
-  --portfolio-type-lead: clamp(1.0625rem, .99rem + .35vw, 1.25rem);
-  --portfolio-type-title-small: clamp(1.0625rem, 1rem + .2vw, 1.125rem);
-}
-body :is(.project_hero_summary_wrap .project_hero_summary, .editorial_hero_subtitle p) {
-  font-size: var(--portfolio-type-lead);
-  line-height: 1.4;
-}
-body :is(.home_card_caption, .work_card_meta) .project_card_name,
-body .cv_row .cv_role {
-  font-size: var(--portfolio-type-title-small);
-  line-height: 1.25;
-}
 </style>
+<script>
+(() => {
+  const selector = '.project_card_visual img[loading="lazy"][sizes="100vw"]';
+  function sizeCardImages(root) {
+    for (const image of root.querySelectorAll(selector)) {
+      image.sizes = 'auto, (max-width: 61.9375rem) 100vw, 50vw';
+    }
+  }
+  function initialise() {
+    sizeCardImages(document);
+    window.barba?.hooks?.beforeEnter(({ next }) => sizeCardImages(next.container));
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialise, { once: true });
+  } else {
+    initialise();
+  }
+})();
+</script>

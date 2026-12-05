@@ -1,6 +1,6 @@
-/* Osmo directional marquee: native Designer layout, shared distance-based speed. */
+
 (() => {
-  /* TUNE HERE — durations/delays in seconds unless labelled Ms; distances in rem or %. */
+
   const SETTINGS = {
     defaultSpeed: 30,
     defaultScrollTravel: 10,
@@ -27,8 +27,8 @@
       function syncPlayback() {
         loop?.paused(frozen || !visible || reduced.matches || document.hidden || document.documentElement.hasAttribute('data-loader-active'));
       }
-      // A pinned section above this marquee can change its scroll coordinates.
-      // Playback follows the visible element, including the footer's own parallax.
+
+
       const visibility = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         syncPlayback();

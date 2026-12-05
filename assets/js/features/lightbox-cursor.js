@@ -1,4 +1,4 @@
-/* Pointer movement owns the easing; hit testing only runs after something changes. */
+
 (() => {
   function boot() {
     if (window.JKCloseCursor || !window.gsap) return;

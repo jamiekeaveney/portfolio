@@ -1,5 +1,5 @@
 JKProject.register((s => {
-  /* TUNE HERE — durations/delays in seconds unless labelled Ms; distances in rem or %. */
+
   const SETTINGS = {
     minimumWidth: 992,
     duration: 1,
@@ -24,7 +24,7 @@ JKProject.register((s => {
     if (!featured) return;
     heroMotion?.kill();
     const width = compact && !s.expanded ? rail.getBoundingClientRect().width : root.clientWidth;
-    // Animate the box in flow so its aspect ratio reserves the real height on every frame.
+
     s.resizingHero = duration > 0;
     const visible = compact && !s.expanded;
     const clearance = details.getBoundingClientRect().left - featured.getBoundingClientRect().left;

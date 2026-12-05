@@ -1,6 +1,6 @@
-/* Case-to-case Barba transition: Osmo's 0.9 / 1 / 0.9 timing and osmo ease. */
+
 (() => {
-  /* TUNE HERE — durations/delays in seconds unless labelled Ms; distances in rem or %. */
+
   const SETTINGS = {
     sideEase: "osmo",
     sideZoomDuration: .9,
@@ -319,8 +319,8 @@
       scale: 1,
       opacity: 1
     });
-    // The cloned preview has its own poster beneath the cover. Remove that layer
-    // before bringing the incoming film behind the cover for the crossfade.
+
+
     const preview = oldMedia.querySelector(".media_preview");
     if (preview && image && !preview.contains(image)) preview.remove();
     oldMedia.querySelectorAll("video").forEach((v => v.remove()));
@@ -361,13 +361,13 @@
     gsap.set(next.querySelector(".case_featured"), {
       clearProps: "transform,clipPath,opacity,visibility"
     });
-    // Lower media is revealed only after the destination returns to document flow.
-    // This avoids exposing its fixed-container layout during the mobile handoff.
+
+
     const deferredSections = !matchMedia("(min-width:62rem)").matches ? [...next.querySelectorAll('.case_section')] : [];
     if (deferredSections.length) gsap.set(deferredSections, {autoAlpha:0});
     const to = media.getBoundingClientRect(), actualVideo = media.querySelector(".media_preview video") || media.querySelector("video");
-    // Decode the destination film in its permanent player. Moving a playing
-    // video between parents can discard its composited frame on the handoff.
+
+
     if (actualVideo && !navigator.connection?.saveData) {
       const url = portfolioPreviewSource(actualVideo);
       if (url && !actualVideo.getAttribute("src")) actualVideo.src = url;
@@ -401,8 +401,8 @@
       },
       onComplete() {
         if (next.parentNode !== parent) parent.append(next);
-        // Keep the frame the visitor actually saw on top until the permanent
-        // player has a decoded frame, or its own poster is needed as fallback.
+
+
         const handoff = heldFrame || image;
         if (handoff) {
           handoff.removeAttribute("style");
@@ -536,7 +536,7 @@
     };
     const source = sources.sort(((a, b) => score(b) - score(a)))[0];
     if (!targetMedia || !source) {
-      // If media is unavailable, retain the normal page transition; never a case-to-case slide to an index.
+
       gsap.set(next, {
         clearProps: "position,top,left,right,width,opacity,visibility,zIndex"
       });
@@ -545,7 +545,7 @@
       });
       return fallbackReturn(current, next, returnY);
     }
-    // Land in the exact inner hover frame, then release to native CSS hover at completion.
+
     if (!touch && !contextPreview) card?.setAttribute("data-jk-return-hover", "");
     card?.setAttribute("data-jk-return-measure", "");
     if (work && touch) {
@@ -738,8 +738,8 @@
       });
       if (source && page && source.querySelector("[data-next-media]")) {
         const home = !!source.closest(".home_card_wrap");
-        // Compact/touch layouts use the ordinary page transition. Preserve the
-        // breadcrumb origin without making media clones or a FLIP handoff.
+
+
         if (desktopMedia.matches && !JKProject.reduced()) {
           pending = {
             page: page,

@@ -1,8 +1,8 @@
-/* Muted previews share viewport, hover and keyboard playback policies. */
+
 (() => {
   const states = new WeakMap();
-  // Related cards preview the destination's opening shot. The gallery can use a
-  // different editorial clip, and some projects have no opening video at all.
+
+
   const openingFilms = new Map();
   function openingFilm(url) {
     if (!openingFilms.has(url)) {

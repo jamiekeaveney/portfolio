@@ -1,4 +1,4 @@
-/* Resolve the 404-only game beside this version of the portfolio bundle. */
+
 (() => {
   const entry = document.currentScript?.src;
   if (!entry) return;

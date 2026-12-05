@@ -1,4 +1,4 @@
-gsap.registerPlugin(CustomEase), CustomEase.create("osmo", "0.625, 0.05, 0, 1"), 
+gsap.registerPlugin(CustomEase), CustomEase.create("osmo", "0.625, 0.05, 0, 1"),
 CustomEase.create("parallax", "0.7, 0.05, 0.13, 1"), gsap.defaults({
   ease: "osmo",
   duration: .6
@@ -15,8 +15,8 @@ const syncMotionPreference = event => {
   reducedMotion = event.matches;
   initLenis();
   if (hasScrollTrigger) ScrollTrigger.refresh();
-  // Rebuilding a pinned layout can briefly reset native scroll as GSAP refreshes.
-  // Respect any scroll position the browser or a page transition has since set.
+
+
   if (retainedY > 0) requestAnimationFrame(() => {
     if (window.scrollY !== 0 || !page?.isConnected || document.documentElement.hasAttribute('data-transitioning')) return;
     window.scrollTo(0, retainedY);
@@ -115,8 +115,8 @@ function closeMenuIfOpen() {
   })), !0);
 }
 
-// A fixed Barba container has a different sticky containing block. Keep the
-// visible footer at its measured position while the page itself travels.
+
+
 const footerHistory = new Map();
 function readFooterPose(page) {
   for (const selector of [".case_next_wrap", ".footer_wrap"]) {
@@ -222,7 +222,7 @@ function initAfterEnterFunctions(t) {
   if (hasScrollTrigger) ScrollTrigger.refresh();
 }
 
-// Shared with the page stack: one parallax curve, duration and grey wash.
+
 const PARALLAX_MOTION={duration:1.2,ease:'parallax',overlay:.8};
 function finishLoaderCover(){
   document.documentElement.removeAttribute('data-loader-pending');
@@ -243,7 +243,7 @@ function runPageOnceAnimation(page) {
   const fill=content?.querySelector(':scope > [data-load-logo]');
   if(!bar||!content||!bg||!base||!fill){finishLoaderCover();return gsap.timeline().set(wrap,{display:'none'}).call(()=>resetPage(page,y));}
   CustomEase.create('loader','0.65, 0.01, 0.05, 0.99');
-  // Animate the Designer's two wordmarks in place, preserving their first paint.
+
   fill.classList.add('nav_wordmark');
   fill.setAttribute('aria-hidden','true');
   const texts=document.createElement('div');texts.className='loader_messages';
@@ -265,7 +265,7 @@ function runPageOnceAnimation(page) {
     ScrollTrigger.refresh();ScrollTrigger.update();
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(finished)return;
-    // Footer font metrics and pin spacers settle while the opaque curtain is up.
+
     window.JKFooter?.refresh(page);lenis?.resize();
     window.scrollTo(0,y);lenis?.scrollTo(y,{immediate:true,force:true});ScrollTrigger.update();
     window.JKFooter?.refresh(page);
@@ -383,8 +383,8 @@ function runPageEnterAnimation(t, restoreY) {
   }, 0), e.add("pageReady"), e.call(settle, null, "pageReady"), new Promise((t => e.call(t, null, "pageReady"))));
 }
 
-// Barba updates the document title. Carry the other page-specific head fields
-// through client navigation without executing scripts from the incoming page.
+
+
 function syncPageMetadata(html) {
   if (!html) return;
   const head = html.match(/<head(?:\s[^>]*)?>([\s\S]*?)<\/head>/i);
@@ -416,7 +416,7 @@ barba.hooks.before((t => {
 })), barba.hooks.afterLeave((() => {
   hasScrollTrigger && ScrollTrigger.getAll().forEach((t => t.kill()));
 })), barba.hooks.enter(t => syncNavState(t.next.url.path)), barba.hooks.afterEnter((t => {
-  initAfterEnterFunctions(t.next.container), lenis && (lenis.resize(), lenis.start()), 
+  initAfterEnterFunctions(t.next.container), lenis && (lenis.resize(), lenis.start()),
   hasScrollTrigger && ScrollTrigger.refresh();
 })), barba.hooks.after((d => {
   const pose = isPopstate && historyScrollTarget > 0 && footerHistory.get(d.next.url.href);
@@ -436,7 +436,7 @@ barba.hooks.before((t => {
 
 function startPortfolio() {
   syncNavState();
-  // Utility pages such as the Style Guide are outside the transition shell.
+
   if (!document.querySelector('[data-barba="wrapper"]')) {finishLoaderCover();return;}
   barba.init({
     debug: !1,

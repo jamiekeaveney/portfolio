@@ -1,20 +1,12 @@
 const initWorkSlider = (() => {
-  /* Matches the 61.9375rem breakpoint used in the CSS. */
+
   const mq = window.matchMedia("(max-width: 61.9375rem)");
   let instance = null;
   function destroy() {
     if (instance) instance.teardown();
   }
-  /* ------------------------------------------------------------
-	   TRANSITION LOCK — driven by Barba itself.
-	   `before` fires the instant any transition starts; with
-	   sync:true the leave AND enter animations both run inside
-	   that window. `afterEnter`/`after` fire once the new page
-	   has settled at "pageReady". No DOM heuristics, no shared
-	   variables — barba is a global from its own CDN script, and
-	   hooks can be registered before barba.init runs, so this
-	   works regardless of file order in the bundle.
-	   ------------------------------------------------------------ */  let transitioning = false;
+
+  let transitioning = false;
   function onTransitionStart() {
     transitioning = true;
     if (instance) instance.freeze();
@@ -55,7 +47,7 @@ const initWorkSlider = (() => {
     var EASE = "expo.out";
     var DUR = 1;
     var DRAG_THRESHOLD = 5;
-    /* px before a pointerdown counts as a drag */    var SNAP_DEBOUNCE = 80;
+         var SNAP_DEBOUNCE = 80;
     var FADE_MS = 400;
     var STORAGE_KEY = "work-view-mode";
     var $ = function(s, c) {
@@ -74,10 +66,8 @@ const initWorkSlider = (() => {
     var isMobile = function() {
       return mq.matches;
     };
-    /* Inert while Barba is mid-transition (module flag set by
-		   Barba's own hooks above) or while the first-load loader
-		   has the document locked (inline overflow the boilerplate
-		   sets from the loader's first step until it fades). */    var locked = function() {
+
+    var locked = function() {
       return frozen || transitioning || document.documentElement.hasAttribute("data-transitioning") || document.documentElement.style.overflow === "hidden";
     };
     var track = $("[data-work-track]");
@@ -90,17 +80,17 @@ const initWorkSlider = (() => {
     var numRight = $('[data-work-list-num="right"]');
     var viewBtns = $$("[data-work-view]");
     if (!track || !listEl || !listLeft || !listRight || !listCenter) return;
-    // Hidden pager tracks are optional; the bottom counter is the primary UI.
+
         numLeft ||= document.createElement("div");
     numRight ||= document.createElement("div");
     var originals = $$("[data-work-item]:not([data-work-clone])", track);
     var N = originals.length;
     if (!N) return;
-    // Preserve the small gallery's loop runway without cloning an entire long collection.
+
     const galleryBuffer = 5;
     const listCopies = Math.min(4, Math.max(2, Math.ceil(12 / N)));
-    // The real text exposes one current number. The clipped visual reel can reverse
-    // from its existing position even when another project is selected mid-tween.
+
+
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const currentNumber = $("[data-work-counter-current]");
     const totalNumber = $("[data-work-counter-total]");
@@ -153,7 +143,7 @@ const initWorkSlider = (() => {
     originals.forEach((function(item, i) {
       item.setAttribute("data-work-index", i);
     }));
-    /* Block native image/link ghost-drag in both modes. */    root.addEventListener("dragstart", (function(event) {
+         root.addEventListener("dragstart", (function(event) {
       event.preventDefault();
     }), sig);
     function readStored() {
@@ -205,10 +195,8 @@ const initWorkSlider = (() => {
         }
       });
     }
-    /* ------------------------------------------------------------
-		   TEARDOWN — idempotent; removes everything that could
-		   outlive the Barba container.
-		   ------------------------------------------------------------ */    const api = window.JKWork = {
+
+    const api = window.JKWork = {
       root: root,
       freeze: freeze,
       resume: resume,
@@ -274,9 +262,8 @@ const initWorkSlider = (() => {
       abort.abort();
       if (instance && instance.teardown === teardown) instance = null;
     }
-    /* ------------------------------------------------------------
-		   SLIDE
-		   ------------------------------------------------------------ */    var S = {
+
+    var S = {
       cur: 0,
       tgt: 0,
       pitch: 0,
@@ -489,9 +476,8 @@ const initWorkSlider = (() => {
         snapSlideStep(button.getAttribute("data-work-arrow") === "prev" ? 1 : -1);
       }), sig);
     }));
-    /* ------------------------------------------------------------
-		   LIST
-		   ------------------------------------------------------------ */    var L = {
+
+    var L = {
       cur: 0,
       tgt: 0,
       snapTimer: null,
@@ -515,7 +501,7 @@ const initWorkSlider = (() => {
         item.style.visibility = index === activeIdx ? "visible" : "hidden";
       });
     }
-    // Keep the CMS collections available when changing views or remounting this page.
+
     const listSources = { left: [...listLeft.children], right: [...listRight.children], center: [...listCenter.children] };
     const listVisual = listCenter.querySelector('.project_card_visual');
     const listTemplates = {
@@ -533,7 +519,7 @@ const initWorkSlider = (() => {
       const element = source?.cloneNode(true) || document.createElement("div");
       let label = element.querySelector(".work_list_label");
       if (!label) {
-        // Earlier Webflow collections contain bare CMS text, without a label wrapper.
+
         label = document.createElement("span");
         label.className = "work_list_label";
         label.append(...element.childNodes);
@@ -560,7 +546,7 @@ const initWorkSlider = (() => {
         const visual = listVisual?.cloneNode(true);
         const thumb = sourceThumb.cloneNode(!visual);
         if (visual) {
-          // Apply the current project's media to the native List variant.
+
           for (const selector of ['.work_card_image', '.project_preview_poster', '.media_preview_poster', 'video']) {
             const source = sourceThumb.querySelector(selector);
             const target = visual.querySelector(selector);
@@ -573,15 +559,15 @@ const initWorkSlider = (() => {
           }
           thumb.append(visual);
         } else {
-          // Cached Webflow pages may have no List variant. Reuse their gallery frame.
+
           thumb.querySelectorAll('.work_card_meta').forEach(meta => meta.remove());
         }
         thumb.classList.add("work_list_media");
         thumb.removeAttribute("data-video-ignore");
         thumb.querySelectorAll('[id],[data-flip-id]').forEach(el=>{el.removeAttribute('id');el.removeAttribute('data-flip-id');});
         thumb.setAttribute("data-work-list-media", index);
-        // Preserve the same inset 16:9 media frame as the gallery. The shared
-        // inline-video owner plays only the active, hovered/focused list item.
+
+
         thumb.querySelector(".project_preview_poster")?.classList.add("work_list_thumbnail");
         thumb.querySelectorAll("video").forEach(video => {
           video.pause();
@@ -599,7 +585,7 @@ const initWorkSlider = (() => {
         leftMarkup += row("left", index, $("[data-work-name]", item).textContent);
         numberMarkup += '<div class="work_list_num_item">' + pad(index + 1) + "</div>";
       }));
-      // Opposing tracks meet on the same project/client at the centre.
+
             for (var index = N - 1; index >= 0; index--) {
         rightMarkup += row("right", index, $("[data-work-client]", originals[index]).textContent);
       }
@@ -622,7 +608,7 @@ const initWorkSlider = (() => {
       }));
       L.span = L.rowH * N;
       L.off0 = listCopies * L.span;
-      /* Centre one row vertically; computed once per setup, not per frame. */      L.align = (parseFloat(listEl.style.getPropertyValue('--list-midpoint'))||listEl.clientHeight/2)-L.rowH/2;
+             L.align = (parseFloat(listEl.style.getPropertyValue('--list-midpoint'))||listEl.clientHeight/2)-L.rowH/2;
       L.cur = L.tgt = L.off0 + activeIdx * L.rowH;
       L.prevIdx = -1;
       prevLeftLabel?.classList.remove("work_list_label_active");
@@ -669,8 +655,8 @@ const initWorkSlider = (() => {
       var index = parseInt(leftRows[leftAt].getAttribute("data-work-row-left"), 10);
       var nextLeftLabel = $(".work_list_label", leftRows[leftAt]);
       var nextRightLabel = $(".work_list_label", rightRows[rightAt]);
-      /* Visible repeated labels update independently of the logical
-			   project index so infinite wrapping remains seamless. */      if (nextLeftLabel !== prevLeftLabel) {
+
+      if (nextLeftLabel !== prevLeftLabel) {
         prevLeftLabel?.classList.remove("work_list_label_active");
         prevLeftLabel = nextLeftLabel;
         prevLeftLabel.classList.add("work_list_label_active");
@@ -752,11 +738,8 @@ const initWorkSlider = (() => {
         listSnapTo((Math.round(L.tgt / L.rowH) + direction) * L.rowH);
       }), sig);
     }));
-    /* ------------------------------------------------------------
-		   WHEEL — on document so scrolling anywhere drives the
-		   slider. Self-neutralising via the isConnected check, and
-		   inert while the boilerplate has the site scroll-locked.
-		   ------------------------------------------------------------ */    var wheelIdle = null;
+
+    var wheelIdle = null;
     function onWheel(event) {
       if (!root.isConnected) {
         teardown();
@@ -786,9 +769,8 @@ const initWorkSlider = (() => {
       passive: false,
       signal: abort.signal
     });
-    /* ------------------------------------------------------------
-		   MODE
-		   ------------------------------------------------------------ */    function rebuild() {
+
+    function rebuild() {
       if (mode === "slide") {
         buildSlide();
         setupSlide();
@@ -810,7 +792,7 @@ const initWorkSlider = (() => {
       const gallery = track.closest(".work_gallery_wrap");
       if (gallery) gallery.inert = next !== "slide";
       listEl.inert = next !== "list";
-      // The opposing text strips are visual copies. The active link carries the title and client.
+
       [listLeft, listRight, numLeft, numRight].forEach(el => el.setAttribute("aria-hidden", "true"));
       root.setAttribute("data-work-initialized", "");
       viewBtns.forEach((function(button) {
@@ -819,8 +801,8 @@ const initWorkSlider = (() => {
       killSlide();
       killList();
       if (isMobile()) {
-        /* Restore the clean static layout: remove clones
-				   and any inline transforms the scroller applied. */
+
+
         track.innerHTML = "";
         originals.forEach((function(el) {
           el.style.transform = "";el.style.removeProperty("translate");
@@ -834,8 +816,8 @@ const initWorkSlider = (() => {
       rebuild();
     }
     function alignListFrame() {
-      // Measure the real gallery layout even when landing directly in list mode.
-      // Visibility keeps this synchronous measurement out of the painted frame.
+
+
       const gallery=track.closest('.work_gallery_wrap'),saved=gallery.getAttribute('style');
       const host=listEl.getBoundingClientRect(),savedMode=root.getAttribute('data-work-mode');
       setViewLayout('slide');
@@ -971,11 +953,8 @@ const initWorkSlider = (() => {
         switchMode(next);
       }), sig);
     }));
-    /* ------------------------------------------------------------
-		   RESIZE — breakpoint crossing is handled at module level;
-		   same-breakpoint desktop resizes re-measure, because card
-		   pitch and row heights are viewport-relative.
-		   ------------------------------------------------------------ */    var resizeRaf = null;
+
+    var resizeRaf = null;
     function onResize() {
       cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame((function() {
@@ -1001,8 +980,8 @@ const initWorkSlider = (() => {
       }
     };
   }
-  /* Breakpoint cross — module level, so it lives for the life of
-	   the site and always acts on whichever instance is current. */  function handleBreakpoint(event) {
+
+  function handleBreakpoint(event) {
     if (!instance) return;
     if (!instance.isConnected()) {
       destroy();

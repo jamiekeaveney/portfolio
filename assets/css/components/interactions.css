@@ -49,7 +49,7 @@ html.is-lightbox-open,html.is-lightbox-open body{overflow:hidden!important}
 
 
 .footer_legal{mix-blend-mode:normal;color:var(--_theme---color--foreground,#fff)}
-/* Reserve the media's block height while its inline width is revealed. */
+
 @media(max-width:61.9375rem){
  .editorial_hero_media{height:calc(40vw * 9 / 16);min-height:calc(40vw * 9 / 16)}
 }
@@ -76,7 +76,7 @@ html.is-lightbox-open,html.is-lightbox-open body{overflow:hidden!important}
  .section_wrap.is-home-hero .scroll_arrow_mask{margin-bottom:.3rem}
 }
 
-/* Two real overlapping sections: the name begins half a section above its flow box. */
+
 .footer_wrap{background:var(--_theme---color--background,#000);isolation:isolate;overflow:clip}
 .footer_sticky{position:relative!important;top:auto!important;bottom:auto!important}
 .footer_main{color:var(--_theme---color--foreground,#fff);transform:translateY(var(--footer-reveal-y,0rem))!important;translate:none!important}
@@ -87,28 +87,28 @@ html.is-lightbox-open,html.is-lightbox-open body{overflow:hidden!important}
  .footer_editorial_wrap{min-height:inherit;z-index:1;transform:none!important;translate:none!important}
  .footer_legal{margin-top:auto}
 }
-/* The wordmark emerges from the same neutral wash as the Approach exit. */
+
 @media(min-width:62rem) and (prefers-reduced-motion:no-preference){
  .footer_main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--_theme---neutral--700,#535353);opacity:var(--footer-reveal-shade,0)}
  [data-theme-status="light"] .footer_main::after{background:#dadad7}
 }
-/* The reveal grows in both dimensions inside a slot that reserves block space. */
+
 .editorial_media_slot{display:inline-flex;align-items:flex-end;flex:0 0 auto}
 @media(max-width:61.9375rem){.editorial_media_slot{display:flex;width:100%}.editorial_hero_media{min-height:0}}
 html.is-lightbox-open .nav_menu{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 html.is-lightbox-open .jk_close_cursor{display:none!important}
 
-/* The legal links remain above the two moving footer surfaces. */
+
 .footer_legal_floating{position:absolute;z-index:20;mix-blend-mode:normal;color:var(--_theme---color--foreground,#fff);pointer-events:auto;margin:0}
 .marquee_text{padding-right:.24em;margin-right:0;overflow:visible}
 @media(max-width:61.9375rem),(hover:none),(pointer:coarse){.cv_row,.clients_credit{padding-left:0!important;padding-right:0!important}}
 
-/* The glass owns the panel fill in both themes; its outer section stays transparent. */
+
 .is-cta-section{background-color:transparent!important}
 
 @media(min-width:62rem){.is-services-intro .section_header{overflow:visible}}
 
-/* Flow layout is also authored natively in the shared Footer component. */
+
 .footer_editorial_wrap{padding-top:clamp(7rem,12vh,12rem)}
 .footer_editorial_directory{grid-template-columns:repeat(3,minmax(0,1fr))}
 .footer_editorial_column,.footer_editorial_details{grid-column:auto;min-width:0}
@@ -126,7 +126,7 @@ html[data-theme-status="light"]{--project-control-bg:#ebebe9;--project-control-h
 html :is(.work_nav_button,.case_nav_controls .case_nav_link){background:var(--project-control-bg);color:var(--project-control-ink)}
 html :is(.work_nav_button,.case_nav_controls .case_nav_link):hover{background:var(--project-control-hover);color:var(--project-control-ink)}
 
-/* Touch player: full-bleed phone video, quiet tablet gutters and drag dismissal. */
+
 @media(max-width:47.9375rem){.mobile_media{padding:0}.mobile_media_video{width:100vw;max-width:100vw}}
 
 @media(max-width:61.9375rem){
@@ -148,7 +148,7 @@ html[data-touch-input] :is(.showreel_card,.showreel_wrap):focus-within{outline:n
 
 .error_game_wrap > :is(.button_wrap,.error_game_control):is(:hover,:focus-visible) { color: #888; }
 
-/* Keep both desktop card captions on the same baseline and motion curve. */
+
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
   .home_card_wrap .home_card_caption,.work_card_link .work_card_meta {font-size:var(--_typography---font-size--text-main);line-height:var(--_typography---line-height--body);gap:0;display:flex;flex-direction:column}
   .home_card_wrap:hover .home_card_caption,.work_card_link:hover .work_card_meta {text-shadow:none!important}
@@ -182,7 +182,7 @@ html[data-touch-input] :is(.showreel_card,.showreel_wrap):focus-within{outline:n
   .home_card_wrap .home_card_caption,.work_card_link .work_card_meta {text-shadow:none!important}
 }
 
-/* Each incoming nav label waits for the outgoing label to clear the row. */
+
 @media(min-width:62rem){
   .nav_wrap[data-nav-compact="true"] :is(.nav_clock,.theme_toggle_wrap),
   .nav_wrap[data-nav-compact="false"] :is(.nav_copyright,.nav_contact){transition-delay:.3s}

@@ -1,4 +1,4 @@
-/* Full-viewport DVD typography and a quick, progressively harder paddle rally. */
+
 (() => {
   function init(){
     const root=document.querySelector('[data-error-game]');if(!root)return;
@@ -64,14 +64,14 @@
           const oldX=x,oldY=y;x+=vx*dt;y+=vy*dt;
           if(x<r||x>width-r){x=clamp(x,r,width-r);vx=-vx;}
           if(y<r){y=r;vy=Math.abs(vy);}
-          // Interpolate the crossing point so fast balls cannot tunnel through the paddle.
+
           if(vy>0&&oldY<=floor-r&&y>=floor-r){
             const hitX=oldX+(x-oldX)*(floor-r-oldY)/(y-oldY);
             if(Math.abs(hitX-paddle)<=pw/2+r){
               x=clamp(hitX,r,width-r);y=floor-r;score++;
               const angle=clamp((hitX-paddle)/(pw/2),-.95,.95)*1.05;
-              // Continue gaining pace beyond the opening returns. The upper limit
-              // preserves reaction time, including on a short landscape court.
+
+
               const progress = 1 - Math.exp(-(score + rallySeconds / 12) / 20);
               const speed = baseSpeed() * (1 + 1.75 * progress);
               vx=Math.sin(angle)*speed;vy=-Math.cos(angle)*speed;showState();

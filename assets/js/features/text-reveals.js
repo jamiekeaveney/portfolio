@@ -1,7 +1,7 @@
-/* Explicit Designer attributes: data-reveal="load|scroll", data-split="letters|words|lines",
-   data-reveal-effect="fade|rise|height", data-reveal-order="0|1|2". */
+
+
 (() => {
-  /* TUNE HERE — durations/delays in seconds unless labelled Ms; distances in rem or %. */
+
   const SETTINGS = {
     ease: "expo.out",
     textDuration: 1.25,
@@ -37,8 +37,8 @@
     s.splits.forEach((t => t.revert()));
     pages.delete(page);
   }
-  // Split distant text before it reaches the viewport. Fast jumps and history
-  // restoration can also prepare the exact same reveal synchronously.
+
+
   function deferScrollSplit(state, entry, split) {
     if (!state.splitObserver) {
       state.pendingSplits = new Map();
@@ -102,10 +102,10 @@
         const prepareSplit = () => {
           s.splits.push(SplitText.create(el, {
             type: mode === "letters" ? "lines,words,chars" : mode === "words" ? "lines,words" : "lines",
-            // Only headings receive a replacement accessible name. Generic
-            // phrases and paragraphs keep their real text in the accessibility tree.
+
+
             aria: el.matches("h1,h2,h3,h4,h5,h6,[role='heading']") ? "auto" : "none",
-            // Keep SplitText's default block line/mask and inline-block glyph layout.
+
             mask: "lines",
             linesClass: "reveal_line",
             autoSplit: true,
@@ -181,7 +181,7 @@
             clearProps: "width,height,clipPath,opacity,visibility"
           });
           if(!entry.resizeObserver){
-            // Reserve the final block height during entry, then follow real breakpoint sizes.
+
             entry.resizeObserver=new ResizeObserver(()=>{
               if(!entry.completed||!el.isConnected)return;
               const css=getComputedStyle(el);

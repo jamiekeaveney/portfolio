@@ -1,11 +1,11 @@
-/* Keep the public handle policy identical in the 404 bundle and the score service. */
+
 function pongPlayerName(value) {
   if (typeof value !== "string" || value.length > 96) return "";
   const name = value.normalize("NFC").replace(/\p{Zs}+/gu, " ").replace(/^ | $/g, "");
   const words = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:[ '_’·・‐‑-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*$/u;
   if (!words.test(name) || [...name].length > 24 || /\p{Default_Ignorable_Code_Point}/u.test(name)) return "";
 
-  // Match complete words to avoid rejecting names such as Scunthorpe or Cassidy.
+
   const folded = name.replace(/([a-z])([A-Z])/g, "$1 $2").normalize("NFKD")
     .toLowerCase().replace(/\p{M}/gu, "").replace(/[013457]/g, ch => ({"0":"o", "1":"i", "3":"e", "4":"a", "5":"s", "7":"t"})[ch]);
   const tokens = folded.split(/[^\p{L}\p{N}]+/u);
@@ -17,11 +17,11 @@ function pongPlayerName(value) {
 function rankPongScores(players, startingScores, limit) {
   const playerNames = new Set(players.map(player => pongPlayerName(player.name).toLowerCase()));
   const availableSeeds = startingScores.filter(seed => !playerNames.has(seed.name.toLowerCase()));
-  // A stable sort preserves the server's player order and gives genuine scores priority on ties.
+
   return [...players, ...availableSeeds].sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
-// The 404 controls reuse the same two-line mask and CSS trigger as Webflow’s text links.
+
 function setPongActionLabel(button, label) {
   let mask = button.querySelector(".button_text_mask");
   if (!mask) {
@@ -67,7 +67,7 @@ function createPongLeaderboard(root, pauseGame) {
   let roundNumber = 0;
   let playerId;
   const configuredAPI = root.getAttribute("data-score-api")?.trim();
-  // The shared service is enabled on the native 404 root after its database is live.
+
   const api = configuredAPI ? new URL(configuredAPI.replace(/\/+$/, "") + "/", location.origin) : null;
 
   async function request(resource, data) {
@@ -92,10 +92,10 @@ function createPongLeaderboard(root, pauseGame) {
   function player() {
     if (playerId) return playerId;
     const playerKey = "jk-pong-player-v1";
-    try { playerId = localStorage.getItem(playerKey); } catch { /* Available for this visit only. */ }
+    try { playerId = localStorage.getItem(playerKey); } catch {   }
     if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(playerId || "")) {
       playerId = crypto.randomUUID();
-      try { localStorage.setItem(playerKey, playerId); } catch { /* The game still works in a private tab. */ }
+      try { localStorage.setItem(playerKey, playerId); } catch {   }
     }
     return playerId;
   }
@@ -142,7 +142,7 @@ function createPongLeaderboard(root, pauseGame) {
         scores: ordered(scores.filter(row => row && pongPlayerName(row.name) && Number.isSafeInteger(row.score) && row.score > 0))
       };
     } catch {
-      // Storage may be disabled, full or contain data from an incomplete write.
+
     }
     return memory;
   }
@@ -240,8 +240,8 @@ function createPongLeaderboard(root, pauseGame) {
 
   openButton.addEventListener("click", open);
   closeButton.addEventListener("click", () => dialog.close());
-  // Older dialog implementations need explicit light dismissal. A drag that starts
-  // inside the panel should still let the player select text or scroll the list.
+
+
   if (!("closedBy" in dialog)) {
     let beganOutside = false;
     function isBackdrop(event) {

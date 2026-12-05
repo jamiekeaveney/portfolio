@@ -1,6 +1,6 @@
-/* Native related projects: hover playback, scroll progress and image handoff. */
+
 JKProject.register((s => {
-  /* TUNE HERE — durations/delays in seconds unless labelled Ms; distances in rem or %. */
+
   const SETTINGS = {
     messageDuration: 1,
     ease: "expo.out",
@@ -20,7 +20,7 @@ JKProject.register((s => {
     });
   }
   if (!s.next) {
-    // Without a CMS neighbour, keep ordinary links and omit the automatic handoff.
+
     const status = wrap.querySelector(".case_index_status");
     const archive = document.createElement("a");
     archive.className = "case_index_archive_link";
@@ -121,14 +121,14 @@ JKProject.register((s => {
       signal: s.abort.signal
     });
   }));
-  // Measure the real document end after Barba, the loader and CMS media have laid out.
-  // A native scrollbar drag produces scroll events without any wheel, touch or key event.
+
+
   const scroller = document.scrollingElement;
   const passive = {passive: true, signal: s.abort.signal};
   let lastY = scroller.scrollTop, lastEnd = scroller.scrollHeight - scroller.clientHeight;
   let travellingForward = false, lastProgress = -1, frame = 0, scrolled = false, focusScrollUntil = 0;
-  // A restored document can arrive at 100%. Wait for a new forward gesture
-  // before allowing it to advance again, including a wheel at the end stop.
+
+
   let awaitingInput = s.page.hasAttribute("data-history-arrival");
   let touchY;
   function resumeForward(forward) {
@@ -156,8 +156,8 @@ JKProject.register((s => {
     const atEnd = end > 0 && end - y <= 2;
     const interactive = !document.documentElement.matches("[data-loader-active],[data-transitioning]") &&
       performance.now() >= focusScrollUntil;
-    // Shorter CMS media can clamp scrollTop backwards at the new end while the
-    // visitor is still travelling forwards. That layout change is not a reversal.
+
+
     if (!interactive) travellingForward = false;
     else if (scrolled && y !== lastY && !(atEnd && end < lastEnd && y < lastY)) {
       travellingForward = y > lastY;
@@ -187,7 +187,7 @@ JKProject.register((s => {
   }, passive);
   ScrollTrigger.addEventListener("refresh", scheduleProgress);
   scheduleProgress();
-  // Entry easing ends well before the progress window reaches its final fifth.
+
     const sticky = source.closest(".case_next_sticky") || source;
   const entry = ScrollTrigger.create({
     trigger: wrap,

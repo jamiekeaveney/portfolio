@@ -129,7 +129,7 @@
       }, 0);
       const elements = [...chars, ...lines, ...arrows];
       heroTween.fromTo(elements, {opacity:1}, {opacity:0, duration:1, ease:"none"}, 0);
-      // Keep the authored frame free to run its own downward hover rollover.
+
       const frames = [...arrows].map(el=>{
         const frame = el.querySelector(".scroll_arrow_frame");
         if (!frame) return null;
@@ -253,7 +253,7 @@
         projectCount = paths.size;
         renderProjectCount(document);
       } catch {
-        // The number authored in the Navigation component remains visible offline.
+
       }
     }
     updateProjectCount();
@@ -289,8 +289,8 @@
       if (window.CustomEase) CustomEase.create(SETTINGS.layoutEase, SETTINGS.layoutCurve);
       moveHero(compact, true);
     }));
-    // Fixed transition containers reset the physical window scroll. Preserve the
-    // logical page position until the destination's saved position has been restored.
+
+
         const freeze = window.freezeContainer;
     if (freeze) window.freezeContainer = function(page) {
       routeY = typeof getCurrentScroll === "function" ? getCurrentScroll() : scrollY;

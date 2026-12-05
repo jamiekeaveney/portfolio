@@ -12,7 +12,7 @@
   background: var(--loader-surface);
 }
 
-/* Paint the authored wordmark over the first-load cover as soon as it exists. */
+
 @media (prefers-reduced-motion: no-preference) {
   .page_shell_intro[data-loader-pending] .loader_wrap:has(.loader_brand > .nav_wordmark) {
     z-index: 2147483001;

@@ -1,4 +1,4 @@
-/* Shared Lenis anchor owner. Uses the boilerplate's existing Lenis instance; survives Barba swaps. */
+
 (() => {
   if (window.JKAnchors) return;
   let frame = 0;
@@ -14,7 +14,7 @@
     const engine = window.JKProject?.lenis() || window.lenis;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const from = scrollY;
-    // Normalise Expo Out so the final frame reaches the endpoint continuously.
+
     const easing = t => (1 - 2 ** (-10 * t)) / (1 - 2 ** -10);
     if (engine) {
       engine.scrollTo(y,{duration,easing,lerp:0,force:true,immediate:reduced});

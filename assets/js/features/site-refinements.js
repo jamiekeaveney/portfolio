@@ -53,8 +53,8 @@
     if (library) {
       const found = library.findSticky();
       found.forEach((el => {
-        // Later section labels share their heading's baseline; their native
-        // placement must not gain an independent scroll displacement.
+
+
         if (el.closest(bottomLabels)) {el.removeAttribute("data-site-eased-sticky");return;}
         if (!page.contains(el) || el.closest(".pin-spacer,[data-footer-parallax],[data-scroll-next-wrap],[data-horizontal-section],.footer_wrap,.footer_sticky") || el.hasAttribute("data-home-scroll")) return;
         if (getComputedStyle(el).position === "sticky") el.setAttribute("data-site-eased-sticky", "");
@@ -131,7 +131,7 @@
   }); else boot();
 })();
 
-/* Webflow shares the image element across slots with very different rendered widths. */
+
 (() => {
   let observer;
   function mount(page) {
@@ -155,7 +155,7 @@
   window.barba?.hooks.beforeEnter(({next}) => mount(next.container));
 })();
 
-/* The positioned poster is also the measured media handoff rectangle. */
+
 (() => {
   const fine = matchMedia('(min-width:62rem) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
   let host, frame, x, y, currentX = 0, currentY = 0, lastTime;

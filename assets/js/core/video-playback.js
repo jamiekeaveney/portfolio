@@ -1,4 +1,4 @@
-// CMS images stay responsive in the Designer. Film requests start on playback intent.
+
 function portfolioPreviewSource(video) {
   if (!video) return '';
   const explicit = video.getAttribute('data-src') || video.getAttribute('src');
@@ -15,8 +15,8 @@ function portfolioPreviewPoster(video) {
   return video.getAttribute('poster') || image?.currentSrc || image?.getAttribute('src') || '';
 }
 
-// Keep native playback synchronous with the activating gesture. Only HLS browsers
-// that need MediaSource download the player adapter.
+
+
 let hlsLibrary;
 function createPortfolioPlayback(video, url, signal) {
   let hls, loading, requested = false;

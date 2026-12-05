@@ -1,4 +1,4 @@
-/* Conventional touch player. Desktop keeps the original Mini Showreel timeline. */
+
 (() => {
   const mobile=matchMedia('(max-width:61.9375rem), (pointer:coarse)');
   let dispose=()=>{},close=()=>{};
@@ -41,7 +41,7 @@
     video.addEventListener('pointerdown',e=>{
       if(e.pointerType==='mouse'||closing)return;
       const box=video.getBoundingClientRect();
-      // Native transport/seek controls retain their normal touch behaviour.
+
       if(e.clientY>box.bottom-64)return;
       gesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),dragging:false,dy:0};
     },{signal:events.signal});

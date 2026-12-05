@@ -21,8 +21,8 @@ function initServices(page) {
       if (!desktop.matches) {
         active = -1;
         headings.forEach(heading => heading.classList.remove("is-active"));
-        // Compact layouts use their native flow; desktop selection must not
-        // leave a visible comparison hidden from the keyboard or screen reader.
+
+
         panels.forEach(panel => {
           panel.classList.remove("is-active");
           panel.removeAttribute("aria-hidden");

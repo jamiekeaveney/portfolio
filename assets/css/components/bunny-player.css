@@ -145,12 +145,11 @@
   transition: opacity .6s ease .5s;
 }
 
-/* The closed native player starts visibility:hidden. Expose both its controls
-   and backdrop immediately when the shared player becomes a dialog. */
+
 .showreel_wrap[aria-modal="true"] .player_controls,
 .showreel_wrap[aria-modal="true"] .showreel_lightbox_shade { visibility: visible; }
 
-/* Keep keyboard controls visible while pointer-idle controls fade away. */
+
 .player_wrap:has(:focus-visible) .player_controls { opacity: 1; transform: none; }
 .showreel_wrap [data-player-control]:focus-visible,
 .showreel_wrap [data-player-timeline]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -159,5 +158,5 @@
   background: #151515; color: white; padding: .5em .8em; outline: 2px solid white;
 }
 
-/* Show the responsive CMS poster until the actual first playback frame is ready. */
+
 .media_preview > video:not([data-preview-frame]) { opacity: 0; }

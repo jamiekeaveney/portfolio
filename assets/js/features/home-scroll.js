@@ -1,4 +1,4 @@
-/* Home-only scroll Flip. The preview's caption never contributes to the media ratio. */
+
 (() => {
   const instances = new Map;
   const motion = window.JKScrollMediaMotion;
@@ -26,7 +26,7 @@
     }
     function afterRefresh(trigger) {
       paint(trigger);
-      // Refresh can temporarily move the viewport to scroll zero before restoring it.
+
       cancelAnimationFrame(refreshFrame);
       refreshFrame = requestAnimationFrame(() => paint(track));
     }
@@ -85,7 +85,7 @@
   function boot() {
     init();
     if (window.barba) {
-      // The boilerplate kills outgoing ScrollTriggers in afterLeave. Create incoming ones afterwards.
+
       barba.hooks.afterEnter((d => init(d.next.container)));
       barba.hooks.afterOnce((d => init(d.next.container)));
       barba.hooks.beforeLeave((d => {

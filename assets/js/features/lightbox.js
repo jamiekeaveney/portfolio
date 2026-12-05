@@ -103,7 +103,7 @@ function initBunnyPlayer() {
     var handle = player.querySelector('[data-player-timeline-handle]');
     var timeDurationEls = player.querySelectorAll('[data-player-time-duration]');
     var timeProgressEls = player.querySelectorAll('[data-player-time-progress]');
-    var updateSize = player.getAttribute('data-player-update-size'); // "true" | "cover" | null
+    var updateSize = player.getAttribute('data-player-update-size');
     var autoplay = player.getAttribute('data-player-autoplay') === 'true';
     var initialMuted = player.getAttribute('data-player-muted') === 'true';
     var pendingPlay = false;
@@ -112,7 +112,7 @@ function initBunnyPlayer() {
     video.playsInline = true;
     if (autoplay) { video.loop = true; video.autoplay = false; }
     if ('disableRemotePlayback' in video) video.disableRemotePlayback = true;
-    // The compact preview owns initial playback. The full stream starts on demand.
+
     video.preload = 'none';
     if (player.getAttribute('data-player-lazy') === 'meta' &&
         (!/\.m3u8(?:[?#]|$)/i.test(src) || video.canPlayType('application/vnd.apple.mpegurl'))) {
@@ -521,7 +521,7 @@ function initMiniShowreelPlayer() {
       scale: false,
       onComplete:()=>{if(isOpen && root.dataset.lightboxPhase !== 'closing'){root.dataset.lightboxPhase='open';focusFirst();}}
     });
-    // Flip temporarily re-inserts its targets, which can reset DOM focus.
+
     requestAnimationFrame(focusFirst);
   }
 

@@ -1,4 +1,4 @@
-/* Sligo local time: Europe/Dublin handles summer time automatically. */
+
 (function() {
   var f = new Intl.DateTimeFormat("en-GB", {
     hour: "numeric",
@@ -28,7 +28,7 @@
   setInterval(tick, 1e4);
 })();
 
-/* Opt-in current-facing dates only: project publication dates remain CMS content. */ function updateCurrentYears(scope = document, date = new Date) {
+  function updateCurrentYears(scope = document, date = new Date) {
   const year = new Intl.DateTimeFormat("en-GB", {
     year: "numeric",
     timeZone: "Europe/Dublin"

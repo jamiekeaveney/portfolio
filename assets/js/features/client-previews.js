@@ -1,4 +1,4 @@
-/* CSS owns hover/reveal/swap animation; JS resolves media, entry direction and cursor position. */
+
 (() => {
   "use strict";
   if (window.JKHoverAdditions) return;

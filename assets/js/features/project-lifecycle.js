@@ -1,6 +1,6 @@
-/* Project lifecycle and CMS navigation. */
+
 (() => {
-  /* TUNE HERE — durations/delays in seconds unless labelled Ms; distances in rem or %. */
+
   const SETTINGS = {
     resizeDebounceMs: 220
   };
@@ -84,7 +84,7 @@
         ScrollTrigger.refresh();
       });
     };
-    // Metadata and CMS media can settle after the outgoing Barba container is gone.
+
     s.observer = new ResizeObserver(() => s.refreshLayout());
     s.observer.observe(page);
   }

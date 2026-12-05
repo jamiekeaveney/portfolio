@@ -1,7 +1,7 @@
-/* The editorial footer stays in flow; only the name has a parallax reveal. */
+
 (() => {
   const states=new Map();
-  const OVERLAP=.6; // Fallback until the actual font metrics are available.
+  const OVERLAP=.6;
   function glyphMidpoint(name){
     const text=name.querySelector?.('.marquee_text');if(!text)return name.offsetHeight*OVERLAP;
     const css=getComputedStyle(text),ctx=document.createElement('canvas').getContext('2d');ctx.font=css.font;
@@ -17,7 +17,7 @@
       const wrap=panel.closest('.footer_wrap'),inner=panel.querySelector('.footer_editorial_wrap');
       const stage=wrap?.querySelector('.footer_sticky'),name=stage?.querySelector('.footer_main');
       if(!wrap||!inner||!stage||!name)return;
-      // This variant is visible only below the desktop parallax breakpoint.
+
       if(wrap.getAttribute('data-wf--footer--variant')==='project-mobile')return;
       const legal=inner.querySelector('.footer_legal');
       let frozen=false;const mm=gsap.matchMedia();
@@ -25,8 +25,8 @@
       const measure=()=>{if(!frozen){overlap=glyphMidpoint(name);wrap.style.setProperty('--footer-overlap',overlap+'px');}};
       const ro=new ResizeObserver(measure);ro.observe(name);measure();
       mm.add('(min-width:62rem) and (prefers-reduced-motion:no-preference)',()=>{
-        // The half-height overlap follows normal flow until the panel bottom arrives.
-        // Read the actual flow box, so a resize or a preceding pin cannot leave a stale end.
+
+
         let lastOffset;
         let placeholder,legalStyle;
         if(legal){
