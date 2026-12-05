@@ -234,8 +234,8 @@ function runPageOnceAnimation(page) {
   const y=(navType==='reload'||navType==='back_forward')?getSavedScroll(location.href):0;
   page.dataset.restoreScroll=String(y>0);
   const wrap=document.querySelector('[data-load-wrap]');
-  const projectEntry = ['case', 'projects'].includes(page.dataset.barbaNamespace);
-  if(!wrap || reducedMotion || navType==='back_forward' || projectEntry) {
+  const introRequested = document.documentElement.hasAttribute('data-loader-pending');
+  if(!wrap || reducedMotion || navType==='back_forward' || !introRequested) {
     if(wrap)gsap.set(wrap,{display:'none'});
     finishLoaderCover();return gsap.timeline().call(()=>resetPage(page,y));
   }
@@ -313,7 +313,8 @@ function runPageOnceAnimation(page) {
     .to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},'changeGreeting')
     .to(splits[1].lines,{yPercent:-125,duration:1,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
-  if (matchMedia('(max-width: 47.9375rem)').matches) tl.timeScale(1.7);
+  try { sessionStorage.setItem('jk-home-intro', '1'); } catch {}
+  tl.timeScale(matchMedia('(max-width: 47.9375rem)').matches ? 3 : 2.5);
   return tl;
 }
 

@@ -344,6 +344,7 @@
     gsap.registerPlugin(SplitText, ScrollTrigger);
     const page = document.querySelector('[data-barba="container"]');
     prepare(page);
+    if (!document.documentElement.hasAttribute("data-loader-active")) showLoad(page);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const navBar = document.querySelector(".nav_layout > .nav_bar");
     if (navBar && !motion.matches) {

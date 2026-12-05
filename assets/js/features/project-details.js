@@ -27,52 +27,47 @@ JKProject.register((s => {
     duration: SETTINGS.followDuration,
     ease: SETTINGS.ease
   });
-  const media = [s.featured, ...s.rail.querySelectorAll(".case_media_wrap")].filter(Boolean);
-  let pointer = JKProject.pointer || {
-    x: innerWidth / 2,
-    y: innerHeight / 2,
-    known: false
-  };
-  const nativeCursors = new Map(media.map((el => [ el, el.style.cursor ])));
-  const move = e => {
-    if (JKProject.transitioning) return;
-    pointer = JKProject.pointer = {
-      x: e.clientX,
-      y: e.clientY,
-      known: true
-    };
-  };
-  window.addEventListener("pointermove", move, {
-    passive: true,
-    signal: abort.signal
-  });
-  window.addEventListener("pointerout", (e => {
-    if (!e.relatedTarget) pointer = JKProject.pointer = {
-      ...pointer,
-      known: false
-    };
-  }), {
-    signal: abort.signal
-  });
-  function tick() {
-    pointer = JKProject.pointer || pointer;
-    const hit = pointer.known ? document.elementFromPoint(pointer.x, pointer.y)?.closest(".case_media_wrap") : null;
-    const show = !!hit && (s.rail.contains(hit) || hit === s.featured) && s.ready && !!s.toggleMedia && !JKProject.transitioning && !document.querySelector('[data-mini-showreel-status="active"][data-mini-showreel-player]') && !document.documentElement.hasAttribute("data-transitioning");
-    text.textContent = s.cursorLabel?.() || SETTINGS.label;
+  let frame = 0, pointer = JKProject.pointer, activeMedia = null, lastLabel;
+  function paint() {
+    frame = 0;
+    const hit = pointer?.known ? document.elementFromPoint(pointer.x, pointer.y)?.closest(".case_media_wrap") : null;
+    const target = hit && (s.rail.contains(hit) || hit === s.featured) && s.ready && s.toggleMedia &&
+      !JKProject.transitioning && !document.querySelector('[data-mini-showreel-status="active"][data-mini-showreel-player]') &&
+      !document.documentElement.hasAttribute("data-transitioning") ? hit : null;
+    if (activeMedia !== target) {
+      if (activeMedia) activeMedia.style.cursor = previousCursor;
+      activeMedia = target;
+      if (target) { previousCursor = target.style.cursor; target.style.cursor = "pointer"; }
+      gsap.set(cursor, {autoAlpha: target ? 1 : 0});
+    }
+    if (!target) return;
+    const label = s.cursorLabel?.() || SETTINGS.label;
+    if (lastLabel !== label) { text.textContent = label; lastLabel = label; }
     x(pointer.x + 18);
     y(pointer.y + 22);
-    gsap.set(cursor, {
-      autoAlpha: show ? 1 : 0
-    });
-    media.forEach((el => el.style.cursor = show && el === hit ? "pointer" : ""));
   }
-  tick();
-  gsap.ticker.add(tick);
-  cleanups.push((() => {
-    gsap.ticker.remove(tick);
-    cursor.remove();
-    x.tween.kill();
-    y.tween.kill();
-    nativeCursors.forEach(((v, e) => e.style.cursor = v));
-  }));
+  let previousCursor;
+  function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
+  function move(event) {
+    pointer = JKProject.pointer = {x:event.clientX, y:event.clientY, known:true};
+    schedule();
+  }
+  gsap.set(cursor, {autoAlpha:0});
+  window.addEventListener("pointermove", move, {passive:true, signal:abort.signal});
+  window.addEventListener("pointerout", event => {
+    if (!event.relatedTarget) { pointer = JKProject.pointer = {known:false}; schedule(); }
+  }, {signal:abort.signal});
+  for (const event of ["scroll", "resize", "click", "jk:nav-layout"]) {
+    window.addEventListener(event, schedule, {capture:true, passive:true, signal:abort.signal});
+  }
+  const stateChanges = new MutationObserver(schedule);
+  stateChanges.observe(document.documentElement, {attributes:true, attributeFilter:["data-transitioning"]});
+  stateChanges.observe(page, {attributes:true, subtree:true, attributeFilter:["data-mini-showreel-status","data-list-grid-view"]});
+  schedule();
+  cleanups.push(() => {
+    cancelAnimationFrame(frame);
+    stateChanges.disconnect();
+    if (activeMedia) activeMedia.style.cursor = previousCursor;
+    cursor.remove(); x.tween.kill(); y.tween.kill();
+  });
 }));

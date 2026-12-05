@@ -1,3 +1,5 @@
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://webflow-files-prod.global.ssl.fastly.net" crossorigin>
 <link rel="preload" as="font" type="font/ttf" crossorigin href="https://webflow-files-prod.global.ssl.fastly.net/677ec1f8458ab71b3bab4e74/fonts/6af51c931c8fb338c6310358-Delight-VF.ttf">
 <meta name="theme-color" content="#000000">
 <style>
@@ -32,11 +34,16 @@
   root.classList.toggle("u-theme-light", light);
   root.dataset.themeStatus = light ? "light" : "dark";
   if (light) document.querySelector('meta[name="theme-color"]').content = "#f7f7f5";
-  if (performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+  let seenIntro = false;
+  try { seenIntro = sessionStorage.getItem("jk-home-intro") === "1"; } catch {}
+  const homeIntro = location.pathname === "/" && !seenIntro &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    performance.getEntriesByType("navigation")[0]?.type !== "back_forward";
+  if (homeIntro) {
     root.classList.add("page_shell_intro");
+    root.setAttribute("data-loader-pending", "");
+    root.setAttribute("data-loader-active", "");
   }
-  root.setAttribute("data-loader-pending", "");
-  root.setAttribute("data-loader-active", "");
   history.scrollRestoration = "manual";
 
   const viewport = document.querySelector('meta[name="viewport"]');
@@ -51,9 +58,9 @@
   document.addEventListener("DOMContentLoaded", () => {
     if (!document.querySelector(".loader_wrap")) releaseCover();
   }, { once: true });
-  setTimeout(() => {
+  if (homeIntro) setTimeout(() => {
     if (root.hasAttribute("data-loader-pending")) releaseCover();
-  }, 12000);
+  }, 3000);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.8.1/dist/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.8.2/dist/css/site.css">

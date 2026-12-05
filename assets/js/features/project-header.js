@@ -11,11 +11,11 @@ JKProject.register((s => {
   if (!root || !rail || !details || !(first || s.featured) || innerWidth < SETTINGS.minimumWidth || matchMedia("(pointer:coarse)").matches) return;
   let flip, busy = false, unlock = () => {};
   const featured = s.featured;
-  const media = [featured, ...rail.querySelectorAll(".case_media_wrap")].filter(Boolean);
+  const media = Array.from(new Set([featured, ...rail.querySelectorAll(".case_media_wrap")].filter(Boolean)));
   let compact = document.querySelector(".nav_wrap")?.dataset.navCompact === "true";
   const opening = featured?.closest(".case_featured");
   const marker = document.createComment("project opening media");
-  if (opening) {
+  if (opening && opening.parentElement !== rail) {
     opening.before(marker);
     rail.prepend(opening);
   }
@@ -168,7 +168,7 @@ JKProject.register((s => {
   s.cleanups.push((() => {
     flip?.kill();
     heroMotion?.kill();
-    if (opening) marker.replaceWith(opening);
+    if (marker.isConnected) marker.replaceWith(opening);
     gsap.killTweensOf(details, "opacity,visibility");
     details.inert = false;
     rail.style.removeProperty("width");

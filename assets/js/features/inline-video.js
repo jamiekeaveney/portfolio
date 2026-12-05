@@ -30,7 +30,7 @@
     const connection = navigator.connection;
 
     function wanted(video, entry) {
-      if (!video.isConnected || document.hidden || motion.matches || dataPreference.matches || connection?.saveData || !entry.visible) return false;
+      if (!video.isConnected || document.hidden || document.documentElement?.hasAttribute?.('data-loader-active') || motion.matches || dataPreference.matches || connection?.saveData || !entry.visible) return false;
       if (video.closest('[data-video-ignore],[role="dialog"]')) return false;
       const mode = video.dataset.videoMode || 'viewport';
       if (mode.includes('active') && !video.closest('.is-active,[data-work-state="active"]')) return false;
@@ -131,6 +131,7 @@
     dataPreference.addEventListener('change', update, options);
     connection?.addEventListener('change', update, options);
     document.addEventListener('visibilitychange', update, options);
+    document.addEventListener('jk:loader-finished', update, options);
     page.querySelectorAll('video').forEach(register);
     states.set(page, () => {
       abort.abort();

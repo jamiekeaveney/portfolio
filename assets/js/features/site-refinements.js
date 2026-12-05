@@ -50,7 +50,7 @@
     sectionLabels?.destroy();sectionLabels=null;
     stickies?.destroy();
     const library = window.JKStickyLibrary;
-    if (library) {
+    if (library && desktop.matches) {
       const found = library.findSticky();
       found.forEach((el => {
 

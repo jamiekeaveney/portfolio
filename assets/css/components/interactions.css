@@ -345,3 +345,20 @@ html .work_nav_button{transition:background-color var(--portfolio-control-fade),
 }
 
 .hero_arrow_exit{width:100%;height:100%}
+
+@media (min-width:62rem) and (pointer:fine) {
+  .case_media_rail > .case_featured .case_media_wrap {
+    width:calc((1200% + 5 * var(--site--gutter)) / 7);
+  }
+  .case_layout[data-list-grid-view="grid"] .case_featured .case_media_wrap {width:100%}
+}
+@media (max-width:61.9375rem) {
+  .case_media_rail:has(> .case_featured) {display:contents}
+  .case_media_rail > .case_featured {order:-2;padding:0;margin:0 0 .5rem}
+}
+@media (min-width:62rem) and (pointer:coarse) {
+  .case_media_rail:has(> .case_featured) {display:contents}
+  .case_media_rail > .case_featured {grid-column:1/-1;grid-row:1;padding:0;margin:0}
+  .case_media_rail > .case_media_collection {grid-column:1/8;grid-row:2}
+  .case_layout:has(.case_media_rail > .case_featured) .case_details {grid-row:2}
+}
