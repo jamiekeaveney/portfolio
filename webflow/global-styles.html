@@ -265,16 +265,18 @@
 
 /* Native resting states for the shared navigation and Home hero. */
 .nav_brand .nav_wordmark:not(:has(.nav_logo_char)) { position:relative; padding-inline-end:.42em; }
-.nav_brand .nav_wordmark:not(:has(.nav_logo_char))::after {
-  content:"©" / ""; position:absolute; inset-block-start:.90em; inset-inline-end:0;
+.nav_brand .nav_wordmark:not(:has(.nav_logo_char))::after,
+.loader_brand > :is(.nav_wordmark,[data-load-logo])::after {
+  content:"©" / ""; position:absolute; inset-block-start:.76em; inset-inline-end:0;
   font-size:.40em; line-height:1; letter-spacing:0; font-weight:var(--_typography---font--primary-medium,500);
 }
 .nav_wrap .nav_desktop_socials { display:none; }
 /* Keep the final y and its mark together during the brand rollover. */
-.nav_wrap .nav_brand .nav_logo_char:last-child .nav_logo_glyph::after {inset-block-start:.90em}
+.nav_wrap .nav_brand .nav_logo_char:last-child .nav_logo_glyph::after {inset-block-start:.76em}
 /* The dim base defines the width. The clipped ink shares its centre and bounds. */
 .loader_brand > [data-load-logo] {position:absolute;inset:auto;clip-path:inset(0 100% 0 0);pointer-events:none}
-.loader_brand > :is(.nav_wordmark,[data-load-logo]) {white-space:nowrap;margin:0;padding:0}
+.loader_brand > .nav_wordmark:first-child {position:relative}
+.loader_brand > :is(.nav_wordmark,[data-load-logo]) {white-space:nowrap;margin:0;padding:0;padding-inline-end:.42em}
 @media(min-width:62rem) {
   .nav_role { white-space:nowrap; }
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_desktop_socials {
