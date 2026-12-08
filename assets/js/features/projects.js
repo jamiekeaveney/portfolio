@@ -946,6 +946,17 @@ const initWorkSlider = (() => {
 
     }
     viewBtns.forEach((function(button) {
+      const label = button.querySelector(".nav_link_text");
+      if (label && !label.querySelector(".button_text")) {
+        const text = document.createElement("span");
+        text.className = "button_text";
+        text.textContent = label.textContent;
+        const repeat = text.cloneNode(true);
+        repeat.classList.add("is-alternate-text");
+        repeat.setAttribute("aria-hidden", "true");
+        label.classList.add("button_text_mask");
+        label.replaceChildren(text, repeat);
+      }
       button.addEventListener("click", (function(event) {
         event.preventDefault();
         if (isMobile() || fading || locked()) return;
