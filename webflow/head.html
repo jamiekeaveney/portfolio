@@ -3,13 +3,13 @@
 <link rel="preload" as="font" type="font/ttf" crossorigin href="https://webflow-files-prod.global.ssl.fastly.net/677ec1f8458ab71b3bab4e74/fonts/6af51c931c8fb338c6310358-Delight-VF.ttf">
 <style>
 .page_shell {
-  --loader-surface: #000;
+  --loader-surface: var(--_theme---color--background, #212121);
   background-color: var(--loader-surface);
   color-scheme: dark;
   --loader-ink: #fff;
 }
 .page_shell[data-theme-status="light"] {
-  --loader-surface: var(--_theme---color--background, #f6f6f8);
+  --loader-surface: var(--_theme---color--background, #fff);
   color-scheme: light;
   --loader-ink: #111;
 }
@@ -38,7 +38,7 @@
   const browserTheme = document.createElement("meta");
   browserTheme.name = "theme-color";
   browserTheme.content = getComputedStyle(root).getPropertyValue("--loader-surface").trim();
-  document.head.append(browserTheme);
+  document.head.prepend(browserTheme);
   const homeIntro = /^\/(?:about\/?|approach\/?)?$/.test(location.pathname) &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches &&
     performance.getEntriesByType("navigation")[0]?.type !== "back_forward";
@@ -66,4 +66,4 @@
   }, 10000);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.8.9/dist/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.9.0/dist/css/site.css">

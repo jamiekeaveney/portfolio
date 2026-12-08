@@ -293,12 +293,12 @@
 
 
 :root:not([data-theme-status]) {
-  --control-glass:rgb(34 34 34 / 65%);
+  --control-glass:rgb(56 56 56 / 65%);
   --control-solid:white;
   --control-solid-ink:#111;
 }
 :root:not([data-theme-status]):is(.u-theme-light,:has(body.u-theme-light)) {
-  --control-glass:rgb(227 227 223 / 67%);
+  --control-glass:rgb(221 221 221 / 67%);
   --control-solid:#111;
   --control-solid-ink:white;
 }

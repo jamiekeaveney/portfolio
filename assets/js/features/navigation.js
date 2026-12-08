@@ -12,7 +12,27 @@
     defaultTheme: "dark"
   };
   const root = document.documentElement;
-  const browserTheme = document.querySelector('meta[name="theme-color"]');
+  let paintedSurface;
+  function paintBrowserFrame() {
+    const color = getComputedStyle(root).getPropertyValue("--loader-surface").trim();
+    if (!color || paintedSurface === color) return;
+    paintedSurface = color;
+    const previous = document.querySelector('meta[name="theme-color"]');
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.content = color;
+    if (previous) previous.replaceWith(meta);
+    else document.head.prepend(meta);
+    for (const side of ["top", "bottom"]) {
+      const edge = document.createElement("div");
+      edge.dataset.browserEdge = side;
+      edge.setAttribute("aria-hidden", "true");
+      edge.style.backgroundColor = color;
+      const old = document.body.querySelector(`[data-browser-edge="${side}"]`);
+      if (old) old.replaceWith(edge);
+      else document.body.append(edge);
+    }
+  }
   function applyTheme(theme) {
     const light = theme === "light";
     root.dataset.themeStatus = theme;
@@ -20,7 +40,7 @@
     document.body.classList.add("theme_body");
     document.body.classList.toggle("u-theme-light", light);
     document.body.classList.toggle("page_theme_light", light);
-    if (browserTheme) browserTheme.content = getComputedStyle(root).getPropertyValue("--loader-surface").trim();
+    paintBrowserFrame();
     document.querySelectorAll("[data-theme-toggle]").forEach((b => {
       b.setAttribute("aria-checked", String(theme === "light"));
       b.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
