@@ -21,8 +21,9 @@
     navGapRem: 1.5,
     resolveDuration: 1.05,
     resolveEase: "case-two-step",
-    outgoingFadeDuration: .3,
-    outgoingEase: "expo.out",
+    outgoingFadeDuration: .48,
+    incomingFadeDuration: .55,
+    outgoingEase: "sine.inOut",
     expandDuration: .95,
     expandEase: "case-two-step",
     resolveAt: .8,
@@ -188,7 +189,7 @@
       right: 0,
       width: "100%",
       y: 0,
-      autoAlpha: 1
+      autoAlpha: 0
     });
     saved.nodes.forEach((({e: e, r: r}) => {
       e.style.position = "relative";
@@ -229,7 +230,9 @@
         active = null;
         resolve();
       }
-    }).to(nav.out || [], {
+    }).to(current, {opacity:0,duration:SETTINGS.outgoingFadeDuration,ease:SETTINGS.outgoingEase}, SETTINGS.sideSlideAt)
+      .to(next, {autoAlpha:1,duration:SETTINGS.incomingFadeDuration,ease:"sine.inOut"}, SETTINGS.sideZoomInAt)
+      .to(nav.out || [], {
       autoAlpha: 0,
       duration: .3,
       ease: "power1.out"
@@ -259,6 +262,7 @@
   }
   async function continuation(current, next) {
     if (active) return active;
+    gsap.set(next, {autoAlpha:0});
     await document.fonts.ready;
     window.JKLightbox?.mount(next);
     const saved = frozen.get(current), source = saved?.footer;
@@ -464,7 +468,7 @@
       }, 0);
       tl.to(work.querySelectorAll(".work_controls,.work_nav_wrap"), {
         autoAlpha: 0,
-        duration: .3
+        duration: SETTINGS.outgoingFadeDuration, ease: SETTINGS.outgoingEase
       }, 0);
     }
     tl.to(current, {
@@ -485,10 +489,10 @@
       width: to.width,
       height: to.height,
       overwrite: "auto"
-    }, SETTINGS.resolveAt).set(next, {
-      autoAlpha: 1
-    }, work ? SETTINGS.expandDuration + SETTINGS.outgoingFadeDuration : SETTINGS.pageVisibleAt).set(hero, {
-      autoAlpha: 1
+    }, SETTINGS.resolveAt).to(next, {
+      autoAlpha: 1, duration: SETTINGS.incomingFadeDuration, ease:"sine.inOut"
+    }, work ? SETTINGS.expandDuration : SETTINGS.pageVisibleAt).to(hero, {
+      autoAlpha: 1, duration: SETTINGS.incomingFadeDuration, ease:"sine.inOut"
     }, SETTINGS.headerRevealAt).call((() => window.JKReveals?.play(next, true)), null, SETTINGS.headerRevealAt);
     return active;
   }
@@ -660,10 +664,10 @@
     });
     tl.to(current, {
       autoAlpha: 0,
-      duration: .35,
-      ease: "power1.out"
-    }, 0).set(next, {
-      autoAlpha: 1
+      duration: SETTINGS.outgoingFadeDuration,
+      ease: SETTINGS.outgoingEase
+    }, 0).to(next, {
+      autoAlpha: 1, duration:SETTINGS.incomingFadeDuration, ease:"sine.inOut"
     }, .36).to(stage, {
       left: to.left,
       top: to.top,

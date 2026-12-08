@@ -379,7 +379,14 @@ html .work_nav_button{transition:background-color var(--portfolio-control-fade),
 
 html[data-theme-status] body :is(.error_game_control,.pong_scores_toggle,.pong_scores_save,.pong_scores_close){padding:.4em .85em}
 
-html[data-transitioning] .case_details,[data-page-leaving] .case_details{visibility:hidden!important;opacity:0!important}
+html[data-transitioning] [data-page-leaving] + [data-media-handoff]{opacity:0}
+html[data-transitioning] [data-case-page]:not([data-page-leaving]) .case_details{visibility:hidden!important;opacity:0!important}
 @media (min-width:62rem) and (pointer:fine){
   html:has(.nav_wrap[data-nav-compact]) .case_layout:has(.case_featured) .case_details{visibility:hidden}
+}
+
+html[data-theme-status] body :is(.work_nav_button,.case_nav_controls .case_nav_link) {
+  --control-outline:var(--_theme---neutral--700,#535353);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
 }
