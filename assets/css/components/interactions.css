@@ -185,7 +185,7 @@ html[data-touch-input] :is(.showreel_card,.showreel_wrap):focus-within{outline:n
 
 @media(min-width:62rem){
   .nav_wrap[data-nav-compact="true"] :is(.nav_clock,.theme_toggle_wrap),
-  .nav_wrap[data-nav-compact="false"] :is(.nav_copyright,.nav_contact){transition-delay:.3s}
+  .nav_wrap[data-nav-compact="false"] .nav_copyright{transition-delay:.3s}
 }
 .home_card_wrap .home_card_caption .project_card_name,
 .work_card_link .work_card_meta .project_card_name{color:var(--_theme---color--foreground)}
@@ -266,23 +266,29 @@ html [data-transition-dark],html .loader_reveal_overlay{background:var(--portfol
 
 html {
   --control-glass:rgb(56 56 56 / 65%);
+  --control-outline:#656565;
   --control-solid:#fff;
   --control-solid-ink:#111;
 }
 html[data-theme-status="light"] {
   --control-glass:rgb(221 221 221 / 67%);
-  --control-solid:#111;
+  --control-outline:#999;
+  --control-solid:#0d0d0d;
   --control-solid-ink:#fff;
 }
-html[data-theme-status] body :is([data-wf--button--variant="button-large"] .button_main,.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link) {
-  background:var(--control-glass);
+html[data-theme-status] body :is([data-wf--button--variant="button-large"] .button_main,.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link,.error_game_control,.pong_scores_toggle,.pong_scores_save,.pong_scores_close) {
+  background:transparent;
+  border:1px solid var(--control-outline);
+  border-radius:var(--_buttons---corner-radius,9999px);
+  transition:background-color var(--portfolio-control-fade),border-color var(--portfolio-control-fade),color var(--portfolio-control-fade),opacity var(--portfolio-control-fade),visibility .3s;
   color:var(--project-control-ink);
   -webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);
 }
 @media(hover:hover){
-  html[data-theme-status] body :is([data-wf--button--variant="button-large"]:hover .button_main,.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover) {
+  html[data-theme-status] body :is([data-wf--button--variant="button-large"]:hover .button_main,.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover,.error_game_control:hover,.pong_scores_toggle:hover,.pong_scores_save:hover,.pong_scores_close:hover) {
     background:var(--control-solid);
+    border-color:var(--control-solid);
     color:var(--control-solid-ink);
   }
 }
@@ -323,6 +329,8 @@ html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_co
 :is(.nav_brand,.loader_lettering) .nav_logo_char:last-child .nav_logo_glyph:first-child{position:relative}
 @media(min-width:62rem){
   .nav_contact .nav_role{white-space:nowrap}
+  html .nav_wrap .nav_bar{margin-top:var(--_spacing---space--5,2rem)}
+  html .nav_wrap[data-nav-compact] :is(.nav_contact,.nav_desktop_socials){transition:opacity .3s ease}
 }
 :root{--portfolio-control-fade:.3s ease}
 html .projects_wrap .work_card_wrap,.case_index_card[data-related-peer]{transition:opacity var(--portfolio-control-fade)}
@@ -331,9 +339,6 @@ html .projects_wrap .work_card_wrap,.case_index_card[data-related-peer]{transiti
 html .work_nav_button{transition:background-color var(--portfolio-control-fade),color var(--portfolio-control-fade)}
 @media(hover:hover) and (pointer:fine) and (min-width:62rem){
   html .project_card_visual .project_card_action{overflow:hidden;isolation:isolate;transition:opacity var(--portfolio-control-fade),visibility .3s,color var(--portfolio-control-fade)}
-  html[data-theme-status] body .project_card_visual .project_card_action:hover{background:var(--control-glass)}
-  .project_card_action::before{content:"";position:absolute;inset:0;background:var(--control-solid);opacity:0;pointer-events:none;transition:opacity var(--portfolio-control-fade)}
-  .project_card_action:hover::before{opacity:1}
   .project_card_action .project_action_mask{position:relative;pointer-events:none}
 }
 
@@ -341,7 +346,6 @@ html .work_nav_button{transition:background-color var(--portfolio-control-fade),
 [data-stack-entering]::before{content:"";position:absolute;inset:0 0 auto;z-index:5;height:1px;background:var(--_theme---color--border);pointer-events:none}
 
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
-  html .project_card_visual .project_card_action{border-radius:.30em}
   html .home_card_visual .project_card_action{padding:.65em 1em}
 }
 
@@ -363,3 +367,5 @@ html .work_nav_button{transition:background-color var(--portfolio-control-fade),
   .case_media_rail > .case_media_collection {grid-column:1/8;grid-row:2}
   .case_layout:has(.case_media_rail > .case_featured) .case_details {grid-row:2}
 }
+
+html[data-theme-status] body :is(.error_game_control,.pong_scores_toggle,.pong_scores_save,.pong_scores_close){padding:.4em .85em}
