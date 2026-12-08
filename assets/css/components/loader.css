@@ -46,22 +46,22 @@
 }
 
 @media (max-width: 61.9375rem) {
-  .page_shell::after {
+  .page_shell::after,
+  .page_shell .site_body::after {
     content: "";
     position: fixed;
-    inset: -100vh 0 auto;
-    height: 100vh;
-    z-index: 2147482999;
-    background: var(--loader-surface);
+    inset-inline: 0;
+    z-index: 1;
     pointer-events: none;
+    background-color: var(--loader-surface);
   }
-
-  .page_shell[data-theme-status="light"]::after {
-    background: var(--_theme---color--background);
+  .page_shell::after {
+    top: 0;
+    height: env(safe-area-inset-top, 0px);
   }
-
-  .page_shell[data-loader-active]::after {
-    background: var(--loader-surface);
+  .page_shell .site_body::after {
+    bottom: 0;
+    height: env(safe-area-inset-bottom, 0px);
   }
 }
 
@@ -90,9 +90,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .nav_wordmark[data-loader-swipe] {
     --flight-ease: cubic-bezier(.7,.05,.13,1);
-    --flight-glyph-duration: calc(var(--flight-duration) - var(--flight-last-index) * var(--wordmark-glyph-step));
+    --flight-anticipation: 50ms;
+    --flight-follow-through: 30ms;
+    --flight-glyph-duration: calc(var(--flight-duration) + var(--flight-anticipation) + var(--flight-follow-through) - var(--flight-last-index) * var(--wordmark-glyph-step));
     transform-origin: 0 0;
-    animation: loader-wordmark-flight var(--flight-duration) var(--flight-ease) both;
+    animation: loader-wordmark-flight var(--flight-duration) var(--flight-ease) var(--flight-anticipation) both;
   }
   .nav_wordmark[data-loader-swipe] .nav_logo_glyph {
     animation: loader-glyph-up var(--flight-glyph-duration) var(--flight-ease) calc(var(--char-i) * var(--wordmark-glyph-step)) both;

@@ -13,7 +13,6 @@
   };
   const root = document.documentElement;
   const browserTheme = document.querySelector('meta[name="theme-color"]');
-  let browserThemePending = false;
   function applyTheme(theme) {
     const light = theme === "light";
     root.dataset.themeStatus = theme;
@@ -21,14 +20,7 @@
     document.body.classList.add("theme_body");
     document.body.classList.toggle("u-theme-light", light);
     document.body.classList.toggle("page_theme_light", light);
-    if (browserTheme && !browserThemePending) {
-      browserThemePending = true;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        browserThemePending = false;
-        const background = getComputedStyle(root).getPropertyValue("--_theme---color--background").trim();
-        if (background) browserTheme.content = background;
-      }));
-    }
+    if (browserTheme) browserTheme.content = getComputedStyle(root).getPropertyValue("--loader-surface").trim();
     document.querySelectorAll("[data-theme-toggle]").forEach((b => {
       b.setAttribute("aria-checked", String(theme === "light"));
       b.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
