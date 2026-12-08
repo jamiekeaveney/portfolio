@@ -252,8 +252,37 @@ function runPageOnceAnimation(page) {
   content.append(texts);
   const overlay=document.createElement('div');overlay.className='loader_reveal_overlay';
   overlay.setAttribute('aria-hidden','true');wrap.prepend(overlay);wrap.append(bar);
-  const splits=[...texts.children].map(el=>new SplitText(el,{type:'lines',mask:'lines',aria:'none'}));
+  const splits=[...texts.children].map(el=>new SplitText(el,{type:'lines,words,chars',mask:'lines',aria:'none'}));
   for (const text of texts.children) text.firstElementChild?.classList.add('loader_messages_mask');
+  const originalParent = content.parentElement;
+  const originalSibling = content.nextSibling;
+  let destination;
+  let previousOpacity;
+  let flight;
+  function startFlight() {
+    destination = [...document.querySelectorAll('.nav_brand .nav_wordmark')].find(el => el.getBoundingClientRect().width > 0);
+    if (!destination) return;
+    const start = base.getBoundingClientRect();
+    if (!start.width) return;
+    previousOpacity = destination.style.opacity;
+    destination.style.opacity = '0';
+    wrap.append(content);
+    const origin = base.getBoundingClientRect();
+    const box = content.getBoundingClientRect();
+    gsap.set(content, {transformOrigin:(origin.left-box.left)+'px '+(origin.top-box.top)+'px',
+      x:start.left-origin.left, y:start.top-origin.top, pointerEvents:'none'});
+    const pose = {progress:0};
+    flight = gsap.to(pose, {
+      progress:1, duration:PARALLAX_MOTION.duration, ease:PARALLAX_MOTION.ease,
+      onUpdate() {
+        const end = destination.getBoundingClientRect();
+        const scale = end.width / start.width;
+        gsap.set(content, {x:start.left-origin.left+(end.left-start.left)*pose.progress,
+          y:start.top-origin.top+(end.top-start.top+(end.height-start.height*scale)/2)*pose.progress,
+          scale:1+(scale-1)*pose.progress});
+      }
+    });
+  }
   let finished=false;
   const preparePage=async()=>{
     await (document.fonts?.ready||Promise.resolve());
@@ -274,6 +303,12 @@ function runPageOnceAnimation(page) {
   };
   const finish=()=>{
     if(finished)return;finished=true;
+    flight?.kill();
+    if (previousOpacity !== undefined) {
+      destination.style.opacity = previousOpacity;
+      gsap.set(content,{clearProps:'position,inset,left,top,width,height,transformOrigin,transform,pointerEvents'});
+      originalParent.insertBefore(content, originalSibling?.parentNode === originalParent ? originalSibling : null);
+    }
     gsap.set(page,{clearProps:'transform'});page.removeAttribute('data-loader-revealing');
     window.JKFooter?.refresh(page);overlay.remove();splits.forEach(s=>s.revert());
     gsap.set(wrap,{display:'none'});document.documentElement.style.overflow='';document.body.style.overflow='';
@@ -284,7 +319,7 @@ function runPageOnceAnimation(page) {
   const sweepHeight=8;
   gsap.set(bar,{scaleX:0,scaleY:1,height:sweepHeight,y:0,yPercent:0,clipPath:'none',backgroundColor:getComputedStyle(wrap).getPropertyValue('--loader-ink').trim() || '#fff',transformOrigin:'left bottom'});
   gsap.set(content,{autoAlpha:1,y:0});gsap.set(fill,{clipPath:'inset(0% 100% 0% 0%)'});
-  gsap.set(splits.flatMap(s=>s.lines),{yPercent:125});
+  gsap.set(splits.flatMap(s=>s.chars),{yPercent:125});
   gsap.set(texts.children[1],{visibility:'hidden'});
   document.documentElement.setAttribute('data-loader-active','');
   document.documentElement.removeAttribute('data-loader-pending');
@@ -298,23 +333,22 @@ function runPageOnceAnimation(page) {
     .to(bar,{scaleY:border/sweepHeight,duration:.8,ease:'expo.out'},'collapse')
     .to(bar,{backgroundColor:'var(--_theme---color--border)',duration:.8,ease:'none'},'collapse')
     .add('revealPage')
-    .to(content,{y:'-25vh',duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage')
+    .call(startFlight,null,'revealPage')
     .to(bg,{clipPath:'inset(0% 0% 100% 0%)',duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage')
     .to(bar,{y:()=>-innerHeight+border,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage')
     .to(bar,{scaleY:0,opacity:0,duration:.4,ease:'sine.inOut'},'revealPage+='+PARALLAX_MOTION.duration)
     .fromTo(page,{y:'12vh'},{y:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,immediateRender:false},'revealPage')
     .fromTo(overlay,{opacity:PARALLAX_MOTION.overlay},{opacity:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage');
-  tl.call(()=>document.dispatchEvent(new Event('jk:nav-reveal')),null,'revealPage+='+PARALLAX_MOTION.duration);
-  tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
-    .to(splits[0].lines,{yPercent:-125,duration:1,ease:'expo.out'},1.45)
+  tl.call(()=>document.dispatchEvent(new Event('jk:nav-reveal')),null,'revealPage');
+  tl.to(splits[0].chars,{yPercent:0,stagger:.02,duration:.6,ease:'expo.out'},0)
+    .to(splits[0].chars,{yPercent:-125,stagger:.02,duration:.4,ease:'expo.out'},1.45)
     .add('changeGreeting',1.75)
     .set(texts.children[0],{visibility:'hidden'},'changeGreeting')
     .set(texts.children[1],{visibility:'visible'},'changeGreeting')
-    .to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},'changeGreeting')
-    .to(splits[1].lines,{yPercent:-125,duration:1,ease:'expo.out'},'revealPage-=.2')
+    .to(splits[1].chars,{yPercent:0,stagger:.02,duration:.6,ease:'expo.out'},'changeGreeting')
+    .to(splits[1].chars,{yPercent:-125,stagger:.02,duration:.4,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
   try { sessionStorage.setItem('jk-home-intro', '1'); } catch {}
-  tl.timeScale(matchMedia('(max-width: 47.9375rem)').matches ? 3 : 2.5);
   return tl;
 }
 
