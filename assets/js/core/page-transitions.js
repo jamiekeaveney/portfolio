@@ -273,18 +273,21 @@ function runPageOnceAnimation(page) {
     layout.setAttribute('data-loader-flight','');
     base.style.visibility = fill.style.visibility = 'hidden';
     flightContext = gsap.context(() => {
-      const flight = gsap.timeline();
-      flight.fromTo(navLettering,{
-        transformOrigin:'0 0',x:start.left-end.left,
-        y:start.top+(start.height-end.height*scale)/2-end.top,scale
-      },{
-        x:0,y:0,scale:1,force3D:false,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease
-      },0);
-      flight.set(layout,{'--nav-arrival':0},0)
-        .to(layout,{'--nav-arrival':1,duration:.65,ease:'sine.inOut'},.40)
-        .call(()=>navLettering.setAttribute('data-loader-swipe',''),null,.24);
+      gsap.set(navLettering,{
+        '--flight-x':(start.left-end.left)+'px',
+        '--flight-y':(start.top+(start.height-end.height*scale)/2-end.top)+'px',
+        '--flight-scale':scale,
+        '--flight-last-index':Math.max(0,navLettering.querySelectorAll('.nav_logo_char').length-1)
+      });
+      navLettering.setAttribute('data-loader-swipe','');
+      gsap.fromTo(layout,{'--nav-arrival':0},{'--nav-arrival':1,duration:.65,delay:.40,ease:'sine.inOut'});
+
     });
   }
+  const visitKey = 'jk-intro-seen';
+  let repeatVisit = navType === 'reload';
+  try { repeatVisit ||= sessionStorage.getItem(visitKey) === '1'; } catch {}
+  const openingPace = repeatVisit ? .45 : 1;
   let finished=false;
   const preparePage=async()=>{
     await (document.fonts?.ready||Promise.resolve());
@@ -305,6 +308,7 @@ function runPageOnceAnimation(page) {
   };
   const finish=()=>{
     if(finished)return;finished=true;
+    try { sessionStorage.setItem(visitKey,'1'); } catch {}
     flightContext?.revert();
     layout?.removeAttribute('data-loader-flight');
     navLettering?.removeAttribute('data-loader-swipe');
@@ -328,11 +332,11 @@ function runPageOnceAnimation(page) {
   page.setAttribute('data-loader-revealing','');
   const prepared=preparePage();
   const border=page.querySelector(".home_hero_heading") ? 2 : 1;
-  const tl=gsap.timeline({defaults:{ease:'loader',duration:3},onComplete:finish,onInterrupt:finish})
+  const tl=gsap.timeline({defaults:{ease:'loader',duration:3*openingPace},onComplete:finish,onInterrupt:finish})
     .to(bar,{scaleX:1}).to(fill,{clipPath:'inset(0% 0% 0% 0%)'},'<')
     .add('collapse').addPause('collapse',()=>prepared.then(()=>{if(!finished)tl.resume();}))
-    .to(bar,{scaleY:border/sweepHeight,duration:.8,ease:'expo.out'},'collapse')
-    .to(bar,{backgroundColor:'var(--_theme---color--border)',duration:.8,ease:'none'},'collapse')
+    .to(bar,{scaleY:border/sweepHeight,duration:.8*openingPace,ease:'expo.out'},'collapse')
+    .to(bar,{backgroundColor:'var(--_theme---color--border)',duration:.8*openingPace,ease:'none'},'collapse')
     .add('revealPage')
     .call(startFlight,null,'revealPage')
     .to(bg,{clipPath:'inset(0% 0% 100% 0%)',duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage')
@@ -340,13 +344,13 @@ function runPageOnceAnimation(page) {
     .to(bar,{scaleY:0,opacity:0,duration:.4,ease:'sine.inOut'},'revealPage+='+PARALLAX_MOTION.duration)
     .fromTo(page,{y:'12vh'},{y:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,immediateRender:false},'revealPage')
     .fromTo(overlay,{opacity:PARALLAX_MOTION.overlay},{opacity:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage');
-  tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
-    .to(splits[0].lines,{yPercent:-125,duration:1,ease:'expo.out'},1.45)
-    .add('changeGreeting',1.75)
+  tl.to(splits[0].lines,{yPercent:0,duration:openingPace,ease:'expo.out'},0)
+    .to(splits[0].lines,{yPercent:-125,duration:openingPace,ease:'expo.out'},1.45*openingPace)
+    .add('changeGreeting',1.75*openingPace)
     .set(texts.children[0],{visibility:'hidden'},'changeGreeting')
     .set(texts.children[1],{visibility:'visible'},'changeGreeting')
-    .to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},'changeGreeting')
-    .to(splits[1].lines,{yPercent:-125,duration:1,ease:'expo.out'},'revealPage-=.2')
+    .to(splits[1].lines,{yPercent:0,duration:openingPace,ease:'expo.out'},'changeGreeting')
+    .to(splits[1].lines,{yPercent:-125,duration:openingPace,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
   return tl;
 }

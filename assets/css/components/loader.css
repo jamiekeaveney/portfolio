@@ -90,9 +90,17 @@
   filter: opacity(var(--nav-arrival));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nav_wordmark[data-loader-swipe] .nav_logo_glyph {
-    animation: loader-glyph-up .74s cubic-bezier(.16,1,.3,1) calc(var(--char-i) * .014s) backwards;
+  .nav_wordmark[data-loader-swipe] {
+    transform-origin: 0 0;
+    animation: loader-wordmark-flight calc(var(--wordmark-glyph-duration) + var(--flight-last-index) * var(--wordmark-glyph-step)) cubic-bezier(.7,.05,.13,1) both;
   }
+  .nav_wordmark[data-loader-swipe] .nav_logo_glyph {
+    animation: loader-glyph-up var(--wordmark-glyph-duration) var(--wordmark-glyph-ease) calc(var(--char-i) * var(--wordmark-glyph-step)) both;
+  }
+}
+@keyframes loader-wordmark-flight {
+  from {transform:translate(var(--flight-x),var(--flight-y)) scale(var(--flight-scale))}
+  to {transform:none}
 }
 @keyframes loader-glyph-up {
   from {transform:translateY(0)}
