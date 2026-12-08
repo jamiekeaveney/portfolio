@@ -283,7 +283,7 @@ html[data-theme-status="light"] {
 }
 .project_card_visual {
   --project-control-ink:#fff;
-  --control-outline:rgb(255 255 255 / 32%);
+  --control-outline:rgb(255 255 255 / 24%);
 }
 html[data-theme-status] body :is([data-wf--button--variant="button-large"] .button_main,.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link,.error_game_control,.pong_scores_toggle,.pong_scores_save,.pong_scores_close) {
   background:transparent;
@@ -386,7 +386,6 @@ html[data-transitioning] [data-case-page]:not([data-page-leaving]) .case_details
 }
 
 html[data-theme-status] body :is(.work_nav_button,.case_nav_controls .case_nav_link) {
-  --control-outline:var(--_theme---neutral--700,#535353);
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
