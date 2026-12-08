@@ -277,6 +277,7 @@ function runPageOnceAnimation(page) {
         '--flight-x':(start.left-end.left)+'px',
         '--flight-y':(start.top+(start.height-end.height*scale)/2-end.top)+'px',
         '--flight-scale':scale,
+        '--flight-duration':PARALLAX_MOTION.duration+'s',
         '--flight-last-index':Math.max(0,navLettering.querySelectorAll('.nav_logo_char').length-1)
       });
       navLettering.setAttribute('data-loader-swipe','');
@@ -332,7 +333,7 @@ function runPageOnceAnimation(page) {
   page.setAttribute('data-loader-revealing','');
   const prepared=preparePage();
   const border=page.querySelector(".home_hero_heading") ? 2 : 1;
-  const tl=gsap.timeline({defaults:{ease:'loader',duration:3*openingPace},onComplete:finish,onInterrupt:finish})
+  const tl=gsap.timeline({paused:true,defaults:{ease:'loader',duration:3*openingPace},onComplete:finish,onInterrupt:finish})
     .to(bar,{scaleX:1}).to(fill,{clipPath:'inset(0% 0% 0% 0%)'},'<')
     .add('collapse').addPause('collapse',()=>prepared.then(()=>{if(!finished)tl.resume();}))
     .to(bar,{scaleY:border/sweepHeight,duration:.8*openingPace,ease:'expo.out'},'collapse')
@@ -352,6 +353,15 @@ function runPageOnceAnimation(page) {
     .to(splits[1].lines,{yPercent:0,duration:openingPace,ease:'expo.out'},'changeGreeting')
     .to(splits[1].lines,{yPercent:-125,duration:openingPace,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
+  const type = getComputedStyle(base);
+  const font = type.fontWeight+' '+type.fontSize+' '+type.fontFamily;
+  const showLettering = () => {
+    if (finished) return;
+    content.setAttribute('data-lettering-ready','');
+    tl.play();
+  };
+  if (document.fonts) document.fonts.load(font,'Jamie Keaveney©').then(showLettering,showLettering);
+  else showLettering();
   return tl;
 }
 
