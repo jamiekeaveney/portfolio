@@ -277,7 +277,6 @@ function runPageOnceAnimation(page) {
         '--flight-x':(start.left-end.left)+'px',
         '--flight-y':(start.top+(start.height-end.height*scale)/2-end.top)+'px',
         '--flight-scale':scale,
-        '--flight-duration':PARALLAX_MOTION.duration+'s',
         '--flight-last-index':Math.max(0,navLettering.querySelectorAll('.nav_logo_char').length-1)
       });
       navLettering.setAttribute('data-loader-swipe','');

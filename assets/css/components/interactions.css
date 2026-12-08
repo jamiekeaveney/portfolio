@@ -197,8 +197,8 @@ html[data-touch-input] :is(.showreel_card,.showreel_wrap):focus-within{outline:n
   }
   .work_card_link .project_card_details,.home_card_wrap .project_card_details{display:flex;flex-direction:column;gap:0;line-height:1.3}
   .home_card_wrap:is(:hover,:focus-within) .home_card_caption .project_card_name{color:#fff}
-  .home_card_wrap:is(:hover,:focus-within) .home_card_caption .project_card_client{color:var(--_theme---color--text-muted)}
-  .home_card_visual::after{content:"";position:absolute;inset:65% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.52));pointer-events:none;opacity:0;transition:opacity .3s}
+  .home_card_wrap:is(:hover,:focus-within) .home_card_caption .project_card_client{color:#d2d2d2}
+  .home_card_visual::after{content:"";position:absolute;inset:65% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none;opacity:0;transition:opacity .3s}
   .home_card_wrap:is(:hover,:focus-within) .home_card_visual::after{opacity:1}
   .project_card_action .project_action_label{line-height:1.3;transition:transform 1s cubic-bezier(.19,1,.22,1)}
 }
@@ -281,7 +281,7 @@ html[data-theme-status="light"] {
 }
 .project_card_visual {
   --project-control-ink:#fff;
-  --control-outline:currentColor;
+  --control-outline:rgb(255 255 255 / 32%);
   --control-solid:#fff;
   --control-solid-ink:#111;
 }
@@ -378,3 +378,8 @@ html .work_nav_button{transition:background-color var(--portfolio-control-fade),
 }
 
 html[data-theme-status] body :is(.error_game_control,.pong_scores_toggle,.pong_scores_save,.pong_scores_close){padding:.4em .85em}
+
+html[data-transitioning] .case_details,[data-page-leaving] .case_details{visibility:hidden!important;opacity:0!important}
+@media (min-width:62rem) and (pointer:fine){
+  html:has(.nav_wrap[data-nav-compact]) .case_layout:has(.case_featured) .case_details{visibility:hidden}
+}
