@@ -81,8 +81,22 @@
 .loader_bar{z-index:3}
 .loader_brand{z-index:2}
 
-.loader_wrap .loader_flight {position:fixed;inset:0 auto auto 0;display:block;width:max-content;height:auto;margin:0;padding:0;transform-origin:0 0;pointer-events:none;color:var(--loader-ink);z-index:2}
-.loader_flight .nav_wordmark {margin:0;white-space:nowrap}
-
+.nav_wrap .nav_layout[data-loader-flight] {
+  z-index: 10001;
+  --nav-arrival: 0;
+  pointer-events: none;
+}
+.nav_layout[data-loader-flight] .nav_bar > :not(.nav_brand) {
+  filter: opacity(var(--nav-arrival));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav_wordmark[data-loader-swipe] .nav_logo_glyph {
+    animation: loader-glyph-up .74s cubic-bezier(.16,1,.3,1) calc(var(--char-i) * .014s) backwards;
+  }
+}
+@keyframes loader-glyph-up {
+  from {transform:translateY(0)}
+  to {transform:translateY(calc(-100% - .12em))}
+}
 .loader_brand > .nav_wordmark.loader_lettering {padding-inline-end:0}
 .loader_brand > .nav_wordmark.loader_lettering::after {content:none}

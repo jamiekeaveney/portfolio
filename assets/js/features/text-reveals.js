@@ -26,7 +26,6 @@
     radiusFallback: "var(--radius--radius, .75rem)"
   };
   const pages = new WeakMap;
-  let navIntro = null;
   function clear(page) {
     const s = pages.get(page);
     if (!s) return;
@@ -289,7 +288,6 @@
     prepare(page);
     const s = pages.get(page);
     if (!s || s.started) return;
-    if (!document.documentElement.hasAttribute('data-loader-active')) navIntro?.play();
     page.dataset.pageIntroStarted = "true";
     page.dispatchEvent(new CustomEvent("jk:page-intro", {
       bubbles: true
@@ -354,24 +352,17 @@
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const navBar = document.querySelector(".nav_layout > .nav_bar");
     if (navBar && !motion.matches) {
-      const startNav = () => navIntro?.play();
-      const settleNav = () => { if (motion.matches) navIntro?.progress(1); };
-      navIntro = gsap.fromTo(navBar, {
-        autoAlpha: 0
-      }, {
-        autoAlpha: 1,
-        duration: .6,
-        ease: "sine.inOut",
-        paused: true,
-        clearProps: "opacity,visibility",
-        onComplete() {
-          document.removeEventListener("jk:nav-reveal", startNav);
-          motion.removeEventListener("change", settleNav);
-          navIntro = null;
-        }
-      });
-      document.addEventListener("jk:nav-reveal", startNav, {once: true});
-      motion.addEventListener("change", settleNav);
+      const fadeNav = () => {
+        if (motion.matches) return;
+        gsap.fromTo(navBar,{autoAlpha:0},{
+          autoAlpha:1,duration:.6,ease:"sine.inOut",clearProps:"opacity,visibility"
+        });
+      };
+      if (document.documentElement.hasAttribute("data-loader-active")) {
+        document.addEventListener("jk:loader-finished",()=>{
+          if (!page.hasAttribute("data-nav-arrived")) fadeNav();
+        },{once:true});
+      } else fadeNav();
     }
     barba.hooks.beforeEnter((d => {
       const historyVisit = ["popstate", "back", "forward"].includes(d.trigger);

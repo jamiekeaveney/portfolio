@@ -261,47 +261,29 @@ function runPageOnceAnimation(page) {
   overlay.setAttribute('aria-hidden','true');wrap.prepend(overlay);wrap.append(bar);
   const splits=[...texts.children].map(el=>new SplitText(el,{type:'lines',mask:'lines',aria:'none'}));
   for (const text of texts.children) text.firstElementChild?.classList.add('loader_messages_mask');
-  let travellingBrand;
-  let flight;
+  const layout = navLettering?.closest('.nav_layout');
+  let flightContext;
   function startFlight() {
-    const destination = [...document.querySelectorAll('.nav_brand .nav_wordmark')].find(el => el.getBoundingClientRect().width > 0);
-    if (!destination) return;
+    if (!layout || reducedMotion) return;
     const start = base.getBoundingClientRect();
-    const target = destination.getBoundingClientRect();
-    if (!start.width || !target.width) return;
-    const brand = document.createElement('div');
-    brand.className = 'nav_brand loader_flight';
-    brand.setAttribute('aria-hidden','true');
-    brand.inert = true;
-    const lettering = destination.cloneNode(true);
-    lettering.removeAttribute('id');
-    const type = getComputedStyle(destination);
-    for (const prop of ['font-family','font-size','font-weight','font-style','font-variation-settings','letter-spacing','line-height','-webkit-font-smoothing','-moz-osx-font-smoothing']) {
-      lettering.style.setProperty(prop,type.getPropertyValue(prop));
-    }
-    brand.append(lettering);
-    wrap.append(brand);
-    const previousOpacity = destination.style.opacity;
-    destination.style.opacity = '0';
+    const end = navLettering.getBoundingClientRect();
+    if (!start.width || !end.width) return;
+    const scale = start.width / end.width;
+    page.setAttribute('data-nav-arrived','');
+    layout.setAttribute('data-loader-flight','');
     base.style.visibility = fill.style.visibility = 'hidden';
-    travellingBrand = () => {
-      destination.style.opacity = previousOpacity;
-      brand.remove();
-      base.style.removeProperty('visibility');
-      fill.style.removeProperty('visibility');
-    };
-    const natural = lettering.getBoundingClientRect();
-    const initialScale = start.width / natural.width;
-    const p = {value:0};
-    function place() {
-      const end = destination.getBoundingClientRect();
-      const scale = gsap.utils.interpolate(initialScale,end.width/natural.width,p.value);
-      gsap.set(brand,{x:gsap.utils.interpolate(start.left,end.left,p.value)-natural.left*scale,
-        y:gsap.utils.interpolate(start.top+(start.height-natural.height*initialScale)/2,end.top,p.value)-natural.top*scale,
-        scale,force3D:false});
-    }
-    place();
-    flight = gsap.to(p,{value:1,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,onUpdate:place});
+    flightContext = gsap.context(() => {
+      const flight = gsap.timeline();
+      flight.fromTo(navLettering,{
+        transformOrigin:'0 0',x:start.left-end.left,
+        y:start.top+(start.height-end.height*scale)/2-end.top,scale
+      },{
+        x:0,y:0,scale:1,force3D:false,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease
+      },0);
+      flight.set(layout,{'--nav-arrival':0},0)
+        .to(layout,{'--nav-arrival':1,duration:.65,ease:'sine.inOut'},.40)
+        .call(()=>navLettering.setAttribute('data-loader-swipe',''),null,.24);
+    });
   }
   let finished=false;
   const preparePage=async()=>{
@@ -323,8 +305,11 @@ function runPageOnceAnimation(page) {
   };
   const finish=()=>{
     if(finished)return;finished=true;
-    flight?.kill();
-    travellingBrand?.();
+    flightContext?.revert();
+    layout?.removeAttribute('data-loader-flight');
+    navLettering?.removeAttribute('data-loader-swipe');
+    base.style.removeProperty('visibility');
+    fill.style.removeProperty('visibility');
     gsap.set(page,{clearProps:'transform'});page.removeAttribute('data-loader-revealing');
     window.JKFooter?.refresh(page);overlay.remove();splits.forEach(s=>s.revert());
     gsap.set(wrap,{display:'none'});document.documentElement.style.overflow='';document.body.style.overflow='';
@@ -355,7 +340,6 @@ function runPageOnceAnimation(page) {
     .to(bar,{scaleY:0,opacity:0,duration:.4,ease:'sine.inOut'},'revealPage+='+PARALLAX_MOTION.duration)
     .fromTo(page,{y:'12vh'},{y:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,immediateRender:false},'revealPage')
     .fromTo(overlay,{opacity:PARALLAX_MOTION.overlay},{opacity:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage');
-  tl.call(()=>document.dispatchEvent(new Event('jk:nav-reveal')),null,'revealPage');
   tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
     .to(splits[0].lines,{yPercent:-125,duration:1,ease:'expo.out'},1.45)
     .add('changeGreeting',1.75)
