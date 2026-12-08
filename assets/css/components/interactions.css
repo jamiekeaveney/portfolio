@@ -260,8 +260,9 @@ html[data-theme-status] .statement_inner [data-highlight-text]{color:#fff!import
   html .footer_main::after,html[data-theme-status] .footer_main::after{background:var(--portfolio-parallax-shade)}
 }
 
-:root{--portfolio-parallax-shade:#141414}
-html [data-transition-dark],html .loader_reveal_overlay,html .page_shell[data-theme-status="light"] .loader_reveal_overlay{background:var(--portfolio-parallax-shade)}
+:root{--portfolio-parallax-shade:var(--_theme---neutral--700,#535353)}
+html[data-theme-status="light"]{--portfolio-parallax-shade:#141414}
+html [data-transition-dark],html .loader_reveal_overlay{background:var(--portfolio-parallax-shade)}
 
 html {
   --control-glass:rgb(34 34 34 / 65%);
@@ -317,9 +318,9 @@ html[data-theme-status] .case_nav_context :is(.case_nav_current,.case_nav_back){
 html:not([data-transitioning]) .case_nav_wrap:has(.case_nav_context){opacity:1!important}
 html:not([data-transitioning]) .case_nav_wrap :is(.case_nav_context,.case_nav_count,.case_nav_controls .case_nav_link){opacity:var(--case-nav-alpha,1)}
 
-.nav_brand .nav_logo_char:last-child .nav_logo_glyph{padding-inline-end:.42em}
-.nav_brand .nav_logo_char:last-child .nav_logo_glyph::after{content:"©" / "";position:absolute;inset-block-start:.76em;inset-inline-end:0;font-size:.40em;font-weight:var(--_typography---font--primary-medium,500);line-height:1;letter-spacing:0;pointer-events:none}
-.nav_brand .nav_logo_char:last-child .nav_logo_glyph:first-child{position:relative}
+:is(.nav_brand,.loader_lettering) .nav_logo_char:last-child .nav_logo_glyph{padding-inline-end:.42em}
+:is(.nav_brand,.loader_lettering) .nav_logo_char:last-child .nav_logo_glyph::after{content:"©" / "";position:absolute;inset-block-start:.76em;inset-inline-end:0;font-size:.40em;font-weight:var(--_typography---font--primary-medium,500);line-height:1;letter-spacing:0;pointer-events:none}
+:is(.nav_brand,.loader_lettering) .nav_logo_char:last-child .nav_logo_glyph:first-child{position:relative}
 @media(min-width:62rem){
   .nav_contact .nav_role{white-space:nowrap}
 }

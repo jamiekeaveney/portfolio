@@ -247,41 +247,61 @@ function runPageOnceAnimation(page) {
 
   fill.classList.add('nav_wordmark');
   fill.setAttribute('aria-hidden','true');
+  const navLettering = document.querySelector('.nav_layout .nav_brand .nav_wordmark');
+  if (navLettering?.querySelector('.nav_logo_char')) {
+    for (const layer of [base,fill]) {
+      layer.replaceChildren(...Array.from(navLettering.children,glyph=>glyph.cloneNode(true)));
+      layer.classList.add('loader_lettering');
+    }
+  }
   const texts=document.createElement('div');texts.className='loader_messages';
   ['Hold tight','Hi there!'].forEach(label=>{const text=document.createElement('span');text.textContent=label;text.className='loader_messages_message';text.dataset.loadText='';text.dataset.loadReset='';texts.append(text);});
   content.append(texts);
   const overlay=document.createElement('div');overlay.className='loader_reveal_overlay';
   overlay.setAttribute('aria-hidden','true');wrap.prepend(overlay);wrap.append(bar);
-  const splits=[...texts.children].map(el=>new SplitText(el,{type:'lines,words,chars',mask:'lines',aria:'none'}));
+  const splits=[...texts.children].map(el=>new SplitText(el,{type:'lines',mask:'lines',aria:'none'}));
   for (const text of texts.children) text.firstElementChild?.classList.add('loader_messages_mask');
-  const originalParent = content.parentElement;
-  const originalSibling = content.nextSibling;
-  let destination;
-  let previousOpacity;
+  let travellingBrand;
   let flight;
   function startFlight() {
-    destination = [...document.querySelectorAll('.nav_brand .nav_wordmark')].find(el => el.getBoundingClientRect().width > 0);
+    const destination = [...document.querySelectorAll('.nav_brand .nav_wordmark')].find(el => el.getBoundingClientRect().width > 0);
     if (!destination) return;
     const start = base.getBoundingClientRect();
-    if (!start.width) return;
-    previousOpacity = destination.style.opacity;
+    const target = destination.getBoundingClientRect();
+    if (!start.width || !target.width) return;
+    const brand = document.createElement('div');
+    brand.className = 'nav_brand loader_flight';
+    brand.setAttribute('aria-hidden','true');
+    brand.inert = true;
+    const lettering = destination.cloneNode(true);
+    lettering.removeAttribute('id');
+    const type = getComputedStyle(destination);
+    for (const prop of ['font-family','font-size','font-weight','font-style','font-variation-settings','letter-spacing','line-height','-webkit-font-smoothing','-moz-osx-font-smoothing']) {
+      lettering.style.setProperty(prop,type.getPropertyValue(prop));
+    }
+    brand.append(lettering);
+    wrap.append(brand);
+    const previousOpacity = destination.style.opacity;
     destination.style.opacity = '0';
-    wrap.append(content);
-    const origin = base.getBoundingClientRect();
-    const box = content.getBoundingClientRect();
-    gsap.set(content, {transformOrigin:(origin.left-box.left)+'px '+(origin.top-box.top)+'px',
-      x:start.left-origin.left, y:start.top-origin.top, pointerEvents:'none'});
-    const pose = {progress:0};
-    flight = gsap.to(pose, {
-      progress:1, duration:PARALLAX_MOTION.duration, ease:PARALLAX_MOTION.ease,
-      onUpdate() {
-        const end = destination.getBoundingClientRect();
-        const scale = end.width / start.width;
-        gsap.set(content, {x:start.left-origin.left+(end.left-start.left)*pose.progress,
-          y:start.top-origin.top+(end.top-start.top+(end.height-start.height*scale)/2)*pose.progress,
-          scale:1+(scale-1)*pose.progress});
-      }
-    });
+    base.style.visibility = fill.style.visibility = 'hidden';
+    travellingBrand = () => {
+      destination.style.opacity = previousOpacity;
+      brand.remove();
+      base.style.removeProperty('visibility');
+      fill.style.removeProperty('visibility');
+    };
+    const natural = lettering.getBoundingClientRect();
+    const initialScale = start.width / natural.width;
+    const p = {value:0};
+    function place() {
+      const end = destination.getBoundingClientRect();
+      const scale = gsap.utils.interpolate(initialScale,end.width/natural.width,p.value);
+      gsap.set(brand,{x:gsap.utils.interpolate(start.left,end.left,p.value)-natural.left*scale,
+        y:gsap.utils.interpolate(start.top+(start.height-natural.height*initialScale)/2,end.top,p.value)-natural.top*scale,
+        scale,force3D:false});
+    }
+    place();
+    flight = gsap.to(p,{value:1,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,onUpdate:place});
   }
   let finished=false;
   const preparePage=async()=>{
@@ -304,11 +324,7 @@ function runPageOnceAnimation(page) {
   const finish=()=>{
     if(finished)return;finished=true;
     flight?.kill();
-    if (previousOpacity !== undefined) {
-      destination.style.opacity = previousOpacity;
-      gsap.set(content,{clearProps:'position,inset,left,top,width,height,transformOrigin,transform,pointerEvents'});
-      originalParent.insertBefore(content, originalSibling?.parentNode === originalParent ? originalSibling : null);
-    }
+    travellingBrand?.();
     gsap.set(page,{clearProps:'transform'});page.removeAttribute('data-loader-revealing');
     window.JKFooter?.refresh(page);overlay.remove();splits.forEach(s=>s.revert());
     gsap.set(wrap,{display:'none'});document.documentElement.style.overflow='';document.body.style.overflow='';
@@ -319,7 +335,7 @@ function runPageOnceAnimation(page) {
   const sweepHeight=8;
   gsap.set(bar,{scaleX:0,scaleY:1,height:sweepHeight,y:0,yPercent:0,clipPath:'none',backgroundColor:getComputedStyle(wrap).getPropertyValue('--loader-ink').trim() || '#fff',transformOrigin:'left bottom'});
   gsap.set(content,{autoAlpha:1,y:0});gsap.set(fill,{clipPath:'inset(0% 100% 0% 0%)'});
-  gsap.set(splits.flatMap(s=>s.chars),{yPercent:125});
+  gsap.set(splits.flatMap(s=>s.lines),{yPercent:125});
   gsap.set(texts.children[1],{visibility:'hidden'});
   document.documentElement.setAttribute('data-loader-active','');
   document.documentElement.removeAttribute('data-loader-pending');
@@ -340,15 +356,14 @@ function runPageOnceAnimation(page) {
     .fromTo(page,{y:'12vh'},{y:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,immediateRender:false},'revealPage')
     .fromTo(overlay,{opacity:PARALLAX_MOTION.overlay},{opacity:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage');
   tl.call(()=>document.dispatchEvent(new Event('jk:nav-reveal')),null,'revealPage');
-  tl.to(splits[0].chars,{yPercent:0,stagger:.02,duration:.6,ease:'expo.out'},0)
-    .to(splits[0].chars,{yPercent:-125,stagger:.02,duration:.4,ease:'expo.out'},1.45)
+  tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
+    .to(splits[0].lines,{yPercent:-125,duration:1,ease:'expo.out'},1.45)
     .add('changeGreeting',1.75)
     .set(texts.children[0],{visibility:'hidden'},'changeGreeting')
     .set(texts.children[1],{visibility:'visible'},'changeGreeting')
-    .to(splits[1].chars,{yPercent:0,stagger:.02,duration:.6,ease:'expo.out'},'changeGreeting')
-    .to(splits[1].chars,{yPercent:-125,stagger:.02,duration:.4,ease:'expo.out'},'revealPage-=.2')
+    .to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},'changeGreeting')
+    .to(splits[1].lines,{yPercent:-125,duration:1,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
-  try { sessionStorage.setItem('jk-home-intro', '1'); } catch {}
   return tl;
 }
 

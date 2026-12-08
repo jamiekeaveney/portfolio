@@ -34,9 +34,7 @@
   root.classList.toggle("u-theme-light", light);
   root.dataset.themeStatus = light ? "light" : "dark";
   if (light) document.querySelector('meta[name="theme-color"]').content = "#f7f7f5";
-  let seenIntro = false;
-  try { seenIntro = sessionStorage.getItem("jk-home-intro") === "1"; } catch {}
-  const homeIntro = location.pathname === "/" && !seenIntro &&
+  const homeIntro = /^\/(?:about\/?|approach\/?)?$/.test(location.pathname) &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches &&
     performance.getEntriesByType("navigation")[0]?.type !== "back_forward";
   if (homeIntro) {
@@ -63,4 +61,4 @@
   }, 10000);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.8.3/dist/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.8.5/dist/css/site.css">
