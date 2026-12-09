@@ -250,6 +250,7 @@ const initWorkSlider = (() => {
       cur: 0,
       tgt: 0,
       pitch: 0,
+      arrowStep: null,
       wrap: null,
       paintedPosition: null
     };
@@ -271,12 +272,12 @@ const initWorkSlider = (() => {
       }
     }
     function markCurrentSlide(index, step) {
-      if (index === markedSlideIdx && step === markedSlideStep) return;
+      const current = step === undefined ? null : track.children[Math.round(-S.paintedPosition / S.pitch)];
+      if (index === markedSlideIdx && step === markedSlideStep && (!current || current.hasAttribute("data-work-current"))) return;
       markedSlideIdx = index;
       markedSlideStep = step;
       if (step !== undefined) {
         const previous = track.querySelector("[data-work-current]");
-        const current = track.children[Math.round(-S.wrap(S.cur) / S.pitch)];
         if (current && current !== previous) {
           exposeSlide(current, true);
           current.setAttribute("data-work-current", "true");
@@ -372,9 +373,13 @@ const initWorkSlider = (() => {
       markCurrentSlide(activeIdx, step);
     }
     function snapSlideStep(direction) {
-      S.tgt += direction * S.pitch;
+      if (!S.pitch) return;
+      const step = S.arrowStep ?? Math.round(-S.cur / S.pitch);
+      S.arrowStep = step - direction;
+      S.tgt = -S.arrowStep * S.pitch;
     }
     function killSlide() {
+      S.arrowStep = null;
       gsap.killTweensOf(galleryNumber);
       if (markedSlideStep !== undefined) drawNumber(markedSlideStep);
       gsap.ticker.remove(slideTick);
@@ -392,6 +397,7 @@ const initWorkSlider = (() => {
     }, sig);
     track.addEventListener("pointerdown", (function(event) {
       if (mode !== "slide" || isMobile() || locked() || fading || event.button !== 0) return;
+      S.arrowStep = null;
       sDrag = true;
       sMoved = false;
       sStartX = sLastX = event.clientX;
@@ -701,6 +707,7 @@ const initWorkSlider = (() => {
       event.preventDefault();
       clearPointerFocus();
       if (mode === "slide") {
+        S.arrowStep = null;
         S.tgt -= delta * 1.25;
       } else {
         L.tgt += delta * 1.25;
