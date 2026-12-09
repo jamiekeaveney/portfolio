@@ -126,7 +126,7 @@ assert.equal(policy.wanted(video, entry), false, "Detached pages pause playback"
 // Run the real frame scheduler to ensure sleeping at rest never prevents a
 // resize, changed row geometry or resumed input from painting.
 let listPaints = 0, thumbnailPaints = 0;
-const idle = {reducedMotion:{matches:false},root:{isConnected:true},frozen:false,fading:false,
+const idle = {lDrag:false,reducedMotion:{matches:false},root:{isConnected:true},frozen:false,fading:false,
   L:{cur:120,tgt:120,off0:100,span:60,align:40,rowH:20,paintedValue:null,paintedAlign:null},
   teardown(){throw new Error("A connected list must not be torn down");},
   applyList(value){listPaints++;idle.L.paintedValue=value;idle.L.paintedAlign=idle.L.align;},

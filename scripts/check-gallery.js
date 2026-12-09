@@ -3,13 +3,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync('assets/js/features/projects.js','utf8');
 const code=source.slice(source.indexOf('    function renderSlide()'),source.indexOf('    function snapSlideStep'));
 let selected;
-const state={reducedMotion:{matches:false},drawNumber:n=>state.phase=n,S:{layers:[],viewport:1440,pitch:360,cur:0,wrap:x=>((x+4320)%1080+1080)%1080-4320},N:3,track:{style:{}},activeIdx:0,markCurrentSlide:n=>selected=n};
+const state={markedSlideStep:undefined,drawNumber:n=>state.phase=n,S:{pitch:360,cur:0,wrap:x=>((x+4320)%1080+1080)%1080-4320},N:3,track:{style:{}},activeIdx:0,markCurrentSlide:n=>selected=n};
 vm.createContext(state);vm.runInContext(code,state);
 for(const x of [0,-360,-720,-1080,-1440,360,720,1080,1440]){state.S.cur=x;vm.runInContext('renderSlide()',state);assert.ok(selected>=0&&selected<3);assert.match(state.track.style.transform,/translate3d\(/);}
 for(const x of [-1400,-500,100,1700]){state.S.cur=x;vm.runInContext('renderSlide()',state);const a=state.track.style.transform;state.S.cur=x+1080;vm.runInContext('renderSlide()',state);assert.equal(state.track.style.transform,a,'Equivalent repeated sets land at identical positions');}
 state.S.cur=-450;
 vm.runInContext('renderSlide()',state);
-assert.equal(state.phase,1.25,'Counter tracks the fractional card position before snap');
+assert.equal(state.phase,1,'Free scrolling always leaves a complete number visible');
+assert.equal(state.S.cur,-450,'Gallery retains its fractional position');
 let paints=0, transform=state.track.style.transform;
 Object.defineProperty(state.track.style,'transform',{get:()=>transform,set:value=>{paints++;transform=value;}});
 for(let frame=0;frame<120;frame++)vm.runInContext('renderSlide()',state);

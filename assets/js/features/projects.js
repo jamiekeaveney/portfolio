@@ -45,6 +45,7 @@ const initWorkSlider = (() => {
       signal: abort.signal
     };
     const DRAG_THRESHOLD = 5;
+    const DRAG_RATE = 16;
     const SNAP_DEBOUNCE = 100;
     var STORAGE_KEY = "work-view-mode";
     var $ = function(s, c) {
@@ -154,10 +155,13 @@ const initWorkSlider = (() => {
       if (reducedMotion.matches || Math.abs(remaining) < .1) axis.cur = axis.tgt;
       else axis.cur += remaining * (1 - Math.exp(-rate * Math.min(deltaTime, 100) / 1000));
     }
-    function snap(axis, size, steps = 0) {
-      clearTimeout(axis.snapTimer);
-      axis.wheelStart = null;
-      if (size) axis.tgt = (Math.round(axis.tgt / size) + steps) * size;
+    function snapList(steps = 0) {
+      clearTimeout(L.snapTimer);
+      if (L.rowH) L.tgt = (Math.round(L.tgt / L.rowH) + steps) * L.rowH;
+    }
+    function clearPointerFocus() {
+      const focused = document.activeElement;
+      if (track.contains(focused) || listCenter.contains(focused)) focused.blur();
     }
     const api = window.JKWork = {
       root: root,
@@ -165,7 +169,7 @@ const initWorkSlider = (() => {
       resume: resume,
       destroy: teardown,
       capture(link) {
-        if (sMoved) return null;
+        if (sDrag && sMoved) return null;
         freeze();
         const href = new URL(link.href, location.href).pathname;
         const thumb = link.querySelector(".work_card_thumb") || link.querySelector('[data-work-state="active"]') || link;
@@ -232,8 +236,7 @@ const initWorkSlider = (() => {
       tgt: 0,
       pitch: 0,
       wrap: null,
-      paintedPosition: null,
-      snapTimer: null
+      paintedPosition: null
     };
     var sDrag = false;
     var sMoved = false;
@@ -311,10 +314,6 @@ const initWorkSlider = (() => {
       if (!S.pitch) return;
       S.faces = cards.map(card => card.querySelector(".work_card_thumb"));
       S.viewport = root.clientWidth;
-      S.layers = cards.map(card => ({
-        poster: card.querySelector(".project_preview_poster"),
-        caption: card.querySelector(".work_card_meta")
-      }));
       var span = S.pitch * N;
       const wrap = gsap.utils.wrap(-span, 0);
       S.wrap = position => wrap(position) - galleryBuffer * S.pitch;
@@ -327,7 +326,7 @@ const initWorkSlider = (() => {
         return;
       }
       if (frozen || fading || !S.pitch || (S.cur === S.tgt && S.cur === S.lastPosition && !S.bending)) return;
-      advance(S, deltaTime, 10);
+      advance(S, deltaTime, sDrag ? DRAG_RATE : 10);
       const velocity = (S.cur - (S.lastPosition ?? S.cur)) / Math.max(deltaTime, 1);
       S.lastPosition = S.cur;
       renderSlide();
@@ -353,29 +352,14 @@ const initWorkSlider = (() => {
       track.style.transform = "translate3d(" + position + "px,0,0)";
       const phase = -S.cur / S.pitch;
       activeIdx = ((Math.round(phase) % N) + N) % N;
-      drawNumber(phase);
-      markCurrentSlide(activeIdx, Math.round(phase));
-      if (reducedMotion.matches) return;
-      const captionOffset = (Math.sin(phase * 2 * Math.PI) * S.pitch * .009).toFixed(2) + "px";
-      const first = Math.max(0, Math.floor(-position / S.pitch) - 1);
-      const last = Math.min(S.layers.length, Math.ceil((S.viewport - position) / S.pitch) + 1);
-      for (let i = first; i < last; i++) {
-        const {poster, caption} = S.layers[i];
-        const distance = (position + (i + .5) * S.pitch) / S.viewport - .5;
-        if (poster) poster.style.objectPosition = (50 + distance * 12).toFixed(2) + "% 50%";
-        if (caption) caption.style.translate = captionOffset;
-      }
+      const step = Math.round(phase);
+      if (step !== markedSlideStep) drawNumber(step);
+      markCurrentSlide(activeIdx, step);
     }
     function snapSlideStep(direction) {
-      snap(S, S.pitch, direction);
+      S.tgt += direction * S.pitch;
     }
     function killSlide() {
-      clearTimeout(S.snapTimer);
-      S.wheelStart = null;
-      if (isMobile() || reducedMotion.matches) S.layers?.forEach(({poster, caption}) => {
-        if (poster) poster.style.objectPosition = "";
-        if (caption) caption.style.translate = "";
-      });
       gsap.ticker.remove(slideTick);
       S.faces?.forEach(face => { if (face) face.style.scale = ""; });
       S.lastPosition = null;
@@ -387,7 +371,7 @@ const initWorkSlider = (() => {
       event.preventDefault();
       const direction = event.key === "ArrowRight" ? 1 : -1;
       if (mode === "slide") snapSlideStep(-direction);
-      else if (L.rowH) snap(L, L.rowH, direction);
+      else if (L.rowH) snapList(direction);
     }, sig);
     track.addEventListener("pointerdown", (function(event) {
       if (mode !== "slide" || isMobile() || locked() || fading || event.button !== 0) return;
@@ -395,8 +379,6 @@ const initWorkSlider = (() => {
       sMoved = false;
       sStartX = sLastX = event.clientX;
       sPid = event.pointerId;
-      clearTimeout(S.snapTimer);
-      S.wheelStart = null;
       S.tgt = S.cur;
       setStatus("dragging");
     }), sig);
@@ -405,20 +387,19 @@ const initWorkSlider = (() => {
 
       if (!sMoved && Math.abs(event.clientX - sStartX) > DRAG_THRESHOLD) {
         sMoved = true;
+        clearPointerFocus();
         try {
           track.setPointerCapture(sPid);
         } catch (_) {}
       }
       if (sMoved) {
-        S.cur += event.clientX - sLastX;
-        S.tgt = S.cur;
+        S.tgt += event.clientX - sLastX;
         sLastX = event.clientX;
       }
     }), sig);
     function endSlideDrag() {
       if (!sDrag) return;
       sDrag = false;
-      snap(S, S.pitch);
       setStatus("idle");
       try {
         track.releasePointerCapture(sPid);
@@ -430,8 +411,9 @@ const initWorkSlider = (() => {
     }));
     window.addEventListener("pointerup", endSlideDrag, sig);
     window.addEventListener("pointercancel", endSlideDrag, sig);
+    window.addEventListener("blur", endSlideDrag, sig);
     track.addEventListener("click", (function(event) {
-      if (mode === "slide" && !isMobile() && sMoved) {
+      if (mode === "slide" && !isMobile() && sMoved && event.detail) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -444,7 +426,7 @@ const initWorkSlider = (() => {
         event.preventDefault();
         if (locked() || fading) return;
         if (mode === "list") {
-          if (L.rowH) snap(L, L.rowH, button.dataset.workArrow === "prev" ? -1 : 1);
+          if (L.rowH) snapList(button.dataset.workArrow === "prev" ? -1 : 1);
           return;
         }
         snapSlideStep(button.getAttribute("data-work-arrow") === "prev" ? 1 : -1);
@@ -608,7 +590,7 @@ const initWorkSlider = (() => {
         return;
       }
       if (frozen || fading || !L.rowH) return;
-      advance(L, deltaTime, 11);
+      advance(L, deltaTime, lDrag ? DRAG_RATE : 11);
       while (L.cur > L.off0 + L.span) {
         L.cur -= L.span;
         L.tgt -= L.span;
@@ -659,41 +641,43 @@ const initWorkSlider = (() => {
     }
     function killList() {
       clearTimeout(L.snapTimer);
-      L.wheelStart = null;
       gsap.ticker.remove(listTick);
     }
     listEl.addEventListener("pointerdown", function(event) {
       if (mode !== "list" || isMobile() || locked() || fading || event.button!==0) return;
       if (event.target.closest(".work_list_arrow")) return;
       clearTimeout(L.snapTimer);
-      L.wheelStart = null;
       L.tgt = L.cur;
       lDrag=true;lMoved=false;lLastY=lStartY=event.clientY;lStartX=event.clientX;
     },sig);
     listEl.addEventListener("pointermove", function(event) {
       if(!lDrag||mode!=="list")return;
       if(!lMoved&&Math.hypot(event.clientX-lStartX,event.clientY-lStartY)<DRAG_THRESHOLD)return;
-      if(!lMoved){lMoved=true;try{listEl.setPointerCapture(event.pointerId);}catch(_){}setStatus("dragging");}
+      if (!lMoved) {
+        lMoved = true;
+        clearPointerFocus();
+        try { listEl.setPointerCapture(event.pointerId); } catch (_) {}
+        setStatus("dragging");
+      }
       event.preventDefault();
       const deltaY=event.clientY-lLastY;lLastY=event.clientY;
-      L.cur -= deltaY;
-      L.tgt = L.cur;
+      L.tgt -= deltaY;
     },sig);
     function endListDrag() {
       if(!lDrag)return;
       lDrag=false;setStatus("idle");
-      snap(L, L.rowH);
+      snapList();
     }
-    ["pointerup","pointercancel"].forEach(type=>window.addEventListener(type,endListDrag,sig));
+    ["pointerup","pointercancel","blur"].forEach(type=>window.addEventListener(type,endListDrag,sig));
     listEl.addEventListener("click",event=>{
-      if(lMoved){event.preventDefault();event.stopImmediatePropagation();lMoved=false;}
+      if(lMoved && event.detail){event.preventDefault();event.stopImmediatePropagation();lMoved=false;}
     },{capture:true,signal:abort.signal});
     $$("[data-work-list-arrow]").forEach((function(button) {
       button.addEventListener("click", (function(event) {
         event.preventDefault();
         if (mode !== "list" || !L.rowH || locked()) return;
         var direction = button.getAttribute("data-work-list-arrow") === "up" ? -1 : 1;
-        snap(L, L.rowH, direction);
+        snapList(direction);
       }), sig);
     }));
 
@@ -708,18 +692,14 @@ const initWorkSlider = (() => {
       var delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * unit;
       if (!delta || event.ctrlKey || lDrag || sDrag) return;
       event.preventDefault();
-      const gallery = mode === "slide";
-      const axis = gallery ? S : L;
-      axis.wheelStart ??= axis.tgt;
-      axis.tgt += delta * (gallery ? -1.25 : 1.25);
-      clearTimeout(axis.snapTimer);
-      axis.snapTimer = setTimeout(() => {
-        const size = gallery ? S.pitch : L.rowH;
-        const travel = axis.tgt - axis.wheelStart;
-        const shortStep = gallery && Math.abs(travel) >= size * .18 &&
-          Math.round(axis.tgt / size) === Math.round(axis.wheelStart / size);
-        snap(axis, size, shortStep ? Math.sign(travel) : 0);
-      }, SNAP_DEBOUNCE);
+      clearPointerFocus();
+      if (mode === "slide") {
+        S.tgt -= delta * 1.25;
+      } else {
+        L.tgt += delta * 1.25;
+        clearTimeout(L.snapTimer);
+        L.snapTimer = setTimeout(snapList, SNAP_DEBOUNCE);
+      }
       setStatus("scrolling");
       clearTimeout(wheelIdle);
       wheelIdle = setTimeout((function() {
