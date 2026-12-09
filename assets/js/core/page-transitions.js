@@ -279,7 +279,7 @@ function runPageOnceAnimation(page) {
         '--flight-scale':scale,
         '--flight-last-index':Math.max(0,navLettering.querySelectorAll('.nav_logo_char').length-1)
       });
-      navLettering.setAttribute('data-loader-swipe','');
+      navLettering.setAttribute('data-loader-swipe',repeatVisit ? 'repeat' : 'first');
       gsap.fromTo(layout,{'--nav-arrival':0},{'--nav-arrival':1,duration:.65,delay:.40,ease:'sine.inOut'});
 
     });
@@ -344,13 +344,17 @@ function runPageOnceAnimation(page) {
     .to(bar,{scaleY:0,opacity:0,duration:.4,ease:'sine.inOut'},'revealPage+='+PARALLAX_MOTION.duration)
     .fromTo(page,{y:'12vh'},{y:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease,immediateRender:false},'revealPage')
     .fromTo(overlay,{opacity:PARALLAX_MOTION.overlay},{opacity:0,duration:PARALLAX_MOTION.duration,ease:PARALLAX_MOTION.ease},'revealPage');
-  tl.to(splits[0].lines,{yPercent:0,duration:openingPace,ease:'expo.out'},0)
-    .to(splits[0].lines,{yPercent:-125,duration:openingPace,ease:'expo.out'},1.45*openingPace)
-    .add('changeGreeting',1.75*openingPace)
-    .set(texts.children[0],{visibility:'hidden'},'changeGreeting')
-    .set(texts.children[1],{visibility:'visible'},'changeGreeting')
-    .to(splits[1].lines,{yPercent:0,duration:openingPace,ease:'expo.out'},'changeGreeting')
-    .to(splits[1].lines,{yPercent:-125,duration:openingPace,ease:'expo.out'},'revealPage-=.2')
+  if (repeatVisit) {
+    tl.set(texts.children[0],{visibility:'hidden'},0)
+      .set(texts.children[1],{visibility:'visible'},0);
+  } else {
+    tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
+      .to(splits[0].lines,{yPercent:-125,duration:1,ease:'expo.out'},1.45)
+      .set(texts.children[0],{visibility:'hidden'},1.75)
+      .set(texts.children[1],{visibility:'visible'},1.75);
+  }
+  tl.to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},repeatVisit ? 0 : 1.75)
+    .to(splits[1].lines,{yPercent:-125,duration:1,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
   const type = getComputedStyle(base);
   const font = type.fontWeight+' '+type.fontSize+' '+type.fontFamily;

@@ -24,6 +24,7 @@
       const entryStart = root.dataset.marqueeStart === "entry";
       let phase = entryStart ? 0 : .5;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      const steady = matchMedia(`(max-width: ${SETTINGS.tabletBreakpoint}px), (pointer: coarse), (hover: none)`);
       function syncPlayback() {
         loop?.paused(frozen || !visible || reduced.matches || document.hidden || document.documentElement.hasAttribute('data-loader-active'));
       }
@@ -45,7 +46,13 @@
         gsap.set(content, {
           xPercent: 0
         });
-        const amount = Number(root.dataset.marqueeScrollSpeed ?? SETTINGS.defaultScrollTravel);
+        window.removeEventListener('scroll',followScroll);
+        if (steady.matches) {
+          direction = baseDirection;
+          root.dataset.marqueeStatus = 'normal';
+          gsap.set(scroll, {x: 0});
+        }
+        const amount = steady.matches ? 0 : Number(root.dataset.marqueeScrollSpeed ?? SETTINGS.defaultScrollTravel);
         scroll.style.marginLeft = -amount + "%";
         scroll.style.width = 100 + amount * 2 + "%";
         const width = content.getBoundingClientRect().width;
@@ -84,6 +91,10 @@
         });
         loop.totalTime(duration * (100 + phase)).timeScale(direction);
 
+        syncPlayback();
+        if (steady.matches) return;
+        lastY = window.scrollY;
+        window.addEventListener('scroll',followScroll,{passive:true});
         shift = gsap.fromTo(scroll, {
           x: () => baseDirection * amount * innerWidth / 100
         }, {
@@ -100,7 +111,6 @@
           invalidateOnRefresh: true,
           refreshPriority: -1
         });
-        syncPlayback();
       }
       let lastWidth = innerWidth;
       const resize = () => {
@@ -126,7 +136,7 @@
         loop?.timeScale(direction);
         root.dataset.marqueeStatus=direction===baseDirection?'normal':'inverted';
       };
-      window.addEventListener('scroll',followScroll,{passive:true});
+      steady.addEventListener('change', motionChanged);
       document.addEventListener('visibilitychange', syncPlayback);
       reduced.addEventListener('change', motionChanged);
       const state = {
@@ -136,6 +146,7 @@
           visibility.disconnect();
           window.removeEventListener('scroll',followScroll);
           document.removeEventListener('visibilitychange', syncPlayback);
+          steady.removeEventListener('change', motionChanged);
           reduced.removeEventListener('change', motionChanged);
           clearTimeout(resizeTimer);
           window.removeEventListener("resize", resize);
