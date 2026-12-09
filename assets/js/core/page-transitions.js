@@ -276,10 +276,9 @@ function runPageOnceAnimation(page) {
       gsap.set(navLettering,{
         '--flight-x':(start.left-end.left)+'px',
         '--flight-y':(start.top+(start.height-end.height*scale)/2-end.top)+'px',
-        '--flight-scale':scale,
-        '--flight-last-index':Math.max(0,navLettering.querySelectorAll('.nav_logo_char').length-1)
+        '--flight-scale':scale
       });
-      navLettering.setAttribute('data-loader-swipe',repeatVisit ? 'repeat' : 'first');
+      navLettering.setAttribute('data-loader-swipe','');
       gsap.fromTo(layout,{'--nav-arrival':0},{'--nav-arrival':1,duration:.65,delay:.40,ease:'sine.inOut'});
 
     });
@@ -489,7 +488,25 @@ barba.hooks.before((t => {
 function startPortfolio() {
   syncNavState();
 
-  if (!document.querySelector('[data-barba="wrapper"]')) {finishLoaderCover();return;}
+  if (!document.querySelector('[data-barba="wrapper"]')) {
+    const game = document.querySelector('[data-error-game]');
+    if (!game || !document.documentElement.hasAttribute('data-loader-pending')) {
+      finishLoaderCover();
+      return;
+    }
+    const loader = document.createElement('div');
+    loader.className = 'loader_wrap';
+    loader.setAttribute('data-load-wrap', '');
+    loader.innerHTML = `<div class="loader_panel">
+      <div data-load-progress class="loader_bar"></div>
+      <div data-load-container class="loader_brand">
+        <div class="nav_wordmark"></div><div data-load-logo class="loader_brand_fill"></div>
+      </div>
+    </div>`;
+    document.body.prepend(loader);
+    runPageOnceAnimation(game);
+    return;
+  }
   barba.init({
     debug: !1,
     timeout: 7e3,
