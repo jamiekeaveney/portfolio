@@ -73,6 +73,12 @@ for (const index of [0, 1, 2, 0]) {
     context.listMedia.map((_, position) => position === index ? "visible" : "hidden"));
 }
 
+context.showListThumbnail(2.5);
+assert.equal(context.listMedia[0].style.opacity, "0.5", "Preview blends through the last-to-first boundary");
+assert.equal(context.listMedia[2].style.visibility, "visible");
+context.showListThumbnail(2);
+assert.equal(context.listMedia[0].style.visibility, "hidden", "Reversing the drag clears the incoming image");
+
 // Older published markup has no List template, but still supplies playable gallery media.
 context.listVisual = null;
 context.listCenter = track();
@@ -120,12 +126,13 @@ assert.equal(policy.wanted(video, entry), false, "Detached pages pause playback"
 // Run the real frame scheduler to ensure sleeping at rest never prevents a
 // resize, changed row geometry or resumed input from painting.
 let listPaints = 0, thumbnailPaints = 0;
-const idle = {root:{isConnected:true},frozen:false,fading:false,
-  L:{cur:120,tgt:120,off0:100,span:60,align:40,snap:{t:null},paintedValue:null,paintedAlign:null},
+const idle = {reducedMotion:{matches:false},root:{isConnected:true},frozen:false,fading:false,
+  L:{cur:120,tgt:120,off0:100,span:60,align:40,rowH:20,paintedValue:null,paintedAlign:null},
   teardown(){throw new Error("A connected list must not be torn down");},
   applyList(value){listPaints++;idle.L.paintedValue=value;idle.L.paintedAlign=idle.L.align;},
   showListThumbnail(){thumbnailPaints++;}};
 vm.createContext(idle);
+vm.runInContext(source.slice(source.indexOf("    function advance("),source.indexOf("    const api =")), idle);
 vm.runInContext(source.slice(source.indexOf("    function listTick("),source.indexOf("    function applyList(")),idle);
 idle.listTick();
 assert.equal(listPaints,1);

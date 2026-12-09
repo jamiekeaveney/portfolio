@@ -44,11 +44,8 @@ const initWorkSlider = (() => {
     var sig = {
       signal: abort.signal
     };
-    var EASE = "expo.out";
-    var DUR = 1;
-    var DRAG_THRESHOLD = 5;
-         var SNAP_DEBOUNCE = 80;
-    var FADE_MS = 400;
+    const DRAG_THRESHOLD = 5;
+    const SNAP_DEBOUNCE = 100;
     var STORAGE_KEY = "work-view-mode";
     var $ = function(s, c) {
       return (c || root).querySelector(s);
@@ -74,7 +71,6 @@ const initWorkSlider = (() => {
     for (const poster of track?.querySelectorAll('.project_preview_poster[srcset]') || []) {
       poster.sizes = '(max-width: 61.9375rem) 198vw, calc(56.44vw - 3.38rem)';
     }
-    const galleryMotion = matchMedia("(prefers-reduced-motion:no-preference)");
     var listEl = $("[data-work-list]");
     var listLeft = $('[data-work-list-track="left"]');
     var listRight = $('[data-work-list-track="right"]');
@@ -99,8 +95,7 @@ const initWorkSlider = (() => {
     const totalNumber = $("[data-work-counter-total]");
     const numberValue = document.createElement("span");
     const numberReel = document.createElement("span");
-    const numberMotion = { position: 0 };
-    let numberIndex = null, numberTarget = 0, paintedNumberStep;
+    let paintedNumberStep;
     if (totalNumber) totalNumber.textContent = pad(N);
     if (currentNumber) {
       numberValue.className = "work_counter_value";
@@ -108,41 +103,20 @@ const initWorkSlider = (() => {
       numberReel.className = "work_counter_reel";
       numberReel.setAttribute("aria-hidden", "true");
       currentNumber.replaceChildren(numberValue, numberReel);
-      drawNumber();
+      drawNumber(0);
     }
-    function drawNumber() {
-      const step = Math.floor(numberMotion.position);
+    function drawNumber(position) {
+      if (!currentNumber) return;
+      if (reducedMotion.matches) position = Math.round(position);
+      const step = Math.floor(position);
       if (step !== paintedNumberStep) {
         const index = ((step % N) + N) % N;
         numberReel.dataset.first = pad(index + 1);
         numberReel.dataset.second = pad((index + 1) % N + 1);
         paintedNumberStep = step;
       }
-      numberReel.style.transform = "translateY(" + ((step - numberMotion.position) * 100) + "%)";
+      numberReel.style.transform = "translateY(" + ((step - position) * 100) + "%)";
     }
-    function settleNumber() {
-      gsap.killTweensOf(numberMotion);
-      numberMotion.position = numberTarget;
-      if (currentNumber) drawNumber();
-    }
-    function updateNumber(index, direction) {
-      if (!currentNumber || index === numberIndex) return;
-      numberValue.textContent = pad(index + 1);
-      if (numberIndex === null || !direction || reducedMotion.matches || frozen) {
-        numberTarget = index;
-        settleNumber();
-      } else {
-        const steps = ((direction * (index - numberIndex)) % N + N) % N;
-        numberTarget += direction * steps;
-        gsap.to(numberMotion, {
-          position: numberTarget, duration: DUR, ease: EASE, overwrite: true, onUpdate: drawNumber
-        });
-      }
-      numberIndex = index;
-    }
-    reducedMotion.addEventListener("change", event => {
-      if (event.matches) settleNumber();
-    }, sig);
     originals.forEach((function(item, i) {
       item.setAttribute("data-work-index", i);
     }));
@@ -174,31 +148,17 @@ const initWorkSlider = (() => {
       }
     }), sig);
     var fading = false;
-    function killSnap(ref) {
-      if (ref.t) {
-        ref.t.kill();
-        ref.t = null;
-      }
+    function advance(axis, deltaTime, rate) {
+      const remaining = axis.tgt - axis.cur;
+      if (!remaining) return;
+      if (reducedMotion.matches || Math.abs(remaining) < .1) axis.cur = axis.tgt;
+      else axis.cur += remaining * (1 - Math.exp(-rate * Math.min(deltaTime, 100) / 1000));
     }
-    function snapTween(setCurrent, target, ref) {
-      killSnap(ref);
-      var state = {
-        c: ref.from()
-      };
-      ref.t = gsap.to(state, {
-        c: target,
-        duration: DUR,
-        ease: EASE,
-        onUpdate: function() {
-          setCurrent(state.c);
-        },
-        onComplete: function() {
-          setCurrent(target);
-          ref.t = null;
-        }
-      });
+    function snap(axis, size, steps = 0) {
+      clearTimeout(axis.snapTimer);
+      axis.wheelStart = null;
+      if (size) axis.tgt = (Math.round(axis.tgt / size) + steps) * size;
     }
-
     const api = window.JKWork = {
       root: root,
       freeze: freeze,
@@ -237,7 +197,9 @@ const initWorkSlider = (() => {
           setupList();
           if (saved?.href === href && saved.mode === "list" && Number.isFinite(saved.listPhase)) L.cur = L.tgt = saved.listPhase * L.rowH;
 
-          alignListFrame();applyList(L.cur);showListThumbnail();
+          alignListFrame();
+          applyList(L.cur);
+          showListThumbnail(reducedMotion.matches ? activeIdx : L.cur / L.rowH);
           return $('[data-work-state="active"]', listCenter);
         }
         setupSlide();
@@ -252,7 +214,6 @@ const initWorkSlider = (() => {
       if (dead) return;
       dead = true;
       cancelModeFlip();
-      settleNumber();
       if (currentNumber) currentNumber.textContent = numberValue.textContent;
       if (window.JKWork === api) delete window.JKWork;
       killSlide();
@@ -272,12 +233,7 @@ const initWorkSlider = (() => {
       pitch: 0,
       wrap: null,
       paintedPosition: null,
-      snap: {
-        t: null,
-        from: function() {
-          return S.cur;
-        }
-      }
+      snapTimer: null
     };
     var sDrag = false;
     var sMoved = false;
@@ -296,11 +252,8 @@ const initWorkSlider = (() => {
         if (link) link.tabIndex = -1;
       }
     }
-    function markCurrentSlide(index, step, direction = 0) {
+    function markCurrentSlide(index, step) {
       if (index === markedSlideIdx && step === markedSlideStep) return;
-      if (step !== undefined && markedSlideStep !== undefined) {
-        direction = Math.sign(step - markedSlideStep);
-      }
       markedSlideIdx = index;
       markedSlideStep = step;
       if (step !== undefined) {
@@ -316,7 +269,7 @@ const initWorkSlider = (() => {
           }
         }
       }
-      updateNumber(index, direction);
+      if (currentNumber) numberValue.textContent = pad(index + 1);
     }
     function cloneItem(el) {
       var clone = el.cloneNode(true);
@@ -358,6 +311,10 @@ const initWorkSlider = (() => {
       if (!S.pitch) return;
       S.faces = cards.map(card => card.querySelector(".work_card_thumb"));
       S.viewport = root.clientWidth;
+      S.layers = cards.map(card => ({
+        poster: card.querySelector(".project_preview_poster"),
+        caption: card.querySelector(".work_card_meta")
+      }));
       var span = S.pitch * N;
       const wrap = gsap.utils.wrap(-span, 0);
       S.wrap = position => wrap(position) - galleryBuffer * S.pitch;
@@ -369,16 +326,13 @@ const initWorkSlider = (() => {
         teardown();
         return;
       }
-      if (frozen || fading) return;
-      if (!S.snap.t) {
-        S.cur += (S.tgt - S.cur) * (1 - Math.exp(-8 * Math.min(deltaTime, 50) / 1000));
-        if (Math.abs(S.tgt - S.cur) < .02) S.cur = S.tgt;
-      }
+      if (frozen || fading || !S.pitch || (S.cur === S.tgt && S.cur === S.lastPosition && !S.bending)) return;
+      advance(S, deltaTime, 10);
       const velocity = (S.cur - (S.lastPosition ?? S.cur)) / Math.max(deltaTime, 1);
       S.lastPosition = S.cur;
       renderSlide();
-      if (galleryMotion.matches && S.faces && (velocity || S.bending)) {
-        const strength = Math.min(.065, Math.abs(velocity) * .014);
+      if (S.faces && (velocity || S.bending)) {
+        const strength = reducedMotion.matches ? 0 : Math.min(.065, Math.abs(velocity) * .014);
         S.bending = strength > .0001;
         const half = S.viewport / 2;
         S.faces.forEach((face, i) => {
@@ -397,20 +351,31 @@ const initWorkSlider = (() => {
       if (position === S.paintedPosition) return;
       S.paintedPosition = position;
       track.style.transform = "translate3d(" + position + "px,0,0)";
-      var span = S.pitch * N;
-      var offset = (-S.cur % span + span) % span;
-      activeIdx = Math.round(offset / span * N) % N;
-      markCurrentSlide(activeIdx, Math.round(-S.cur / S.pitch));
+      const phase = -S.cur / S.pitch;
+      activeIdx = ((Math.round(phase) % N) + N) % N;
+      drawNumber(phase);
+      markCurrentSlide(activeIdx, Math.round(phase));
+      if (reducedMotion.matches) return;
+      const captionOffset = (Math.sin(phase * 2 * Math.PI) * S.pitch * .009).toFixed(2) + "px";
+      const first = Math.max(0, Math.floor(-position / S.pitch) - 1);
+      const last = Math.min(S.layers.length, Math.ceil((S.viewport - position) / S.pitch) + 1);
+      for (let i = first; i < last; i++) {
+        const {poster, caption} = S.layers[i];
+        const distance = (position + (i + .5) * S.pitch) / S.viewport - .5;
+        if (poster) poster.style.objectPosition = (50 + distance * 12).toFixed(2) + "% 50%";
+        if (caption) caption.style.translate = captionOffset;
+      }
     }
     function snapSlideStep(direction) {
-      if (!S.pitch) return;
-      var aligned = Math.round(S.tgt / S.pitch) * S.pitch;
-      snapTween((function(v) {
-        S.cur = S.tgt = v;
-      }), aligned + direction * S.pitch, S.snap);
+      snap(S, S.pitch, direction);
     }
     function killSlide() {
-      killSnap(S.snap);
+      clearTimeout(S.snapTimer);
+      S.wheelStart = null;
+      if (isMobile() || reducedMotion.matches) S.layers?.forEach(({poster, caption}) => {
+        if (poster) poster.style.objectPosition = "";
+        if (caption) caption.style.translate = "";
+      });
       gsap.ticker.remove(slideTick);
       S.faces?.forEach(face => { if (face) face.style.scale = ""; });
       S.lastPosition = null;
@@ -422,32 +387,38 @@ const initWorkSlider = (() => {
       event.preventDefault();
       const direction = event.key === "ArrowRight" ? 1 : -1;
       if (mode === "slide") snapSlideStep(-direction);
-      else if (L.rowH) listSnapTo((Math.round(L.tgt / L.rowH) + direction) * L.rowH);
+      else if (L.rowH) snap(L, L.rowH, direction);
     }, sig);
     track.addEventListener("pointerdown", (function(event) {
-      if (mode !== "slide" || isMobile() || locked()) return;
+      if (mode !== "slide" || isMobile() || locked() || fading || event.button !== 0) return;
       sDrag = true;
       sMoved = false;
       sStartX = sLastX = event.clientX;
       sPid = event.pointerId;
-      killSnap(S.snap);
+      clearTimeout(S.snapTimer);
+      S.wheelStart = null;
+      S.tgt = S.cur;
       setStatus("dragging");
     }), sig);
     track.addEventListener("pointermove", (function(event) {
       if (!sDrag || mode !== "slide" || isMobile()) return;
-      var deltaX = event.clientX - sLastX;
-      sLastX = event.clientX;
+
       if (!sMoved && Math.abs(event.clientX - sStartX) > DRAG_THRESHOLD) {
         sMoved = true;
         try {
           track.setPointerCapture(sPid);
         } catch (_) {}
       }
-      if (sMoved) S.tgt += deltaX;
+      if (sMoved) {
+        S.cur += event.clientX - sLastX;
+        S.tgt = S.cur;
+        sLastX = event.clientX;
+      }
     }), sig);
     function endSlideDrag() {
       if (!sDrag) return;
       sDrag = false;
+      snap(S, S.pitch);
       setStatus("idle");
       try {
         track.releasePointerCapture(sPid);
@@ -471,9 +442,9 @@ const initWorkSlider = (() => {
     $$("[data-work-arrow]").forEach((function(button) {
       button.addEventListener("click", (function(event) {
         event.preventDefault();
-        if (locked()) return;
+        if (locked() || fading) return;
         if (mode === "list") {
-          if (L.rowH) listSnapTo((Math.round(L.tgt / L.rowH) + (button.getAttribute("data-work-arrow") === "prev" ? -1 : 1)) * L.rowH);
+          if (L.rowH) snap(L, L.rowH, button.dataset.workArrow === "prev" ? -1 : 1);
           return;
         }
         snapSlideStep(button.getAttribute("data-work-arrow") === "prev" ? 1 : -1);
@@ -490,18 +461,22 @@ const initWorkSlider = (() => {
       align: 0,
       paintedValue: null,
       paintedAlign: null,
-      prevIdx: -1,
-      snap: {
-        t: null,
-        from: function() {
-          return L.cur;
-        }
-      }
+      prevIdx: -1
     };
     let listMedia = [];
-    function showListThumbnail() {
+    function showListThumbnail(position = activeIdx) {
+      const step = Math.floor(position);
+      const from = ((step % N) + N) % N;
+      const to = (from + 1) % N;
+      const fraction = position - step;
+      const mix = fraction * fraction * (3 - 2 * fraction);
       listMedia.forEach((item, index) => {
-        item.style.visibility = index === activeIdx ? "visible" : "hidden";
+        const incoming = index === to && mix > 0 && N > 1;
+        const visible = index === from || incoming;
+        if (!visible && item.style.visibility === "hidden") return;
+        item.style.visibility = visible ? "visible" : "hidden";
+        item.style.zIndex = incoming ? "1" : "0";
+        item.style.opacity = incoming ? String(mix) : "1";
       });
     }
 
@@ -515,8 +490,18 @@ const initWorkSlider = (() => {
     var lLastY = 0, lStartY = 0, lStartX = 0, lMoved = false;
     var leftRows = null;
     var rightRows = null;
-    var prevLeftLabel = null;
-    var prevRightLabel = null;
+    let highlighted = [];
+    function shadeLabels(position) {
+      const lower = Math.floor(position);
+      const fraction = position - lower;
+      const right = (2 * listCopies + 1) * N - 1 - lower;
+      const labels = [leftRows[lower], rightRows[right], leftRows[lower + 1], rightRows[right - 1]];
+      for (const row of highlighted) {
+        if (row && !labels.includes(row)) row.style.removeProperty("--work-emphasis");
+      }
+      labels.forEach((row, i) => row?.style.setProperty("--work-emphasis", (i < 2 ? 1 - fraction : fraction) * 100 + "%"));
+      highlighted = labels;
+    }
     function row(side, index, galleryText) {
       const source = listTemplates[side][index];
       const element = source?.cloneNode(true) || document.createElement("div");
@@ -614,10 +599,7 @@ const initWorkSlider = (() => {
              L.align = (parseFloat(listEl.style.getPropertyValue('--list-midpoint'))||listEl.clientHeight/2)-L.rowH/2;
       L.cur = L.tgt = L.off0 + activeIdx * L.rowH;
       L.prevIdx = -1;
-      prevLeftLabel?.classList.remove("work_list_label_active");
-      prevRightLabel?.classList.remove("work_list_label_active");
-      prevLeftLabel = null;
-      prevRightLabel = null;
+      highlighted = [];
       if (!frozen && !fading) gsap.ticker.add(listTick);
     }
     function listTick(time, deltaTime = 16.667) {
@@ -625,13 +607,8 @@ const initWorkSlider = (() => {
         teardown();
         return;
       }
-      if (frozen || fading) return;
-      if (!L.snap.t) {
-        L.cur += (L.tgt - L.cur) * (1 - Math.exp(-10.8 * Math.min(deltaTime, 50) / 1e3));
-        if (Math.abs(L.tgt - L.cur) < .5) L.cur = L.tgt;
-      }
-      const movement=L.cur - (L.paintedValue ?? L.cur);
-      const direction = Math.sign(movement);
+      if (frozen || fading || !L.rowH) return;
+      advance(L, deltaTime, 11);
       while (L.cur > L.off0 + L.span) {
         L.cur -= L.span;
         L.tgt -= L.span;
@@ -641,10 +618,10 @@ const initWorkSlider = (() => {
         L.tgt += L.span;
       }
       if (L.cur === L.paintedValue && L.align === L.paintedAlign) return;
-      applyList(L.cur, direction);
-      showListThumbnail();
+      applyList(L.cur);
+      showListThumbnail(reducedMotion.matches ? activeIdx : L.cur / L.rowH);
     }
-    function applyList(value, direction = 0) {
+    function applyList(value) {
       L.paintedValue = value;
       L.paintedAlign = L.align;
       var leftY = -value + L.align;
@@ -653,26 +630,14 @@ const initWorkSlider = (() => {
       listRight.style.transform = "translate3d(0," + rightY + "px,0)";
       numLeft.style.transform = "translate3d(0," + -value + "px,0)";
       numRight.style.transform = "translate3d(0," + -value + "px,0)";
-      var leftAt = clamp(0, leftRows.length - 1, Math.round(value / L.rowH));
-      var rightAt = clamp(0, rightRows.length - 1, Math.round((2 * L.off0 + (N - 1) * L.rowH - value) / L.rowH));
-      var index = parseInt(leftRows[leftAt].getAttribute("data-work-row-left"), 10);
-      var nextLeftLabel = $(".work_list_label", leftRows[leftAt]);
-      var nextRightLabel = $(".work_list_label", rightRows[rightAt]);
-
-      if (nextLeftLabel !== prevLeftLabel) {
-        prevLeftLabel?.classList.remove("work_list_label_active");
-        prevLeftLabel = nextLeftLabel;
-        prevLeftLabel.classList.add("work_list_label_active");
-      }
-      if (nextRightLabel !== prevRightLabel) {
-        prevRightLabel?.classList.remove("work_list_label_active");
-        prevRightLabel = nextRightLabel;
-        prevRightLabel.classList.add("work_list_label_active");
-      }
+      const position = value / L.rowH;
+      const index = ((Math.round(position) % N) + N) % N;
+      drawNumber(position);
+      shadeLabels(reducedMotion.matches ? Math.round(position) : position);
       if (index === L.prevIdx) return;
       L.prevIdx = index;
       activeIdx = index;
-      markCurrentSlide(index, undefined, direction);
+      markCurrentSlide(index);
       var currentMedia = $('[data-work-list-media][data-work-state="active"]', listCenter);
       if (currentMedia) {
         currentMedia.removeAttribute("data-work-state");
@@ -692,28 +657,17 @@ const initWorkSlider = (() => {
         if (label) listCenter.setAttribute("aria-label", label);
       }
     }
-    function listSnapTo(target) {
-      snapTween((function(v) {
-        L.cur = L.tgt = v;
-      }), target, L.snap);
-    }
-    function scheduleListSnap() {
-      clearTimeout(L.snapTimer);
-      L.snapTimer = setTimeout((function() {
-        if (!L.rowH) return;
-        listSnapTo(Math.round(L.tgt / L.rowH) * L.rowH);
-      }), SNAP_DEBOUNCE);
-    }
     function killList() {
       clearTimeout(L.snapTimer);
-      L.snapTimer = null;
-      killSnap(L.snap);
+      L.wheelStart = null;
       gsap.ticker.remove(listTick);
     }
     listEl.addEventListener("pointerdown", function(event) {
-      if (mode !== "list" || isMobile() || locked() || event.button!==0) return;
+      if (mode !== "list" || isMobile() || locked() || fading || event.button!==0) return;
       if (event.target.closest(".work_list_arrow")) return;
-      killSnap(L.snap);clearTimeout(L.snapTimer);
+      clearTimeout(L.snapTimer);
+      L.wheelStart = null;
+      L.tgt = L.cur;
       lDrag=true;lMoved=false;lLastY=lStartY=event.clientY;lStartX=event.clientX;
     },sig);
     listEl.addEventListener("pointermove", function(event) {
@@ -722,12 +676,13 @@ const initWorkSlider = (() => {
       if(!lMoved){lMoved=true;try{listEl.setPointerCapture(event.pointerId);}catch(_){}setStatus("dragging");}
       event.preventDefault();
       const deltaY=event.clientY-lLastY;lLastY=event.clientY;
-      L.tgt-=deltaY;L.cur-=deltaY*.5;
+      L.cur -= deltaY;
+      L.tgt = L.cur;
     },sig);
     function endListDrag() {
       if(!lDrag)return;
       lDrag=false;setStatus("idle");
-      if(lMoved){L.tgt=L.cur;scheduleListSnap();}
+      snap(L, L.rowH);
     }
     ["pointerup","pointercancel"].forEach(type=>window.addEventListener(type,endListDrag,sig));
     listEl.addEventListener("click",event=>{
@@ -738,7 +693,7 @@ const initWorkSlider = (() => {
         event.preventDefault();
         if (mode !== "list" || !L.rowH || locked()) return;
         var direction = button.getAttribute("data-work-list-arrow") === "up" ? -1 : 1;
-        listSnapTo((Math.round(L.tgt / L.rowH) + direction) * L.rowH);
+        snap(L, L.rowH, direction);
       }), sig);
     }));
 
@@ -751,17 +706,20 @@ const initWorkSlider = (() => {
       if (isMobile() || fading || locked()) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
       var delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * unit;
-      delta *= 1.25;
-      if (mode === "slide") {
-        event.preventDefault();
-        killSnap(S.snap);
-        S.tgt -= delta;
-      } else if (mode === "list") {
-        event.preventDefault();
-        killSnap(L.snap);
-        L.tgt += delta;
-        scheduleListSnap();
-      }
+      if (!delta || event.ctrlKey || lDrag || sDrag) return;
+      event.preventDefault();
+      const gallery = mode === "slide";
+      const axis = gallery ? S : L;
+      axis.wheelStart ??= axis.tgt;
+      axis.tgt += delta * (gallery ? -1.25 : 1.25);
+      clearTimeout(axis.snapTimer);
+      axis.snapTimer = setTimeout(() => {
+        const size = gallery ? S.pitch : L.rowH;
+        const travel = axis.tgt - axis.wheelStart;
+        const shortStep = gallery && Math.abs(travel) >= size * .18 &&
+          Math.round(axis.tgt / size) === Math.round(axis.wheelStart / size);
+        snap(axis, size, shortStep ? Math.sign(travel) : 0);
+      }, SNAP_DEBOUNCE);
       setStatus("scrolling");
       clearTimeout(wheelIdle);
       wheelIdle = setTimeout((function() {
@@ -783,7 +741,7 @@ const initWorkSlider = (() => {
         setupList();
         alignListFrame();
         applyList(L.cur);
-        showListThumbnail();
+        showListThumbnail(reducedMotion.matches ? activeIdx : L.cur / L.rowH);
       }
     }
     function setViewLayout(next) {
@@ -856,11 +814,9 @@ const initWorkSlider = (() => {
         if (fading) cancelModeFlip();
       }
       frozen = true;
-      settleNumber();
 
       killSlide();
       killList();
-      clearTimeout(L.snapTimer);
       S.tgt = S.cur;
       L.tgt = L.cur;
       sDrag = false;
@@ -879,6 +835,11 @@ const initWorkSlider = (() => {
         return;
       }
 
+      if (mode === "list" && L.rowH) {
+        L.cur = L.tgt = Math.round(L.cur / L.rowH) * L.rowH;
+        applyList(L.cur);
+        showListThumbnail();
+      }
       const selected = activeIdx, source = currentMedia(selected);
       if (!source) {
         applyMode(next);
@@ -969,6 +930,7 @@ const initWorkSlider = (() => {
     }));
 
     var resizeRaf = null;
+    reducedMotion.addEventListener("change", onResize, sig);
     function onResize() {
       cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame((function() {

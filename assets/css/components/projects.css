@@ -92,7 +92,7 @@
 }
 
 .work_list_label {
-  color: var(--work-label-color, var(--_theme---neutral--500, #8a8a8a));
+  color: color-mix(in srgb, var(--work-active-label-color) var(--work-emphasis, 0%), var(--work-label-color));
   font-size: inherit;
   font-weight: 500;
   line-height: inherit;
@@ -100,11 +100,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  transition: color .3s cubic-bezier(.19, 1, .22, 1);
-}
-
-.work_list_label_active {
-  color: var(--work-active-label-color, var(--_theme---swatches--white, #fafafa));
 }
 
 .work_list_num_item {
@@ -205,7 +200,6 @@
 
   .work_list_media {
     max-height: none;
-    opacity: 1 !important;
     transition: none !important;
     border-radius: inherit;
     aspect-ratio: 9 / 10;

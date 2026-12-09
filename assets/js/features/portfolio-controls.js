@@ -68,26 +68,6 @@
     });
   }
 
-  function list(page,signal) {
-    const center=page.querySelector('[data-work-list-center]');
-    if(!center)return;
-    const root=center.closest('.projects_wrap');
-    function sync(){
-      if(root.dataset.workMode!=='list' || !matchMedia("(min-width:62rem)").matches)return;
-      const box=center.getBoundingClientRect();
-      if(!box.height)return;
-      root.querySelectorAll('.work_list_label_active').forEach(label=>{
-        const row=label.closest('[data-work-row-left],[data-work-row-right]'),track=row?.parentElement;
-        if(!track)return;
-        const r=row.getBoundingClientRect(),dy=box.top+box.height/2-r.top-r.height/2;
-        if(Math.abs(dy)>.75){const m=new DOMMatrixReadOnly(getComputedStyle(track).transform);track.style.transform='translate3d(0,'+JKProject.rem(m.m42+dy)+',0)';}
-      });
-    }
-    const observer=new MutationObserver(sync);
-    observer.observe(root,{attributeFilter:['data-work-mode']});observer.observe(center,{childList:true,subtree:true});
-    sync();
-    signal.addEventListener('abort',()=>{observer.disconnect();});
-  }
   function editorial(page,signal) {
     const heading=page.querySelector('[data-statement-endings][data-highlight-text]');
     if(!heading) return;
@@ -165,16 +145,8 @@
   }
   function boot(){
     const current=()=>document.querySelector('[data-barba="container"]');
-    const listControllers=new WeakMap();
-    function prepareList(page){
-      if(!page?.querySelector('[data-work-list-center]')||listControllers.has(page))return;
-      const controller=new AbortController();listControllers.set(page,controller);list(page,controller.signal);
-    }
     prepareGridControls(document);
     barba.hooks.beforeEnter(d=>prepareGridControls(d.next.container));
-    prepareList(current());
-    barba.hooks.beforeEnter(d=>prepareList(d.next.container));
-    barba.hooks.afterLeave(d=>listControllers.get(d.current.container)?.abort());
     barba.hooks.afterOnce(d=>start(d.next.container));
     barba.hooks.afterEnter(d=>start(d.next.container));
     barba.hooks.afterLeave(d=>pages.get(d.current.container)?.abort());
