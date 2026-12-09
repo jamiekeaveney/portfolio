@@ -45,7 +45,7 @@ const initWorkSlider = (() => {
       signal: abort.signal
     };
     const DRAG_THRESHOLD = 5;
-    const DRAG_RATE = 16;
+    const DRAG_RATE = 9;
     const SNAP_DEBOUNCE = 100;
     var STORAGE_KEY = "work-view-mode";
     var $ = function(s, c) {
@@ -97,6 +97,22 @@ const initWorkSlider = (() => {
     const numberValue = document.createElement("span");
     const numberReel = document.createElement("span");
     let paintedNumberStep;
+    const galleryNumber = { position: 0 };
+    function rollNumber(step) {
+      if (!currentNumber) return;
+      gsap.killTweensOf(galleryNumber);
+      if (markedSlideStep === undefined || reducedMotion.matches || frozen || fading) {
+        galleryNumber.position = step;
+        drawNumber(step);
+        return;
+      }
+      gsap.to(galleryNumber, {
+        position: step,
+        duration: 1,
+        ease: "expo.out",
+        onUpdate: () => drawNumber(galleryNumber.position)
+      });
+    }
     if (totalNumber) totalNumber.textContent = pad(N);
     if (currentNumber) {
       numberValue.className = "work_counter_value";
@@ -203,7 +219,6 @@ const initWorkSlider = (() => {
 
           alignListFrame();
           applyList(L.cur);
-          showListThumbnail(reducedMotion.matches ? activeIdx : L.cur / L.rowH);
           return $('[data-work-state="active"]', listCenter);
         }
         setupSlide();
@@ -353,13 +368,15 @@ const initWorkSlider = (() => {
       const phase = -S.cur / S.pitch;
       activeIdx = ((Math.round(phase) % N) + N) % N;
       const step = Math.round(phase);
-      if (step !== markedSlideStep) drawNumber(step);
+      if (step !== markedSlideStep) rollNumber(step);
       markCurrentSlide(activeIdx, step);
     }
     function snapSlideStep(direction) {
       S.tgt += direction * S.pitch;
     }
     function killSlide() {
+      gsap.killTweensOf(galleryNumber);
+      if (markedSlideStep !== undefined) drawNumber(markedSlideStep);
       gsap.ticker.remove(slideTick);
       S.faces?.forEach(face => { if (face) face.style.scale = ""; });
       S.lastPosition = null;
@@ -446,19 +463,9 @@ const initWorkSlider = (() => {
       prevIdx: -1
     };
     let listMedia = [];
-    function showListThumbnail(position = activeIdx) {
-      const step = Math.floor(position);
-      const from = ((step % N) + N) % N;
-      const to = (from + 1) % N;
-      const fraction = position - step;
-      const mix = fraction * fraction * (3 - 2 * fraction);
+    function showListThumbnail() {
       listMedia.forEach((item, index) => {
-        const incoming = index === to && mix > 0 && N > 1;
-        const visible = index === from || incoming;
-        if (!visible && item.style.visibility === "hidden") return;
-        item.style.visibility = visible ? "visible" : "hidden";
-        item.style.zIndex = incoming ? "1" : "0";
-        item.style.opacity = incoming ? String(mix) : "1";
+        item.style.visibility = index === activeIdx ? "visible" : "hidden";
       });
     }
 
@@ -601,7 +608,6 @@ const initWorkSlider = (() => {
       }
       if (L.cur === L.paintedValue && L.align === L.paintedAlign) return;
       applyList(L.cur);
-      showListThumbnail(reducedMotion.matches ? activeIdx : L.cur / L.rowH);
     }
     function applyList(value) {
       L.paintedValue = value;
@@ -619,6 +625,7 @@ const initWorkSlider = (() => {
       if (index === L.prevIdx) return;
       L.prevIdx = index;
       activeIdx = index;
+      showListThumbnail();
       markCurrentSlide(index);
       var currentMedia = $('[data-work-list-media][data-work-state="active"]', listCenter);
       if (currentMedia) {
@@ -721,7 +728,6 @@ const initWorkSlider = (() => {
         setupList();
         alignListFrame();
         applyList(L.cur);
-        showListThumbnail(reducedMotion.matches ? activeIdx : L.cur / L.rowH);
       }
     }
     function setViewLayout(next) {
@@ -818,7 +824,6 @@ const initWorkSlider = (() => {
       if (mode === "list" && L.rowH) {
         L.cur = L.tgt = Math.round(L.cur / L.rowH) * L.rowH;
         applyList(L.cur);
-        showListThumbnail();
       }
       const selected = activeIdx, source = currentMedia(selected);
       if (!source) {

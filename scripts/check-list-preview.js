@@ -73,11 +73,7 @@ for (const index of [0, 1, 2, 0]) {
     context.listMedia.map((_, position) => position === index ? "visible" : "hidden"));
 }
 
-context.showListThumbnail(2.5);
-assert.equal(context.listMedia[0].style.opacity, "0.5", "Preview blends through the last-to-first boundary");
-assert.equal(context.listMedia[2].style.visibility, "visible");
-context.showListThumbnail(2);
-assert.equal(context.listMedia[0].style.visibility, "hidden", "Reversing the drag clears the incoming image");
+assert.ok(context.listMedia.every(item => item.style.opacity === undefined), "Active preview switches without a fade");
 
 // Older published markup has no List template, but still supplies playable gallery media.
 context.listVisual = null;
@@ -138,7 +134,7 @@ idle.listTick();
 assert.equal(listPaints,1);
 for(let frame=0;frame<120;frame++)idle.listTick();
 assert.equal(listPaints,1,"A settled list avoids repeated track writes and active-row queries");
-assert.equal(thumbnailPaints,1,"Settled thumbnails do not receive repeated visibility writes");
+assert.equal(thumbnailPaints,0,"The frame loop leaves image switching to active index changes");
 idle.L.align+=10;idle.listTick();
 assert.equal(listPaints,2,"A geometry change repaints without requiring scroll input");
 idle.L.paintedValue=idle.L.paintedAlign=null;idle.listTick();
