@@ -87,11 +87,8 @@
     transform-origin: 0 0;
     animation: loader-wordmark-flight var(--flight-duration) var(--flight-ease) both;
   }
-  .nav_wordmark[data-loader-swipe="repeat"] {
-    --wordmark-glyph-duration: 1.1s;
-  }
   .nav_wordmark[data-loader-swipe] .nav_logo_glyph {
-    animation: loader-glyph-up var(--wordmark-glyph-duration) var(--flight-ease) calc(var(--char-i) * var(--wordmark-glyph-step)) both;
+    animation: loader-glyph-up var(--wordmark-glyph-duration) var(--wordmark-glyph-ease) calc(var(--char-i) * var(--wordmark-glyph-step)) both;
   }
 }
 @keyframes loader-wordmark-flight {
