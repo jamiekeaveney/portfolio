@@ -4,7 +4,6 @@
 
   const SETTINGS = {
     ease: "expo.out",
-    textDuration: 1.25,
     elementDuration: 1,
     dissolveDuration: .8,
     mediaRevealDuration: 1.5,
@@ -26,6 +25,7 @@
     radiusFallback: "var(--radius--radius, .75rem)"
   };
   const pages = new WeakMap;
+  const wordOffset = count => Math.min(SETTINGS.wordStagger, SETTINGS.wordStaggerTotal / Math.max(1,count-1));
   function clear(page) {
     const s = pages.get(page);
     if (!s) return;
@@ -64,7 +64,6 @@
     SETTINGS.mediaRevealDuration = parseFloat(motion.getPropertyValue("--motion-media-duration")) || 1.5;
     SETTINGS.navDuration = parseFloat(motion.getPropertyValue("--motion-nav-duration")) || .3;
     SETTINGS.navStagger = parseFloat(motion.getPropertyValue("--motion-nav-stagger")) || .06;
-    SETTINGS.textDuration = parseFloat(motion.getPropertyValue("--motion-text-duration")) || 1.25;
     SETTINGS.dissolveDuration = parseFloat(motion.getPropertyValue("--motion-fade-duration")) || .8;
     SETTINGS.lineStagger = parseFloat(motion.getPropertyValue("--motion-line-stagger")) || .1;
     window.JKLightbox?.mount(page);
@@ -111,6 +110,7 @@
 
             aria: el.matches("h1,h2,h3,h4,h5,h6,[role='heading']") ? "auto" : "none",
 
+            wordsClass: el.matches(".project_hero_title") ? "case_title_word" : undefined,
             mask: "lines",
             linesClass: "reveal_line",
             autoSplit: true,
@@ -135,16 +135,17 @@
               gsap.set(el, {
                 autoAlpha: 1
               });
+              if (el.matches(".project_hero_title") && page.hasAttribute("data-title-compact")) gsap.set(split.words,{"--title-shift":"-145%"});
               const targets = mode === "letters" ? split.chars : mode === "words" ? split.words : split.lines;
-              const stagger = Number.parseFloat(el.dataset.revealStagger || el.dataset.letterStep) || (mode === "letters" ? Math.min(SETTINGS.letterStagger, SETTINGS.letterStaggerTotal / Math.max(1, targets.length - 1)) : mode === "words" ? Math.min(SETTINGS.wordStagger, SETTINGS.wordStaggerTotal / Math.max(1, targets.length - 1)) : SETTINGS.lineStagger);
+              const stagger = Number.parseFloat(el.dataset.revealStagger || el.dataset.letterStep) || (mode === "letters" ? Math.min(SETTINGS.letterStagger, SETTINGS.letterStaggerTotal / Math.max(1, targets.length - 1)) : mode === "words" ? wordOffset(targets.length) : SETTINGS.lineStagger);
               const elapsed = entry.tween?.totalTime() || 0;
               const t = gsap.fromTo(targets, {
                 yPercent: SETTINGS.maskedTravelPercent
               }, {
                 yPercent: 0,
-                duration: Number.parseFloat(el.dataset.revealDuration) || SETTINGS.textDuration,
+                duration: 1,
                 stagger: stagger,
-                ease: mode === "letters" ? SETTINGS.ease : "power3.out",
+                ease: "expo.out",
                 paused: true,
                 onComplete: () => entry.completed = true
               });
@@ -338,6 +339,7 @@
     });
   }
   window.JKReveals = {
+    wordOffset,
     restore:restore,
     prepare: prepare,
     play: play,

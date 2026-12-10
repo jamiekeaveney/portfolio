@@ -323,7 +323,7 @@ function runPageOnceAnimation(page) {
   const sweepHeight=8;
   gsap.set(bar,{scaleX:0,scaleY:1,height:sweepHeight,y:0,yPercent:0,clipPath:'none',backgroundColor:getComputedStyle(wrap).getPropertyValue('--loader-ink').trim() || '#fff',transformOrigin:'left bottom'});
   gsap.set(content,{autoAlpha:1,y:0});gsap.set(fill,{clipPath:'inset(0% 100% 0% 0%)'});
-  gsap.set(splits.flatMap(s=>s.lines),{yPercent:125});
+  gsap.set(splits.flatMap(s=>s.lines),{yPercent:112});
   gsap.set(texts.children[1],{visibility:'hidden'});
   document.documentElement.setAttribute('data-loader-active','');
   document.documentElement.removeAttribute('data-loader-pending');
@@ -348,12 +348,12 @@ function runPageOnceAnimation(page) {
       .set(texts.children[1],{visibility:'visible'},0);
   } else {
     tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
-      .to(splits[0].lines,{yPercent:-125,duration:1,ease:'expo.out'},1.45)
-      .set(texts.children[0],{visibility:'hidden'},1.75)
-      .set(texts.children[1],{visibility:'visible'},1.75);
+      .to(splits[0].lines,{yPercent:-112,duration:1,ease:'expo.out'},1.45)
+      .set(texts.children[0],{visibility:'hidden'},2.45)
+      .set(texts.children[1],{visibility:'visible'},1.45);
   }
-  tl.to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},repeatVisit ? 0 : 1.75)
-    .to(splits[1].lines,{yPercent:-125,duration:1,ease:'expo.out'},'revealPage-=.2')
+  tl.to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},repeatVisit ? 0 : 1.45)
+    .to(splits[1].lines,{yPercent:-112,duration:1,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
   const type = getComputedStyle(base);
   const font = type.fontWeight+' '+type.fontSize+' '+type.fontFamily;

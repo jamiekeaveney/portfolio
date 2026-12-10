@@ -30,13 +30,13 @@ assert.equal(surface.frames, undefined, 'Placement never deforms the media surfa
 
 const navigation = fs.readFileSync('assets/js/features/project-navigation.js', 'utf8');
 const titleController = navigation.slice(navigation.indexOf('  function bindTitle('), navigation.indexOf('  function mount('));
-const events = new Map(), flights = new WeakMap(), hero = {}, slash = {};
-const page = {querySelector: () => hero};
+const events = new Map(), flights = new WeakMap(), large = [{}], small = [{}], hero = {querySelectorAll:()=>large}, slash = {};
+const page = {querySelector: () => hero,toggleAttribute(){}};
 const title = {textContent:'Project title',replaceChildren(label){this.label=label;}};
 const desktop = {matches:true,addEventListener(){},removeEventListener(){}};
 const reduced = {...desktop,matches:false};
 vm.runInNewContext(titleController + '\nbindTitle(page,title,slash);', {
-  page, title, slash, flights,
+  page, title, slash, flights, SplitText:{create:()=>({words:small,revert(){}})}, JKReveals:{wordOffset:()=>.035},
   matchMedia: query => query.includes('min-width') ? desktop : reduced,
   document: {
     querySelector: () => ({dataset:{navCompact:'false'}}),
@@ -45,16 +45,16 @@ vm.runInNewContext(titleController + '\nbindTitle(page,title,slash);', {
     addEventListener: (key,fn) => events.set(key,fn),
     removeEventListener: key => events.delete(key)
   },
-  gsap: {to:(node,props)=>Object.assign(node,props),killTweensOf(){}}
+  gsap: {to:(node,props)=>Object.assign(Array.isArray(node)?node[0]:node,props),set:(node,props)=>Object.assign(Array.isArray(node)?node[0]:node,props,{duration:0}),killTweensOf(){}}
 });
 for (const compact of [true,false,true]) {
   events.get('jk:nav-layout')({detail:{compact,duration:1,ease:'expo.out'}});
-  assert.equal(hero.yPercent,compact ? -110 : 0);
-  assert.equal(title.label.yPercent,compact ? 0 : 110);
+  assert.equal(large[0]["--title-shift"],compact ? "-145%" : "0%");
+  assert.equal(small[0]["--title-shift"],compact ? "0%" : "145%");
 }
 reduced.matches=true;
 events.get('jk:nav-layout')({detail:{compact:false,duration:1}});
-assert.equal(hero.duration,0);
+assert.equal(large[0].duration,0);
 flights.get(page)();
 assert.equal(events.size,0);
 

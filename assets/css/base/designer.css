@@ -304,7 +304,7 @@
 }
 :root:not([data-theme-status]) .cv_row .cv_hover_tile {background:var(--control-glass);opacity:1}
 @media(hover:hover) {
-  :root:not([data-theme-status]) :is([data-wf--button--variant="button-large"]:hover .button_main,.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover) {
+  :root:not([data-theme-status]) :is(.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover) {
     background:var(--control-solid);color:var(--control-solid-ink);
   }
 }

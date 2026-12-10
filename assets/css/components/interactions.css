@@ -219,25 +219,15 @@ html[data-touch-input] :is(.showreel_card,.showreel_wrap):focus-within{outline:n
 .case_media_wrap .media_preview:has(video[data-preview-frame]) > .media_preview_poster{visibility:hidden}
 html :is(.case_nav_wrap,.case_nav_controls,.case_nav_link,.work_nav_wrap,.work_nav_button){mix-blend-mode:normal}
 .services_heading_button[data-service-number]::before{font-size:var(--_text-style---font-size);font-weight:var(--_typography---font--primary-medium);line-height:var(--_text-style---line-height)}
-@media(hover:hover){
-  html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{background:white;border-color:white;color:black}
-  html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_aside{color:black}
-  html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_aside_background{background:transparent}
-}
+
 
 @media(min-width:62rem){
   .home_hero_heading_wrap .home_hero_heading .reveal_line_mask{clip-path:inset(0 -.36em)}
   .case_media_rail > .case_featured{padding:0;margin:0 0 var(--site--gutter);width:100%}
   .case_layout:has(.case_media_rail > .case_featured) .case_details{margin-top:0}
 }
-html [data-wf--button--variant="button-large"] .button_main{
-  background:var(--project-control-bg);border-color:transparent;
-  transition:background-color 1s cubic-bezier(.19,1,.22,1),color 1s cubic-bezier(.19,1,.22,1)
-}
-@media(hover:hover){
-  html:not([data-theme-status="light"]) [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{border-color:transparent}
-  html[data-theme-status="light"] [data-wf--button--variant="button-large"]:is(:hover,:focus-visible) .button_main{background:#111;color:white;border-color:transparent}
-}
+
+
 
 @media(min-width:62rem){
   html .nav_wrap:is([data-wf--navigation--variant="top-of-page"],[data-wf--navigation--variant="scrolled"]) .nav_contact{grid-column:5/7}
@@ -283,7 +273,7 @@ html[data-theme-status="light"] {
   --project-control-ink:#fff;
   --control-outline:rgb(255 255 255 / 24%);
 }
-html[data-theme-status] body :is([data-wf--button--variant="button-large"] .button_main,.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link,.error_game_control,.pong_scores_toggle,.pong_scores_save,.pong_scores_close) {
+html[data-theme-status] body :is(.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link,.error_game_control,.pong_scores_toggle,.pong_scores_save,.pong_scores_close) {
   background:transparent;
   border:1px solid var(--control-outline);
   border-radius:var(--_buttons---corner-radius,9999px);
@@ -303,7 +293,7 @@ html[data-theme-status] body :is(.work_nav_button,.case_nav_controls .case_nav_l
   }
 }
 @media(hover:hover){
-  html[data-theme-status] body :is([data-wf--button--variant="button-large"]:hover .button_main,.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover,.error_game_control:hover,.pong_scores_toggle:hover,.pong_scores_save:hover,.pong_scores_close:hover) {
+  html[data-theme-status] body :is(.project_card_visual .project_card_action:hover,.work_nav_button:hover,.case_nav_controls .case_nav_link:hover,.error_game_control:hover,.pong_scores_toggle:hover,.pong_scores_save:hover,.pong_scores_close:hover) {
     background:var(--control-solid);
     border-color:var(--control-solid);
     color:var(--control-solid-ink);
@@ -451,3 +441,7 @@ html[data-theme-status="dark"] body :is(.home_card_wrap .home_card_caption,.work
     transition:filter .3s ease;
   }
 }
+
+.case_title_word{translate:0 var(--title-shift,0%)}
+.project_hero_title .reveal_line_mask,.case_nav_current{padding-bottom:.22em;margin-bottom:-.22em}
+@media(prefers-reduced-motion:reduce){[data-title-compact] .project_hero_title{opacity:0}}

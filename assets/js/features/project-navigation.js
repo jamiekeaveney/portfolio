@@ -13,22 +13,28 @@
     if (!hero) return;
     const desktop = matchMedia('(min-width:62rem)');
     let compact = document.querySelector('.nav_wrap')?.dataset.navCompact === 'true';
-    const label = document.createElement('span');
-    label.textContent = title.textContent;
-    title.replaceChildren(label);
-    label.style.display = 'block';
+    const split = SplitText.create(title,{type:'words',wordsClass:'case_title_word',aria:'auto'});
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    function render(duration = 0, ease = 'expo.out') {
-      const narrow = !desktop.matches;
-      const options = {duration, ease, overwrite:'auto'};
-      gsap.to(hero, {...options, yPercent:compact && !narrow ? -110 : 0});
-      gsap.to(label, {...options, yPercent:compact || narrow ? 0 : 110});
-      gsap.to(slash, {...options, opacity:compact || narrow ? .4 : 0});
+    let moving = [];
+    function render(duration = 0) {
+      gsap.killTweensOf(moving, '--title-shift');
+      const tucked = desktop.matches && compact;
+      page.toggleAttribute('data-title-compact', tucked);
+      const large = Array.from(hero.querySelectorAll('.case_title_word'));
+      moving = [...large,...split.words];
+      function slide(words, offset) {
+        const vars = {'--title-shift':offset+'%'};
+        if (!duration) gsap.set(words,vars);
+        else gsap.to(words,{...vars,duration:1,ease:'expo.out',stagger:JKReveals.wordOffset(words.length),overwrite:'auto'});
+      }
+      slide(large,tucked ? -145 : 0);
+      slide(split.words,tucked || !desktop.matches ? 0 : 145);
+      gsap.to(slash,{opacity:tucked || !desktop.matches ? .4 : 0,duration:duration ? .3 : 0,overwrite:'auto'});
     }
     function change({detail}) {
       compact = detail.compact;
       const instant = reduced.matches || document.documentElement.hasAttribute('data-transitioning');
-      render(instant ? 0 : detail.duration, detail.ease);
+      render(instant ? 0 : detail.duration);
     }
     const resize = () => render();
     render();
@@ -36,7 +42,8 @@
     reduced.addEventListener('change',resize);
     document.addEventListener('jk:nav-layout',change);
     flights.set(page,() => {
-      gsap.killTweensOf([hero,label,slash]);
+      gsap.killTweensOf([...moving,slash]);
+      split.revert();
       desktop.removeEventListener('change',resize);
       reduced.removeEventListener('change',resize);
       document.removeEventListener('jk:nav-layout',change);
