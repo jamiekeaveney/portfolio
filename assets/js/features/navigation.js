@@ -86,7 +86,11 @@
     const scrolledVariant = "w-variant-e72fbfa9-7432-caad-d8b8-f691e4b91418";
     const mobileVariant = "w-variant-0f7d95bf-3fe7-c346-459f-79ff0521e166";
     const layoutNodes = [ nav, ...nav.querySelectorAll("*") ];
-    nav.querySelectorAll(".nav_project_count").forEach(el => el.removeAttribute("data-nav-fade"));
+    nav.querySelectorAll(".nav_project_count").forEach(count => {
+      count.removeAttribute("data-nav-fade");
+      const link = count.closest(".nav_item")?.querySelector(".button_wrap");
+      if (link) link.append(count);
+    });
     const compactGroups = [ ...nav.querySelectorAll("[data-nav-fade]") ];
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const moving = [ ...nav.querySelectorAll("[data-nav-flip]") ];

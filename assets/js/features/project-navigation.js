@@ -25,13 +25,14 @@
       gsap.killTweensOf(moving, 'yPercent');
       const lines = [...hero.querySelectorAll('.case_title_line')];
       moving = [...lines,label];
-      function slide(targets, yPercent) {
+      function slide(targets, yPercent, stagger = 0) {
         if (!targets.length) return;
-        if (motion) gsap.to(targets,{yPercent,duration:motion.duration,ease:motion.ease,overwrite:'auto'});
+        if (motion) gsap.to(targets,{yPercent,duration:Math.max(0, motion.duration - stagger * (targets.length - 1)),stagger,ease:motion.ease,overwrite:'auto'});
         else gsap.set(targets,{yPercent});
       }
-      slide(lines,tucked ? -145 : 0);
-      slide([label],tucked || !desktop.matches ? 0 : 145);
+      const offset = motion && lines.length > 1 ? window.JKReveals.lineStagger : 0;
+      slide(lines,tucked ? -145 : 0, offset);
+      slide([label],tucked || !desktop.matches ? 0 : 100);
       gsap.to(slash,{opacity:tucked || !desktop.matches ? .4 : 0,duration:motion ? .3 : 0,overwrite:'auto'});
     }
     function followHeader({detail}) {

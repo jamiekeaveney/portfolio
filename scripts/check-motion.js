@@ -49,7 +49,7 @@ vm.runInNewContext(titleController + '\nbindTitle(page,title,slash);',titleEnv);
 for (const y of [10,0,10]) {
   events.get('jk:nav-layout')({detail:{compact:Boolean(y),duration:1}});
   assert.equal(large[0].yPercent,y ? -145 : 0);
-  assert.equal(small[0].yPercent,y ? 0 : 145);
+  assert.equal(small[0].yPercent,y ? 0 : 100);
 }
 reduced.matches=true;
 events.get('jk:nav-layout')({detail:{compact:false,duration:1}});

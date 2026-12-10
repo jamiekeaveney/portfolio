@@ -87,6 +87,7 @@
     const targets = [];
     for (const el of page.querySelectorAll('[data-reveal="load"],[data-reveal="scroll"],h3.split_copy_label,main p,.footer_editorial_note')) {
       if (el.matches('p:not([data-reveal])') && el.closest('.services_caption,.player_text,nav,[data-case-nav],.work_card_wrap,.home_card_wrap,.case_details,[aria-hidden="true"]')) continue;
+      if (el.hasAttribute("data-odometer-element")) continue;
       if (known.has(el) || responsive && !el.matches("[data-home-scroll],[data-home-intro-exit]")) continue;
       if (el.closest('[data-reveal="none"],.work_list_wrap,.case_index_card,.clients_credits') || el.closest(".work_card_wrap") && !(mobileCards && el.matches(".work_card_wrap"))) continue;
       if ((handoff || page.dataset.mediaHandoff === "true") && el.matches(".case_featured,.case_featured *")) continue;
@@ -152,7 +153,7 @@
               }, {
                 yPercent: 0,
                 duration: mode === "letters" && el.matches(".home_hero_heading,.work_display") ? 1.5 : 1,
-                stagger: el.matches(".project_hero_title") ? 0 : stagger,
+                stagger: stagger,
                 ease: "expo.out",
                 paused: true,
                 onComplete: () => entry.completed = true
@@ -347,6 +348,7 @@
     });
   }
   window.JKReveals = {
+    get lineStagger() { return SETTINGS.lineStagger; },
     wordOffset,
     restore:restore,
     prepare: prepare,
