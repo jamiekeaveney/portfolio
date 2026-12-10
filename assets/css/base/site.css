@@ -37,12 +37,9 @@
 
 .page_theme_light {
   --work-caption-color: var(--_theme---color--foreground);
-  --work-caption-blend: normal;
-  --work-client-color: var(--_theme---color--text-muted);
 }
 .work_card_meta {
   color: var(--work-caption-color, #fff);
-  mix-blend-mode: var(--work-caption-blend, difference);
   background: transparent;
   border-radius: 0;
   padding: 0;
@@ -50,11 +47,8 @@
 @media (hover: hover) and (pointer: fine) {
   .work_card_wrap:hover {
     --work-caption-color: #fff;
-    --work-caption-blend: difference;
-    --work-client-color: #ccc;
   }
 }
-@media(max-width:61.9375rem){.work_card_meta{mix-blend-mode:normal}}
 
 html[data-theme-status="light"]{color-scheme:light}
 html[data-theme-status="dark"]{color-scheme:dark}
