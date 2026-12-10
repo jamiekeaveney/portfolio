@@ -332,7 +332,8 @@ function runPageOnceAnimation(page) {
   const prepared=preparePage();
   const border=page.querySelector(".home_hero_heading") ? 2 : 1;
   const tl=gsap.timeline({paused:true,defaults:{ease:'loader',duration:3*openingPace},onComplete:finish,onInterrupt:finish})
-    .to(bar,{scaleX:1}).to(fill,{clipPath:'inset(0% 0% 0% 0%)'},'<')
+    .to(bar,{scaleX:1},0)
+    .to(fill,{clipPath:'inset(0% 0% 0% 0%)',duration:2.84*openingPace},.16*openingPace)
     .add('collapse').addPause('collapse',()=>prepared.then(()=>{if(!finished)tl.resume();}))
     .to(bar,{scaleY:border/sweepHeight,duration:.8*openingPace,ease:'expo.out'},'collapse')
     .to(bar,{backgroundColor:'var(--_theme---color--border)',duration:.8*openingPace,ease:'none'},'collapse')
@@ -347,12 +348,12 @@ function runPageOnceAnimation(page) {
     tl.set(texts.children[0],{visibility:'hidden'},0)
       .set(texts.children[1],{visibility:'visible'},0);
   } else {
-    tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
+    tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},.30)
       .to(splits[0].lines,{yPercent:-112,duration:1,ease:'expo.out'},1.45)
       .set(texts.children[0],{visibility:'hidden'},2.45)
       .set(texts.children[1],{visibility:'visible'},1.52);
   }
-  tl.to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},repeatVisit ? 0 : 1.52)
+  tl.to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},repeatVisit ? .18 : 1.52)
     .to(splits[1].lines,{yPercent:-112,duration:1,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
   const type = getComputedStyle(base);

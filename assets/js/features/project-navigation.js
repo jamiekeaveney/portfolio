@@ -19,7 +19,7 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let compact = document.querySelector(".nav_wrap")?.dataset.navCompact === "true";
     let moving = [];
-    function render(animate) {
+    function render(motion) {
       const tucked = desktop.matches && compact;
       page.toggleAttribute('data-title-compact', tucked);
       gsap.killTweensOf(moving, 'yPercent');
@@ -27,17 +27,17 @@
       moving = [...lines,label];
       function slide(targets, yPercent) {
         if (!targets.length) return;
-        if (animate) gsap.to(targets,{yPercent,duration:1,ease:'expo.out',overwrite:'auto'});
+        if (motion) gsap.to(targets,{yPercent,duration:motion.duration,ease:motion.ease,overwrite:'auto'});
         else gsap.set(targets,{yPercent});
       }
       slide(lines,tucked ? -145 : 0);
       slide([label],tucked || !desktop.matches ? 0 : 145);
-      gsap.to(slash,{opacity:tucked || !desktop.matches ? .4 : 0,duration:animate ? .3 : 0,overwrite:'auto'});
+      gsap.to(slash,{opacity:tucked || !desktop.matches ? .4 : 0,duration:motion ? .3 : 0,overwrite:'auto'});
     }
     function followHeader({detail}) {
       if (compact === detail.compact) return;
       compact = detail.compact;
-      render(Boolean(detail.duration) && !reduced.matches && !document.documentElement.hasAttribute('data-transitioning'));
+      render(detail.duration && !reduced.matches && !document.documentElement.hasAttribute('data-transitioning') ? detail : null);
     }
     const resize = () => render(false);
     render(false);

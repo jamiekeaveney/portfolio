@@ -102,8 +102,8 @@
         tween: null
       };
       s.entries.push(entry);
-      const paragraph = el.matches("p");
-      const mode = paragraph && !el.hasAttribute("data-home-intro-exit") ? null : el.dataset.split || (el.matches("h3.split_copy_label") ? "lines" : null);
+      const paragraph = el.matches("p") && !el.hasAttribute("data-home-intro-exit");
+      const mode = paragraph ? null : el.dataset.split || (el.matches("h3.split_copy_label") ? "lines" : null);
       const effect = paragraph || el.matches("[data-case-nav]") ? "fade" : el.dataset.revealEffect || "fade";
       if (mode && window.SplitText) {
         const prepareSplit = () => {
@@ -147,7 +147,7 @@
               const targets = mode === "letters" ? split.chars : mode === "words" ? split.words : split.lines;
               const stagger = Number.parseFloat(el.dataset.revealStagger || el.dataset.letterStep) || (mode === "letters" ? Math.min(SETTINGS.letterStagger, SETTINGS.letterStaggerTotal / Math.max(1, targets.length - 1)) : mode === "words" ? wordOffset(targets.length) : SETTINGS.lineStagger);
               const elapsed = entry.tween?.totalTime() || 0;
-              const t = paragraph ? gsap.fromTo(el, {opacity:0}, {opacity:1,duration:1.2,ease:"sine.inOut",paused:true,onComplete:()=>entry.completed=true}) : gsap.fromTo(targets, {
+              const t = gsap.fromTo(targets, {
                 yPercent: SETTINGS.maskedTravelPercent
               }, {
                 yPercent: 0,
@@ -235,7 +235,7 @@
         });
         const t = gsap.fromTo(el, from, {
           ...to,
-          duration: paragraph ? 1.2 : el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
+          duration: paragraph ? .6 : el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
           ease: paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
           paused: true,
           onUpdate: function() {
