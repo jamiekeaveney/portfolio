@@ -350,9 +350,9 @@ function runPageOnceAnimation(page) {
     tl.to(splits[0].lines,{yPercent:0,duration:1,ease:'expo.out'},0)
       .to(splits[0].lines,{yPercent:-112,duration:1,ease:'expo.out'},1.45)
       .set(texts.children[0],{visibility:'hidden'},2.45)
-      .set(texts.children[1],{visibility:'visible'},1.45);
+      .set(texts.children[1],{visibility:'visible'},1.52);
   }
-  tl.to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},repeatVisit ? 0 : 1.45)
+  tl.to(splits[1].lines,{yPercent:0,duration:1,ease:'expo.out'},repeatVisit ? 0 : 1.52)
     .to(splits[1].lines,{yPercent:-112,duration:1,ease:'expo.out'},'revealPage-=.2')
     .set(texts.children[1],{visibility:'hidden'},'revealPage+=.15');
   const type = getComputedStyle(base);

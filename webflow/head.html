@@ -40,9 +40,8 @@
   browserTheme.content = getComputedStyle(root).getPropertyValue("--loader-surface").trim();
   document.head.prepend(browserTheme);
   const navigationType = performance.getEntriesByType("navigation")[0]?.type;
-  const showIntro = (navigationType === "reload" || /^\/(?:about\/?|approach\/?)?$/.test(location.pathname)) &&
-    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    navigationType !== "back_forward";
+  const showIntro = navigationType !== "back_forward" &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (showIntro) {
     root.classList.add("page_shell_intro");
     root.setAttribute("data-loader-pending", "");
@@ -67,4 +66,4 @@
   }, 10000);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.9.16/dist/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-1.9.17/dist/css/site.css">

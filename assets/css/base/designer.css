@@ -198,7 +198,7 @@
   }
   :is(.home_card_wrap,.work_card_link,.work_list_center):is(:hover,:focus-within) .project_card_action {opacity:1;visibility:visible}
   .project_action_mask {display:block;overflow:hidden}
-  .project_action_label {display:block;position:relative;transition:transform .65s cubic-bezier(.16,1,.3,1)}
+  .project_action_label {display:block;position:relative;transition:transform 1s cubic-bezier(.19,1,.22,1)}
   .project_action_label::after {content:attr(data-label);position:absolute;left:0;top:100%;white-space:nowrap}
   .project_card_action:hover .project_action_label {transform:translateY(-100%)}
   .project_card_visual {pointer-events:auto;container-type:inline-size}

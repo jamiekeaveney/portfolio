@@ -35,25 +35,24 @@ const page = {querySelector: () => hero,toggleAttribute(){}};
 const title = {textContent:'Project title',replaceChildren(label){this.label=label;}};
 const desktop = {matches:true,addEventListener(){},removeEventListener(){}};
 const reduced = {...desktop,matches:false};
-vm.runInNewContext(titleController + '\nbindTitle(page,title,slash);', {
-  page, title, slash, flights, SplitText:{create:()=>({words:small,revert(){}})}, JKReveals:{wordOffset:()=>.035},
+const titleEnv = {
+  page, title, slash, flights, scrollY:0,
   matchMedia: query => query.includes('min-width') ? desktop : reduced,
   document: {
-    querySelector: () => ({dataset:{navCompact:'false'}}),
-    createElement: () => ({style:{}}),
-    documentElement: {hasAttribute: () => false},
-    addEventListener: (key,fn) => events.set(key,fn),
-    removeEventListener: key => events.delete(key)
+    createElement:()=>small[0],
+    documentElement: {hasAttribute: () => false}
   },
+  window:{addEventListener:(key,fn)=>events.set(key,fn), removeEventListener:key=>events.delete(key)},
   gsap: {to:(node,props)=>Object.assign(Array.isArray(node)?node[0]:node,props),set:(node,props)=>Object.assign(Array.isArray(node)?node[0]:node,props,{duration:0}),killTweensOf(){}}
-});
-for (const compact of [true,false,true]) {
-  events.get('jk:nav-layout')({detail:{compact,duration:1,ease:'expo.out'}});
-  assert.equal(large[0]["--title-shift"],compact ? "-145%" : "0%");
-  assert.equal(small[0]["--title-shift"],compact ? "0%" : "145%");
+};
+vm.runInNewContext(titleController + '\nbindTitle(page,title,slash);',titleEnv);
+for (const y of [10,0,10]) {
+  titleEnv.scrollY=y;events.get('scroll')();
+  assert.equal(large[0].yPercent,y ? -145 : 0);
+  assert.equal(small[0].yPercent,y ? 0 : 145);
 }
 reduced.matches=true;
-events.get('jk:nav-layout')({detail:{compact:false,duration:1}});
+titleEnv.scrollY=0;events.get('scroll')();
 assert.equal(large[0].duration,0);
 flights.get(page)();
 assert.equal(events.size,0);

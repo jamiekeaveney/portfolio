@@ -110,7 +110,6 @@
 
             aria: el.matches("h1,h2,h3,h4,h5,h6,[role='heading']") ? "auto" : "none",
 
-            wordsClass: el.matches(".project_hero_title") ? "case_title_word" : undefined,
             mask: "lines",
             linesClass: "reveal_line",
             autoSplit: true,
@@ -124,6 +123,13 @@
               }));
               split.lines.forEach((l => {
                 l.parentElement.classList.add("reveal_line_mask");
+                if (el.matches(".project_hero_title")) {
+                  const ink = document.createElement("span");
+                  ink.className = "case_title_line";
+                  ink.append(...l.childNodes);
+                  l.append(ink);
+                  if (page.hasAttribute("data-title-compact")) gsap.set(ink,{yPercent:-145});
+                }
                 if (el.hasAttribute("data-home-intro-exit")) {
                   const wrap = document.createElement("span");
                   wrap.className = "hero_scroll_line";
@@ -135,7 +141,6 @@
               gsap.set(el, {
                 autoAlpha: 1
               });
-              if (el.matches(".project_hero_title") && page.hasAttribute("data-title-compact")) gsap.set(split.words,{"--title-shift":"-145%"});
               const targets = mode === "letters" ? split.chars : mode === "words" ? split.words : split.lines;
               const stagger = Number.parseFloat(el.dataset.revealStagger || el.dataset.letterStep) || (mode === "letters" ? Math.min(SETTINGS.letterStagger, SETTINGS.letterStaggerTotal / Math.max(1, targets.length - 1)) : mode === "words" ? wordOffset(targets.length) : SETTINGS.lineStagger);
               const elapsed = entry.tween?.totalTime() || 0;
@@ -143,7 +148,7 @@
                 yPercent: SETTINGS.maskedTravelPercent
               }, {
                 yPercent: 0,
-                duration: 1,
+                duration: mode === "letters" && el.matches(".home_hero_heading,.work_display") ? 1.5 : 1,
                 stagger: stagger,
                 ease: "expo.out",
                 paused: true,

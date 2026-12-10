@@ -442,6 +442,6 @@ html[data-theme-status="dark"] body :is(.home_card_wrap .home_card_caption,.work
   }
 }
 
-.case_title_word{translate:0 var(--title-shift,0%)}
+.case_title_line{display:block}
 .project_hero_title .reveal_line_mask,.case_nav_current{padding-bottom:.22em;margin-bottom:-.22em}
 @media(prefers-reduced-motion:reduce){[data-title-compact] .project_hero_title{opacity:0}}

@@ -12,41 +12,44 @@
     const hero = page.querySelector('.project_hero_title');
     if (!hero) return;
     const desktop = matchMedia('(min-width:62rem)');
-    let compact = document.querySelector('.nav_wrap')?.dataset.navCompact === 'true';
-    const split = SplitText.create(title,{type:'words',wordsClass:'case_title_word',aria:'auto'});
+    const label = document.createElement('span');
+    label.className = 'case_title_line';
+    label.textContent = title.textContent;
+    title.replaceChildren(label);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let compact = scrollY > 8;
     let moving = [];
-    function render(duration = 0) {
-      gsap.killTweensOf(moving, '--title-shift');
+    function render(animate) {
       const tucked = desktop.matches && compact;
       page.toggleAttribute('data-title-compact', tucked);
-      const large = Array.from(hero.querySelectorAll('.case_title_word'));
-      moving = [...large,...split.words];
-      function slide(words, offset) {
-        const vars = {'--title-shift':offset+'%'};
-        if (!duration) gsap.set(words,vars);
-        else gsap.to(words,{...vars,duration:1,ease:'expo.out',stagger:JKReveals.wordOffset(words.length),overwrite:'auto'});
+      gsap.killTweensOf(moving, 'yPercent');
+      const lines = [...hero.querySelectorAll('.case_title_line')];
+      moving = [...lines,label];
+      function slide(targets, yPercent) {
+        if (!targets.length) return;
+        if (animate) gsap.to(targets,{yPercent,duration:1,ease:'expo.out',stagger:.1,overwrite:'auto'});
+        else gsap.set(targets,{yPercent});
       }
-      slide(large,tucked ? -145 : 0);
-      slide(split.words,tucked || !desktop.matches ? 0 : 145);
-      gsap.to(slash,{opacity:tucked || !desktop.matches ? .4 : 0,duration:duration ? .3 : 0,overwrite:'auto'});
+      slide(lines,tucked ? -145 : 0);
+      slide([label],tucked || !desktop.matches ? 0 : 145);
+      gsap.to(slash,{opacity:tucked || !desktop.matches ? .4 : 0,duration:animate ? .3 : 0,overwrite:'auto'});
     }
-    function change({detail}) {
-      compact = detail.compact;
-      const instant = reduced.matches || document.documentElement.hasAttribute('data-transitioning');
-      render(instant ? 0 : detail.duration);
+    function onScroll() {
+      const next = scrollY > (compact ? 2 : 8);
+      if (next === compact) return;
+      compact = next;
+      render(!reduced.matches && !document.documentElement.hasAttribute('data-transitioning'));
     }
-    const resize = () => render();
-    render();
+    const resize = () => { compact = scrollY > 8; render(false); };
+    render(false);
+    window.addEventListener('scroll',onScroll,{passive:true});
     desktop.addEventListener('change',resize);
     reduced.addEventListener('change',resize);
-    document.addEventListener('jk:nav-layout',change);
     flights.set(page,() => {
       gsap.killTweensOf([...moving,slash]);
-      split.revert();
+      window.removeEventListener('scroll',onScroll);
       desktop.removeEventListener('change',resize);
       reduced.removeEventListener('change',resize);
-      document.removeEventListener('jk:nav-layout',change);
     });
   }
   function mount(page = document.querySelector('[data-barba="container"]')) {
