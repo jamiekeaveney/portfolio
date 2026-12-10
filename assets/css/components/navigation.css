@@ -52,18 +52,6 @@
 .nav_layout .button_text_mask,
 .nav_logo_char { backface-visibility: hidden; will-change: transform; }
 .nav_layout .button_main { background: transparent !important; box-shadow: none !important; }
-.nav_project_count { color: inherit; }
-.nav_item .button_wrap:has(> .nav_project_count) { position: relative; overflow: visible; padding-inline-end: 1em; }
-.nav_project_count {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 0;
-  display: block;
-  line-height: 1;
-  margin: 0;
-  pointer-events: none;
-}
-
 .nav_contact { color: var(--_theme---color--text-muted); }
 
 .page_theme_light {

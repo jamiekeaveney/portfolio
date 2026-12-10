@@ -181,3 +181,44 @@ JKProject.register((s => {
     });
   }));
 }));
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const api=window.JKProject;
+  if(!api||!window.ResizeObserver)return;
+  function align({root,rail,featured,details,cleanups,toggleMedia}){
+    if(!toggleMedia||!featured||!rail.contains(featured))return;
+    const sizes=new Map();
+    let compact;
+    const observer=new ResizeObserver(entries=>{
+      for(const entry of entries){
+        sizes.set(entry.target,entry.contentRect.width);
+        if(entry.target===root){
+          const gap=parseFloat(getComputedStyle(root).columnGap)||0;
+          compact=(entry.contentRect.width*7-gap*5)/12;
+        }
+      }
+      if(!compact)return;
+      const shift=Math.max(sizes.get(featured),sizes.get(rail))-compact;
+      const travel=sizes.get(root)-compact;
+      if(travel<=0)return;
+      const t=Math.max(0,Math.min(1,shift/travel));
+      details.style.setProperty('--case-media-shift',(shift>1?shift:0)+'px');
+      details.style.setProperty('--case-details-alpha',Math.pow(1-t,3));
+      details.toggleAttribute('data-media-moving',shift>1&&shift<travel-1);
+    });
+    [root,rail,featured].forEach(el=>observer.observe(el));
+    cleanups.push(()=>{
+      observer.disconnect();
+      details.style.removeProperty('--case-media-shift');
+      details.style.removeProperty('--case-details-alpha');
+      details.removeAttribute('data-media-moving');
+    });
+  }
+  api.register(align);
+  document.querySelectorAll('[data-case-page]').forEach(page=>{
+    const state=api.states.get(page);
+    if(state)align(state);
+  });
+},{once:true});
+

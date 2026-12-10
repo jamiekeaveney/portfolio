@@ -83,11 +83,6 @@
       closeMenu();
       toggle.focus({preventScroll:true});
     });
-    nav.querySelectorAll(".nav_project_count").forEach(count => {
-      const button = count.closest(".nav_item")?.querySelector(".button_wrap");
-      if (button) button.append(count);
-    });
-
     const scrolledVariant = "w-variant-e72fbfa9-7432-caad-d8b8-f691e4b91418";
     const mobileVariant = "w-variant-0f7d95bf-3fe7-c346-459f-79ff0521e166";
     const layoutNodes = [ nav, ...nav.querySelectorAll("*") ];

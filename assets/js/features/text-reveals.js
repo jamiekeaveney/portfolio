@@ -136,7 +136,7 @@
                 autoAlpha: 1
               });
               const targets = mode === "letters" ? split.chars : mode === "words" ? split.words : split.lines;
-              const stagger = mode === "letters" ? Math.min(SETTINGS.letterStagger, SETTINGS.letterStaggerTotal / Math.max(1, targets.length - 1)) : mode === "words" ? Math.min(SETTINGS.wordStagger, SETTINGS.wordStaggerTotal / Math.max(1, targets.length - 1)) : SETTINGS.lineStagger;
+              const stagger = Number.parseFloat(el.dataset.revealStagger || el.dataset.letterStep) || (mode === "letters" ? Math.min(SETTINGS.letterStagger, SETTINGS.letterStaggerTotal / Math.max(1, targets.length - 1)) : mode === "words" ? Math.min(SETTINGS.wordStagger, SETTINGS.wordStaggerTotal / Math.max(1, targets.length - 1)) : SETTINGS.lineStagger);
               const elapsed = entry.tween?.totalTime() || 0;
               const t = gsap.fromTo(targets, {
                 yPercent: SETTINGS.maskedTravelPercent

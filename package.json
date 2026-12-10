@@ -1,6 +1,6 @@
 {
   "name": "jamie-keaveney-portfolio",
-  "version": "1.9.14",
+  "version": "1.9.15",
   "private": true,
   "description": "Webflow portfolio interactions and custom state styles",
   "scripts": {

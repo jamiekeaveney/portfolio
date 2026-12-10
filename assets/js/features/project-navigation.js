@@ -12,100 +12,33 @@
     const hero = page.querySelector('.project_hero_title');
     if (!hero) return;
     const desktop = matchMedia('(min-width:62rem)');
-    const nav = title.closest('[data-case-nav]');
     let compact = document.querySelector('.nav_wrap')?.dataset.navCompact === 'true';
-    let motion, pieces = [];
-
-    function syncVisibility() {
-      if (!nav || !pieces.length) return;
-
-
-      const style = getComputedStyle(nav);
-      const opacity = style.visibility === 'hidden' || style.display === 'none' ? '0' : nav.style.opacity || style.opacity;
-      pieces.forEach(piece => { piece.node.style.opacity = opacity; });
-    }
-    function settle() {
-      hero.style.opacity = desktop.matches && compact ? '0' : '';
-      title.style.opacity = desktop.matches && !compact ? '0' : '';
-    }
-    function stop() {
-      motion?.kill();
-      gsap.ticker.remove(syncVisibility);
-      pieces.forEach(piece => piece.node.remove());
-      pieces = [];
-    }
-    function ranges(element) {
-      const words = [];
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        for (const match of walker.currentNode.data.matchAll(/\S+/g)) {
-          const range = document.createRange();
-          range.setStart(walker.currentNode, match.index);
-          range.setEnd(walker.currentNode, match.index + match[0].length);
-          words.push(range);
-        }
-      }
-      return words;
+    const label = document.createElement('span');
+    label.textContent = title.textContent;
+    title.replaceChildren(label);
+    label.style.display = 'block';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function render(duration = 0, ease = 'expo.out') {
+      const narrow = !desktop.matches;
+      const options = {duration, ease, overwrite:'auto'};
+      gsap.to(hero, {...options, yPercent:compact && !narrow ? -110 : 0});
+      gsap.to(label, {...options, yPercent:compact || narrow ? 0 : 110});
+      gsap.to(slash, {...options, opacity:compact || narrow ? .4 : 0});
     }
     function change({detail}) {
-      const previous = pieces.map(piece => ({rect:piece.ink.getBoundingClientRect(), size:piece.size, spacing:piece.spacing}));
-      stop();
       compact = detail.compact;
-      const animate = desktop.matches && detail.duration && !document.documentElement.hasAttribute('data-transitioning') && !title.closest('[inert]');
-      gsap.to(slash, {opacity:compact || !desktop.matches ? .4 : 0, duration:animate ? detail.fadeDuration : 0, overwrite:true});
-      if (!animate) { settle(); return; }
-
-      const large = ranges(hero), small = ranges(title);
-      if (!large.length || large.length !== small.length || large.some((r,i) => r.toString() !== small[i].toString())) { settle(); return; }
-      const source = compact ? large : small, target = compact ? small : large;
-      const visible = range => {const r=range.getBoundingClientRect();return r.height>0 && r.top+r.height>0 && r.top<innerHeight;};
-      if (!target.every(visible) || (!previous.length && !source.some(visible))) {settle();return;}
-      const from = getComputedStyle(compact ? hero : title), to = getComputedStyle(compact ? title : hero);
-      const destinationSize = parseFloat(to.fontSize), destinationSpacing = parseFloat(to.letterSpacing) || 0;
-      pieces = source.map((range,i) => {
-        const node = document.createElement('span');
-        node.textContent = range.toString();
-        node.setAttribute('aria-hidden','true');
-        Object.assign(node.style,{position:'fixed',left:'0',top:'0',zIndex:'99',pointerEvents:'none',whiteSpace:'pre',color:'white',mixBlendMode:'difference',fontFamily:from.fontFamily,fontWeight:from.fontWeight,lineHeight:'1',transformOrigin:'0 0'});
-        document.body.append(node);
-        const ink = document.createRange();
-        ink.selectNodeContents(node);
-        return {node, ink, start:previous[i]?.rect || range.getBoundingClientRect(), target:target[i],
-          startSize:previous[i]?.size ?? parseFloat(from.fontSize), startSpacing:previous[i]?.spacing ?? (parseFloat(from.letterSpacing)||0)};
-      });
-      hero.style.opacity = title.style.opacity = '0';
-      const playhead = {p:0};
-      function render() {
-        const p = playhead.p;
-        const frames = pieces.map(piece => {
-          const end = piece.target.getBoundingClientRect();
-          return {x:piece.start.left+(end.left-piece.start.left)*p,y:piece.start.top+(end.top-piece.start.top)*p};
-        });
-        pieces.forEach(piece => {
-          piece.size = piece.startSize+(destinationSize-piece.startSize)*p;
-          piece.spacing = piece.startSpacing+(destinationSpacing-piece.startSpacing)*p;
-          Object.assign(piece.node.style,{transform:'none',fontSize:piece.size+'px',letterSpacing:piece.spacing+'px'});
-        });
-        const offsets = pieces.map(piece => piece.ink.getBoundingClientRect());
-        pieces.forEach((piece,i) => {
-          piece.node.style.transform = 'translate('+ (frames[i].x-offsets[i].left)+'px,'+(frames[i].y-offsets[i].top)+'px)';
-        });
-      }
-      render();
-      syncVisibility();
-      gsap.ticker.add(syncVisibility);
-      motion = gsap.to(playhead,{p:1,duration:detail.duration,ease:detail.ease,onUpdate:render,onComplete(){stop();settle();}});
+      const instant = reduced.matches || document.documentElement.hasAttribute('data-transitioning');
+      render(instant ? 0 : detail.duration, detail.ease);
     }
-    function resize() {
-      stop(); settle();
-      gsap.set(slash,{opacity:compact || !desktop.matches ? .4 : 0});
-    }
-    resize();
-    window.addEventListener('resize',resize);
+    const resize = () => render();
+    render();
+    desktop.addEventListener('change',resize);
+    reduced.addEventListener('change',resize);
     document.addEventListener('jk:nav-layout',change);
     flights.set(page,() => {
-      stop(); settle(); gsap.killTweensOf(slash);
-      window.removeEventListener('resize',resize);
+      gsap.killTweensOf([hero,label,slash]);
+      desktop.removeEventListener('change',resize);
+      reduced.removeEventListener('change',resize);
       document.removeEventListener('jk:nav-layout',change);
     });
   }

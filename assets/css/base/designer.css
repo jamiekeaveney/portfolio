@@ -193,7 +193,7 @@
   .home_card_wrap .home_card_caption {left:calc(var(--card-inset)*var(--_trigger---off,0));top:calc(111.111cqw + .75rem);transform:translateY(calc((-100% - var(--card-inset) - .75rem)*var(--_trigger---off,0)));transition:transform 1s var(--card-ease),left 1s var(--card-ease);max-width:64%}
   :is(.home_card_visual,.work_card_thumb) .project_card_action {
     display:block;position:absolute;right:var(--card-inset,1rem);bottom:var(--card-inset,1rem);z-index:3;
-    background:#fff;color:#161616;padding:.55em .85em;border-radius:.2em;opacity:0;visibility:hidden;
+    padding:.55em .85em;opacity:0;visibility:hidden;
     transition:opacity .3s,visibility .3s
   }
   :is(.home_card_wrap,.work_card_link,.work_list_center):is(:hover,:focus-within) .project_card_action {opacity:1;visibility:visible}
@@ -213,11 +213,11 @@
   .work_card_thumb .project_card_visual {overflow:hidden}
   [data-wf--project-card-visual--variant="list"] .work_card_meta {display:none}
   html .project_card_visual .project_card_action {
-    display:block;pointer-events:auto;background:#fff;color:#161616;cursor:pointer;
+    display:block;pointer-events:auto;cursor:pointer;
     transition:background-color .3s,color .3s,opacity .3s,visibility .3s
   }
   html .project_card_visual .project_card_action:hover {background:var(--_theme---color--background,#000);color:white}
-  html[data-theme-status="light"] .project_card_visual .project_card_action {background:white;color:#111}
+
   html[data-theme-status="light"] .project_card_visual .project_card_action:hover {background:#111;color:white}
   .project_card_visual:is(:hover,:focus-within) .project_card_action {opacity:1;visibility:visible}
   .work_card_meta,.home_card_wrap .home_card_caption {mix-blend-mode:normal}
@@ -301,10 +301,6 @@
   --control-glass:rgb(221 221 221 / 67%);
   --control-solid:#111;
   --control-solid-ink:white;
-}
-:root:not([data-theme-status]) :is([data-wf--button--variant="button-large"] .button_main,.project_card_visual .project_card_action,.work_nav_button,.case_nav_controls .case_nav_link) {
-  background:var(--control-glass);color:var(--_theme---color--foreground);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
 }
 :root:not([data-theme-status]) .cv_row .cv_hover_tile {background:var(--control-glass);opacity:1}
 @media(hover:hover) {
