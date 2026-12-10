@@ -85,7 +85,8 @@
     }));
     const known = new Set(s.entries.map(entry => entry.el));
     const targets = [];
-    for (const el of page.querySelectorAll('[data-reveal="load"],[data-reveal="scroll"]')) {
+    for (const el of page.querySelectorAll('[data-reveal="load"],[data-reveal="scroll"],h3.split_copy_label,main p,.footer_editorial_note')) {
+      if (el.matches('p:not([data-reveal])') && el.closest('.services_caption,.player_text,nav,[data-case-nav],.work_card_wrap,.home_card_wrap,.case_details,[aria-hidden="true"]')) continue;
       if (known.has(el) || responsive && !el.matches("[data-home-scroll],[data-home-intro-exit]")) continue;
       if (el.closest('[data-reveal="none"],.work_list_wrap,.case_index_card,.clients_credits') || el.closest(".work_card_wrap") && !(mobileCards && el.matches(".work_card_wrap"))) continue;
       if ((handoff || page.dataset.mediaHandoff === "true") && el.matches(".case_featured,.case_featured *")) continue;
@@ -101,7 +102,9 @@
         tween: null
       };
       s.entries.push(entry);
-      const mode = el.dataset.split, effect = el.matches("[data-case-nav]") ? "fade" : el.dataset.revealEffect || "fade";
+      const paragraph = el.matches("p");
+      const mode = paragraph && !el.hasAttribute("data-home-intro-exit") ? null : el.dataset.split || (el.matches("h3.split_copy_label") ? "lines" : null);
+      const effect = paragraph || el.matches("[data-case-nav]") ? "fade" : el.dataset.revealEffect || "fade";
       if (mode && window.SplitText) {
         const prepareSplit = () => {
           s.splits.push(SplitText.create(el, {
@@ -144,12 +147,12 @@
               const targets = mode === "letters" ? split.chars : mode === "words" ? split.words : split.lines;
               const stagger = Number.parseFloat(el.dataset.revealStagger || el.dataset.letterStep) || (mode === "letters" ? Math.min(SETTINGS.letterStagger, SETTINGS.letterStaggerTotal / Math.max(1, targets.length - 1)) : mode === "words" ? wordOffset(targets.length) : SETTINGS.lineStagger);
               const elapsed = entry.tween?.totalTime() || 0;
-              const t = gsap.fromTo(targets, {
+              const t = paragraph ? gsap.fromTo(el, {opacity:0}, {opacity:1,duration:1.2,ease:"sine.inOut",paused:true,onComplete:()=>entry.completed=true}) : gsap.fromTo(targets, {
                 yPercent: SETTINGS.maskedTravelPercent
               }, {
                 yPercent: 0,
                 duration: mode === "letters" && el.matches(".home_hero_heading,.work_display") ? 1.5 : 1,
-                stagger: stagger,
+                stagger: el.matches(".project_hero_title") ? 0 : stagger,
                 ease: "expo.out",
                 paused: true,
                 onComplete: () => entry.completed = true
@@ -232,8 +235,8 @@
         });
         const t = gsap.fromTo(el, from, {
           ...to,
-          duration: el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
-          ease: el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
+          duration: paragraph ? 1.2 : el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
+          ease: paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
           paused: true,
           onUpdate: function() {
             if (followers.length) gsap.set(followers, {

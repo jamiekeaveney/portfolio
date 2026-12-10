@@ -17,7 +17,7 @@
     label.textContent = title.textContent;
     title.replaceChildren(label);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let compact = scrollY > 8;
+    let compact = document.querySelector(".nav_wrap")?.dataset.navCompact === "true";
     let moving = [];
     function render(animate) {
       const tucked = desktop.matches && compact;
@@ -27,27 +27,26 @@
       moving = [...lines,label];
       function slide(targets, yPercent) {
         if (!targets.length) return;
-        if (animate) gsap.to(targets,{yPercent,duration:1,ease:'expo.out',stagger:.1,overwrite:'auto'});
+        if (animate) gsap.to(targets,{yPercent,duration:1,ease:'expo.out',overwrite:'auto'});
         else gsap.set(targets,{yPercent});
       }
       slide(lines,tucked ? -145 : 0);
       slide([label],tucked || !desktop.matches ? 0 : 145);
       gsap.to(slash,{opacity:tucked || !desktop.matches ? .4 : 0,duration:animate ? .3 : 0,overwrite:'auto'});
     }
-    function onScroll() {
-      const next = scrollY > (compact ? 2 : 8);
-      if (next === compact) return;
-      compact = next;
-      render(!reduced.matches && !document.documentElement.hasAttribute('data-transitioning'));
+    function followHeader({detail}) {
+      if (compact === detail.compact) return;
+      compact = detail.compact;
+      render(Boolean(detail.duration) && !reduced.matches && !document.documentElement.hasAttribute('data-transitioning'));
     }
-    const resize = () => { compact = scrollY > 8; render(false); };
+    const resize = () => render(false);
     render(false);
-    window.addEventListener('scroll',onScroll,{passive:true});
+    document.addEventListener('jk:nav-layout', followHeader);
     desktop.addEventListener('change',resize);
     reduced.addEventListener('change',resize);
     flights.set(page,() => {
       gsap.killTweensOf([...moving,slash]);
-      window.removeEventListener('scroll',onScroll);
+      document.removeEventListener('jk:nav-layout',followHeader);
       desktop.removeEventListener('change',resize);
       reduced.removeEventListener('change',resize);
     });

@@ -129,10 +129,10 @@
       heroTween = gsap.timeline({paused:true, defaults:{duration:SETTINGS.layoutDuration, ease:"none"}});
       const arrows = heroPage.querySelectorAll("[data-home-arrow-exit],.section_wrap.is-home-hero .scroll_arrow_mask");
       if (chars.length) heroTween.fromTo(chars, {yPercent:0}, {
-        yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"expo.out"
+        yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"sine.inOut"
       }, 0);
       if (lines.length) heroTween.fromTo(lines, {yPercent:0}, {
-        yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"expo.out"
+        yPercent:-120, duration:.60, stagger:{amount:.40}, ease:"sine.inOut"
       }, 0);
       const elements = [...chars, ...lines, ...arrows];
       heroTween.fromTo(elements, {opacity:1}, {opacity:0, duration:1, ease:"none"}, 0);

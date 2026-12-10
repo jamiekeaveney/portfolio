@@ -39,7 +39,7 @@ const titleEnv = {
   page, title, slash, flights, scrollY:0,
   matchMedia: query => query.includes('min-width') ? desktop : reduced,
   document: {
-    createElement:()=>small[0],
+    querySelector:()=>null, addEventListener:(key,fn)=>events.set(key,fn), removeEventListener:key=>events.delete(key), createElement:()=>small[0],
     documentElement: {hasAttribute: () => false}
   },
   window:{addEventListener:(key,fn)=>events.set(key,fn), removeEventListener:key=>events.delete(key)},
@@ -47,12 +47,12 @@ const titleEnv = {
 };
 vm.runInNewContext(titleController + '\nbindTitle(page,title,slash);',titleEnv);
 for (const y of [10,0,10]) {
-  titleEnv.scrollY=y;events.get('scroll')();
+  events.get('jk:nav-layout')({detail:{compact:Boolean(y),duration:1}});
   assert.equal(large[0].yPercent,y ? -145 : 0);
   assert.equal(small[0].yPercent,y ? 0 : 145);
 }
 reduced.matches=true;
-titleEnv.scrollY=0;events.get('scroll')();
+events.get('jk:nav-layout')({detail:{compact:false,duration:1}});
 assert.equal(large[0].duration,0);
 flights.get(page)();
 assert.equal(events.size,0);
@@ -296,6 +296,7 @@ function revealSemanticsFixture() {
   const elements = ['p', 'span', 'div', 'h1', 'h2'].map(tag => ({
     tag,
     dataset: {split: tag === 'h1' ? 'letters' : 'words', reveal: 'load'},
+    hasAttribute: () => false,
     closest: () => null,
     getClientRects: () => [{}],
     matches(selector) { return selector.split(',').includes(tag); }
@@ -306,12 +307,13 @@ function revealSemanticsFixture() {
   const document = {documentElement: {}, readyState: 'loading', addEventListener() {}};
   const page = {dataset: {}, querySelectorAll: () => elements};
   vm.runInNewContext(fs.readFileSync('assets/js/features/text-reveals.js', 'utf8'), {
-    window, document, SplitText,
+    window, document, SplitText, gsap:{fromTo:()=>({})},
     getComputedStyle: () => ({getPropertyValue: () => ''}),
     matchMedia: query => ({matches: query.includes('min-width')})
   });
   window.JKReveals.prepare(page);
-  for (const tag of ['p', 'span', 'div']) assert.equal(configs.get(tag).aria, 'none', `${tag} keeps its actual split text exposed`);
+  assert(!configs.has('p'), 'Body copy fades as one paragraph');
+  for (const tag of ['span', 'div']) assert.equal(configs.get(tag).aria, 'none', `${tag} keeps its actual split text exposed`);
   // Wrapper geometry needs the real SplitText renderer and live visual checks;
   // this semantic fixture does not model inline/block layout or clipping.
   for (const tag of ['h1', 'h2']) assert.equal(configs.get(tag).aria, 'auto', `${tag} retains a single accessible heading label`);
