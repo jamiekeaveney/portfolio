@@ -1,0 +1,94 @@
+/* Portfolio art direction study. Theme colours follow the site's active mode. */
+:root {
+  --edition-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --edition-rule: #353535;
+  --edition-detail: #c3d6a8;
+}
+html[data-theme-status="light"] {
+  --edition-rule: #cececb;
+  --edition-detail: #4a6630;
+}
+
+/* Production credits, interface labels and figures form a second type voice. */
+html body :is(.editorial_label, .editorial_hero_eyebrow, .case_details_label,
+  .case_label, .case_meta_value.is-deliverables-label, .case_index_eyebrow,
+  .footer_eyebrow, .cv_date, .home_intro_label, .showreel_text, .project_card_client) {
+  font-family: var(--edition-mono);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+html body :is(.work_nav_count, .case_nav_count, .nav_clock, .cv_number) {
+  font-variant-numeric: tabular-nums;
+}
+html body :is(.showreel_info, .cv_stat, .cv_stat_detail, .footer_editorial_lead) {
+  border-top: 1px solid var(--edition-rule);
+  padding-top: clamp(.55rem, 1vw, 1rem);
+}
+html body .showreel_info { margin-top: .6rem; }
+html body .showreel_info .is-showreel-year { color: var(--edition-detail); }
+html body .home_hero_intro_text { text-wrap: pretty; }
+html body .is-work-heading .work_display { white-space: nowrap; }
+html body .cv_stat_copy { max-width: 32ch; }
+html body .case_details_row { align-items: baseline; }
+html body .case_details_row .case_meta_value { text-wrap: pretty; }
+html body .footer_editorial_contact { letter-spacing: -.06em; }
+html body .editorial_hero_caption { max-width: 38ch; }
+
+/* Transparent controls on the footage, solid surface on interaction. */
+html[data-theme-status] body .project_card_visual .project_card_action,
+html[data-theme-status] body .home_card_visual .project_card_action {
+  font: 500 .75rem/1.35 var(--edition-mono);
+  text-transform: uppercase;
+  letter-spacing: .045em;
+  padding: .8em 1.05em;
+  border-radius: 100vw;
+  border: 1px solid rgb(255 255 255 / 48%);
+  background-color: rgb(35 35 35 / 20%);
+  color: #fff;
+  -webkit-backdrop-filter: blur(16px) saturate(.8);
+  backdrop-filter: blur(16px) saturate(.8);
+}
+html[data-theme-status] body .project_card_visual .project_card_action:is(:hover, :focus-visible),
+html[data-theme-status] body .home_card_visual .project_card_action:is(:hover, :focus-visible) {
+  background-color: white; color: #161616; border-color: white;
+}
+html[data-theme-status="light"] body .project_card_visual .project_card_action:is(:hover, :focus-visible),
+html[data-theme-status="light"] body .home_card_visual .project_card_action:is(:hover, :focus-visible) {
+  background-color: #161616; color: white; border-color: #161616;
+}
+html body [data-wf--button--variant="button-large"] .button_main {
+  font-family: var(--edition-mono);
+  letter-spacing: .025em;
+  font-size: .875rem;
+}
+@media (min-width: 62rem) {
+  html body .home_hero_layout > .hero_reel_origin { grid-column: 1 / 5 !important; }
+  html body .home_hero_layout > .home_hero_intro_wrap { grid-column: 6 / 13 !important; }
+  html body .home_hero_layout .home_hero_intro_text {
+    max-width: 22ch;
+    font-size: clamp(2.15rem, 3.25vw, 4.9rem);
+    line-height: 1.04;
+    letter-spacing: -.052em;
+  }
+  html body .is-work-heading > .is-work-year {
+    grid-column: 10 / -1 !important;
+    align-self: end;
+    justify-self: end;
+    padding-bottom: .35rem;
+  }
+  html body .is-work-year .work_display {
+    font: 400 clamp(2rem, 4.4vw, 5rem)/1 var(--edition-mono);
+    letter-spacing: -.065em;
+    color: var(--edition-detail);
+  }
+  html body .editorial_hero_title { letter-spacing: -.058em; }
+  html body .footer_editorial_contact { font-size: clamp(4rem, 7.2vw, 9.5rem); }
+}
+@media (max-width: 47.9375rem) {
+  html body .home_hero_intro_text { max-width: 25ch; letter-spacing: -.035em; }
+  html body .case_details_row { column-gap: 1rem; }
+  html body .footer_editorial_contact { font-size: clamp(2.5rem, 10vw, 4.75rem); }
+}
