@@ -115,6 +115,7 @@
     }
     let heroTween;
     let heroPage = document.querySelector('[data-barba="container"]');
+    let projectsIndex = heroPage?.dataset.barbaNamespace === "projects";
     function seekHeroText(y) {
       if (!heroTween) return;
       const flip = window.ScrollTrigger?.getById("jk-home-showreel");
@@ -159,7 +160,7 @@
       refreshHeroText();
     }
     let routeY = null;
-    let compact = scrollY > SETTINGS.compactAfter, desktop = innerWidth >= SETTINGS.desktopWidth, tween, groupReveal, locked = false;
+    let compact = projectsIndex || scrollY > SETTINGS.compactAfter, desktop = innerWidth >= SETTINGS.desktopWidth, tween, groupReveal, locked = false;
     function applyLayout(preserveGroups = false) {
       const brand = nav.querySelector(".nav_brand");
       if (brand) brand.setAttribute("aria-label", "Jamie Keaveney — home");
@@ -219,13 +220,13 @@
         desktop = nextDesktop;
         if (desktop) closeMenu();
         syncMenu();
-        compact = y > SETTINGS.compactAfter;
+        compact = projectsIndex || y > SETTINGS.compactAfter;
         applyLayout();
         moveHero(compact, true);
         return;
       }
       if (!desktop) return;
-      change(compact ? y > SETTINGS.expandBefore : y > SETTINGS.compactAfter, immediate);
+      change(projectsIndex || y > (compact ? SETTINGS.expandBefore : SETTINGS.compactAfter), immediate);
     }
     window.JKHeader = {
       beginMediaTransition() {
@@ -313,6 +314,7 @@
     if (window.barba) {
       barba.hooks.beforeEnter((d => {
         heroPage = d.next.container;
+        projectsIndex = heroPage?.dataset.barbaNamespace === "projects";
         let saved;
         try {
           saved = JSON.parse(sessionStorage.getItem("jk-project-origin"));
