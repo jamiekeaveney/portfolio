@@ -72,7 +72,7 @@ html.is-lightbox-open,html.is-lightbox-open body{overflow:hidden!important}
    letter-spacing:0;
    pointer-events:none;
  }
- .footer_editorial_directory{padding-bottom:max(clamp(10rem,22vh,20rem),calc(var(--footer-overlap,18rem) - 3rem))}
+ .footer_editorial_directory{padding-bottom:max(clamp(5rem,12vh,10rem),calc(var(--footer-overlap,18rem) - 3rem))}
  .section_wrap.is-home-hero .scroll_arrow_mask{margin-bottom:.3rem}
 }
 
@@ -110,9 +110,9 @@ html.is-lightbox-open .jk_close_cursor{display:none!important}
 
 
 .footer_editorial_wrap{padding-top:clamp(7rem,12vh,12rem)}
-.footer_editorial_directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 .footer_editorial_column,.footer_editorial_details{grid-column:auto;min-width:0}
-.footer_editorial_intro{--footer-note-column:3 / 4;grid-template-columns:repeat(3,minmax(0,1fr))}
+.footer_editorial_intro{--footer-note-column:3 / 4}
 .footer_editorial_lead{grid-column:1/3}.footer_editorial_note{grid-column:var(--footer-note-column,auto)}
 .portrait_flight_image{width:100%;height:100%;object-fit:cover;border-radius:inherit;backface-visibility:hidden;will-change:transform}
 @media(max-width:61.9375rem){.footer_editorial_wrap{padding-top:6rem}.footer_editorial_directory{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:3rem}.footer_editorial_details{grid-column:1/-1}.footer_editorial_intro{--footer-note-column:auto;grid-template-columns:1fr;row-gap:2.5rem}.footer_editorial_lead{grid-column:auto}}
@@ -403,7 +403,7 @@ html[data-transitioning] [data-case-page]:not([data-page-leaving]) .case_details
   .work_gallery_wrap .work_card_link:is(:hover,:focus-within) .work_card_meta .project_card_name{color:#fff}
   .work_gallery_wrap .work_card_link:is(:hover,:focus-within) .work_card_meta .project_card_client{color:#d2d2d2}
   @media(max-width:86rem){
-    html .work_gallery_wrap .work_card_link :is(.work_card_meta,.project_card_details,.project_card_name,.project_card_client,.project_card_action){font-size:clamp(.8125rem,1.15vw,1rem)}
+    html .work_gallery_wrap .work_card_link :is(.work_card_meta,.project_card_details,.project_card_action){font-size:clamp(.8125rem,1.15vw,1rem)}
     html .work_gallery_wrap .work_card_link .project_card_action{padding-inline:.6em}
     html .work_gallery_wrap .work_card_link .work_card_meta{max-width:calc(100% - 8.6em - 2 * var(--card-inset))}
   }
