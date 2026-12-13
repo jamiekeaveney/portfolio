@@ -596,6 +596,7 @@ html[data-theme-status="light"] .private_panel,
   fill: currentColor;
 }
 .projects_wrap .private_panel[data-mark="SpaceX"] .brand_art {width:70%}
+.projects_wrap .private_panel[data-mark="SpaceX"] .brand_art svg {max-width:none}
 .private_panel[data-mark="xAI"] .brand_art {
   width: 21%;
 }
