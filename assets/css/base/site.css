@@ -24,10 +24,7 @@
 [data-theme-status="light"] .button_aside_background{background:var(--_theme---color--border);}
 [data-theme-status="light"] .projects_wrap{color:var(--_theme---color--foreground);}
 [data-theme-status="light"] .u-text-muted{color:var(--_theme---color--text-muted);}
-@media(min-width:75rem){
- .section_wrap.is-home-hero .section_contain.is-hero-contain{padding-top:2.5rem;}
 
-}
 
 .case_index_hint,.case_index_prompt_progress{color:var(--_theme---color--foreground,#fff);}
 .case_index_prompt{margin-right:.5em;}

@@ -37,7 +37,9 @@
       if (!mode.includes('hover')) return true;
       const list = video.closest('[data-work-list-media]');
       if (list && list.dataset.workState !== 'active') return false;
-      return entry.host.matches(':hover') || entry.host.contains(document.activeElement);
+      if (entry.host.closest?.('[data-return-idle]')) return false;
+      return entry.host.matches(':hover') ||
+        (entry.host.contains(document.activeElement) && document.activeElement?.matches(':focus-visible'));
     }
     async function sync(video, entry) {
       const play = wanted(video, entry);
@@ -118,8 +120,8 @@
       }
       if (stateChanged) update();
     });
-    mutations.observe(page, {subtree:true, childList:true, attributes:true, attributeOldValue:true, attributeFilter:['data-work-state','class','data-video-mode','data-video-ignore','role']});
-    for (const event of ['pointerover','pointerout','focusin','focusout']) {
+    mutations.observe(page, {subtree:true, childList:true, attributes:true, attributeOldValue:true, attributeFilter:['data-work-state','class','data-video-mode','data-video-ignore','role','data-return-idle']});
+    for (const event of ['pointerover','pointerout','pointercancel','focusin','focusout']) {
       page.addEventListener(event, e => {
         entries.forEach((entry, video) => {
           if (!entry.visible || (!entry.host.contains(e.target) && !(e.relatedTarget instanceof Node && entry.host.contains(e.relatedTarget)))) return;

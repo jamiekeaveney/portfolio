@@ -213,7 +213,7 @@
   html
     body
     .projects_wrap
-    .work_list_center:is(:hover, :focus-within)
+    .work_list_center:is(:hover, :focus-visible)
     .work_list_media[data-work-state="active"]
     .work_card_poster:has(video[data-preview-frame])
     :is(.project_preview_poster, .media_preview_poster) {

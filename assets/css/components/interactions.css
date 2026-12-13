@@ -408,7 +408,7 @@ html[data-theme-status="dark"] body :is(.home_card_wrap .home_card_caption,.work
   .nav_layout .nav_wordmark[data-loader-swipe] { --flight-duration:1.2s; }
 }
 @media (min-width:62rem) and (hover:hover) and (pointer:fine) {
-  :is(.home_card_wrap,.work_card_link,.work_list_center):is(:hover,:focus-within) .project_card_visual .work_card_image {
+  :is(.home_card_wrap,.work_card_link,.work_list_center):is(:hover,:focus-visible,:has(:focus-visible)) .project_card_visual .work_card_image {
     filter:blur(clamp(1.4rem,3vw,3rem));
   }
   :is(.home_card_wrap,.work_card_link,.work_list_center) .project_card_visual .work_card_image {

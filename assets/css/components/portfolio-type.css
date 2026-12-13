@@ -1,17 +1,3 @@
-html
-  body
-  :is(.home_card_wrap, .work_gallery_wrap)
-  .project_card_visual
-  .project_card_action {
-  border: none;
-}
-html
-  body
-  :is(.home_card_wrap, .work_gallery_wrap)
-  .project_card_visual
-  .project_card_action:not(:hover) {
-  background-color: rgb(0 0 0 / 42%);
-}
 /* The project count follows the Projects link on hover and current page. */
 .nav_wrap .nav_project_count {
   color: var(--_theme---color--text-muted);
@@ -51,7 +37,7 @@ html
     grid-template: repeat(2, auto) / repeat(2, minmax(0, 1fr));
     grid-auto-flow: column;
     column-gap: var(--site--gutter);
-    row-gap: 0.22rem;
+    row-gap: 0;
   }
   html .nav_wrap .nav_local_block {
     grid-area: 1/11/2/13 !important;
@@ -400,9 +386,7 @@ html body p.u-text-muted {
   html body .projects_wrap .work_list_center > .list_action:hover,
   html body .projects_wrap .work_list_center:focus-visible > .list_action {
     --button-shift: 1;
-    background: var(--_theme---color--foreground);
-    border-color: var(--_theme---color--foreground);
-    color: var(--_theme---color--background);
+
   }
 }
 
@@ -521,11 +505,11 @@ html body [data-film-landed] video.media_video {
 
 @media (min-width: 62rem) {
   html body .nav_wrap .nav_bar .nav_links .button_wrap {
-    min-height: 24px;
+    min-height: 1.3em;
     align-items: center;
   }
   html body .nav_wrap .nav_bar .nav_links:not(.nav_desktop_socials) {
-    padding-top: calc((2.75rem - 24px) / 2);
+    padding-top: calc((2.75rem - 1.3 * var(--portfolio-label-size)) / 2);
   }
   html body .nav_wrap .nav_bar .nav_links .button_wrap .nav_project_count {
     margin-top: 2px;
@@ -715,7 +699,23 @@ html body .is-logo-row .marquee_logo_graphic svg[style*="--logo-ratio"] {
 
 /* One surface for the large links, CV rows and project frames. */
 body {
-  --surface-feedback:color-mix(in srgb,var(--_theme---color--foreground,#fff) 7%,transparent);
+  --surface-feedback:var(--_theme---button--border,var(--_theme---color--border,#1f1f1f));
+  --media-frame:color-mix(in srgb,var(--surface-feedback) 55%,var(--_theme---color--background,#000));
+  --frame-motion:1s cubic-bezier(.19,1,.22,1);
+  --action-paper:#fff;
+  --action-ink:#000;
+}
+html[data-theme-status="light"] body,body.page_theme_light {
+  --surface-feedback:color-mix(in srgb,var(--_theme---color--foreground,#111) 7%,transparent);
+  --media-frame:color-mix(in srgb,var(--_theme---color--foreground,#111) 10%,transparent);
+  --action-paper:#000;
+  --action-ink:#fff;
+}
+html[data-theme-status="light"] body [data-wf--button--variant="button-large"] .button_main {
+  background-color:rgb(0 0 0 / var(--_trigger---off,0));
+  color:color-mix(in srgb,white calc(100% * var(--_trigger---off,0)),var(--_theme---color--foreground));
+  border-color:color-mix(in srgb,black calc(100% * var(--_trigger---off,0)),var(--_theme---button--border));
+  transition:background-color .3s ease,color .3s ease,border-color .3s ease;
 }
 html body [data-wf--button--variant="button-large"] .button_main {
   background-color:color-mix(in srgb,var(--surface-feedback) calc(100% * var(--_trigger---off,0)),transparent);
@@ -763,8 +763,8 @@ html body :is(.home_card_caption,.work_gallery_wrap .work_card_meta) .project_ca
   html body :is(.home_card_wrap,.work_gallery_wrap .work_card_link) .project_card_action {
     display:block;visibility:visible;
     opacity:var(--_trigger---off,0);
-    translate:0 calc((100% + var(--card-inset,1rem) + .75rem) * var(--_trigger---on,1));
-    transition:translate 1s cubic-bezier(.19,1,.22,1),opacity .3s ease,background-color .3s ease,color .3s ease;
+    translate:calc(var(--card-inset,1rem) * var(--_trigger---on,1)) calc((2lh + var(--card-inset,1rem) + .75rem) * var(--_trigger---on,1));
+    transition:translate var(--frame-motion),opacity .3s ease;
   }
 }
 .hero_reel_media .showreel_card,
@@ -774,15 +774,15 @@ html body :is(.home_card_caption,.work_gallery_wrap .work_card_meta) .project_ca
 .hero_reel_media .showreel_card::before,
 .home_card_wrap::before,.work_gallery_wrap .work_card_link::before {
   content:"";position:absolute;inset:-.65rem;z-index:-1;
-  border-radius:calc(var(--radius--radius,.75rem) + .55rem);pointer-events:none;
-  background:var(--surface-feedback);
+  border-radius:var(--radius--radius,.75rem);pointer-events:none;
+  background:var(--media-frame);
   opacity:var(--_trigger---off,0);transform:scale(calc(1 - .025 * var(--_trigger---on,1)));
-  transition:transform .48s cubic-bezier(.19,1,.22,1),opacity .28s ease,background-color .28s ease;
+  transition:transform var(--frame-motion),opacity var(--frame-motion);
 }
 .hero_reel_media .showreel_card::before {
   bottom:calc(-1.65rem - 1.3em);
   opacity:var(--frame-ready,1);
-  background:color-mix(in srgb,var(--_theme---color--foreground,#fff) calc(5% + 5% * var(--_trigger---off,0)),transparent);
+  background:var(--media-frame);
   transform:scale(calc(1 + .009 * var(--_trigger---off,0)));
 }
 [data-work-switching] .work_card_link::before,
@@ -801,4 +801,35 @@ html body :is(.home_card_caption,.work_gallery_wrap .work_card_meta) .project_ca
   .wf-design-mode :is(.home_card_wrap,.work_card_link)[data-trigger~="preview"] .project_card_action {
     display:block;opacity:1;visibility:visible;translate:0 0;
   }
+}
+
+/* No palette change on the pill itself: only the two labels roll. */
+html body :is(.home_card_wrap,.work_gallery_wrap) .project_card_visual .project_card_action,
+html body .projects_wrap .work_list_center > .list_action {
+  background:var(--action-paper)!important;color:var(--action-ink)!important;
+  border-color:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+@media(min-width:62rem){
+  body {--hero-start:calc(5.5rem + var(--_spacing---space--8,5.5rem))}
+  html body .is-home-hero .is-hero-contain {padding-top:0}
+  html body .home_hero_text.is-showreel-intro {padding-top:var(--hero-start);height:100svh}
+  html body .home_hero_layout .hero_reel_origin {grid-column:1/5!important}
+  html body .section_wrap.is-editorial-header {padding-bottom:calc(var(--site--margin) + var(--_spacing---space--4,1.5rem))}
+  html body .is-editorial-header .is-header-contain {margin-top:var(--hero-start)}
+  html body .is-editorial-header .is-subpage-hero {padding-top:0}
+  html body .projects_wrap .work_list_center {
+    isolation:isolate;font-size:var(--_typography---font-size--text-main);
+  }
+  .work_list_center::before {
+    content:"";position:absolute;inset:-.65rem;bottom:calc(-1.65rem - 2.6em - 2px);
+    z-index:-1;background:var(--media-frame);pointer-events:none;
+    border-radius:var(--radius--radius,.75rem);
+    transition:transform var(--frame-motion);
+  }
+  .work_list_center[href^="#nda-"]::before {bottom:-.65rem}
+  .work_list_center:is(:hover,:focus-visible)::before {transform:scale(1.009)}
+  [data-work-switching] .work_list_center::before {opacity:var(--mode-cta-alpha,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .work_list_center::before {transition:none}
 }

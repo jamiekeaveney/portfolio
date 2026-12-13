@@ -359,7 +359,7 @@
       const dispose = () => {
         v.pause();
         v.remove();
-        if (!host.matches(":hover,:focus-within")) reset();
+        if (!host.matches(":hover,:focus-visible,:has(:focus-visible)")) reset();
       };
       fade.finished.then(dispose, dispose);
       host.addEventListener("pointerleave", reset, { once: true });

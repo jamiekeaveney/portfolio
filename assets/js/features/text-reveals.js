@@ -57,7 +57,7 @@
     state.pendingSplits.set(entry.el, entry.prepareSplit);
     state.splitObserver.observe(entry.el);
   }
-  function prepare(page, handoff = false, responsive = false) {
+  function prepare(page, handoff = false, responsive = false, arriving = false) {
     if (!page || pages.has(page) && !responsive || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const motion = getComputedStyle(document.documentElement);
     SETTINGS.ease = motion.getPropertyValue("--motion-ease").trim() || "expo.out";
@@ -69,11 +69,13 @@
     window.JKLightbox?.mount(page);
     const reel = page.querySelector?.(".hero_reel_media .showreel_media");
     if (reel) {
-      Object.assign(reel.dataset, {reveal:"load",revealEffect:"height",revealDelay:"0"});
+      // During a page slide the reel starts below the viewport. Keep most of
+      // its expansion for the part of the journey the viewer can see.
+      Object.assign(reel.dataset, {reveal:"load",revealEffect:"height",revealDelay:arriving?".16":"0"});
       const intro = page.querySelector(".home_hero_intro_text");
       const title = page.querySelector(".home_hero_heading");
-      if (intro) intro.dataset.revealDelay = ".45";
-      if (title) title.dataset.revealDelay = ".75";
+      if (intro) intro.dataset.revealDelay = arriving ? ".62" : ".45";
+      if (title) title.dataset.revealDelay = arriving ? ".9" : ".75";
     }
     const restoring = page.dataset.restoreScroll === "true";
     const mobileCards = !matchMedia("(min-width:62rem)").matches;
@@ -161,9 +163,9 @@
                 yPercent: SETTINGS.maskedTravelPercent
               }, {
                 yPercent: 0,
-                duration: mode === "letters" && el.matches(".home_hero_heading,.work_display") ? 1.5 : 1,
+                duration: arriving && el.matches(".home_hero_intro_text") ? 1.25 : mode === "letters" && el.matches(".home_hero_heading,.work_display") ? 1.5 : 1,
                 stagger: stagger,
-                ease: "expo.out",
+                ease: arriving && el.matches(".home_hero_intro_text") ? "power2.out" : "expo.out",
                 paused: true,
                 onComplete: () => entry.completed = true
               });
@@ -247,13 +249,13 @@
         });
         const t = gsap.fromTo(el, from, {
           ...to,
-          duration: paragraph ? .6 : el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
-          ease: paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
+          duration: reelCard && arriving ? 1.55 : paragraph ? .6 : el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
+          ease: reelCard && arriving ? "power1.inOut" : paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
           paused: true,
           onUpdate: function() {
             if (reelCard) reelCard.style.setProperty("--frame-ready", String(Math.min(1,this.progress()*2)));
             if (followers.length) gsap.set(followers, {
-              opacity: gsap.parseEase("sine.inOut")(Math.min(1,Math.max(0,(this.progress()-.19)/.38))), y: -el.offsetHeight * (1 - this.ratio)
+              opacity: gsap.parseEase("sine.inOut")(Math.min(1,Math.max(0,(this.progress()-(arriving ? .45 : .19))/.38))), y: -el.offsetHeight * (1 - this.ratio)
             });
             if (el.matches("[data-case-nav]") && el.inert) gsap.set(el, {
               autoAlpha: 0
@@ -393,7 +395,7 @@
     barba.hooks.beforeEnter((d => {
       const historyVisit = ["popstate", "back", "forward"].includes(d.trigger);
       d.next.container.dataset.restoreScroll = String(historyVisit && getSavedScroll(d.next.url.href) > 0);
-      prepare(d.next.container, d.next.container.dataset.mediaHandoff === "true" || d.trigger?.dataset?.caseTransition === "continuation");
+      prepare(d.next.container, d.next.container.dataset.mediaHandoff === "true" || d.trigger?.dataset?.caseTransition === "continuation", false, true);
       if (d.next.container.dataset.restoreScroll === "true") showLoad(d.next.container);
     }));
     barba.hooks.enter((d => {

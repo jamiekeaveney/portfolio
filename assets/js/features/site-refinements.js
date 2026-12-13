@@ -191,7 +191,11 @@
     x=event.clientX;y=event.clientY;
     if (!frame) frame=requestAnimationFrame(paint);
   },{passive:true});
-  document.addEventListener('pointerout',event=>{if (!event.relatedTarget) reset()});
+  document.addEventListener('pointerout', event => {
+    if (host && (!(event.relatedTarget instanceof Node) || !host.contains(event.relatedTarget))) reset();
+  });
+  document.addEventListener('pointercancel', reset);
+  window.addEventListener('blur', reset);
   window.barba?.hooks.beforeLeave(reset);
   fine.addEventListener('change',reset);
 })();

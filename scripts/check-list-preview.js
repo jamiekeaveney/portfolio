@@ -102,6 +102,9 @@ assert.equal(policy.wanted(video, entry), false, "Selected item alone cannot aut
 hover = true;
 assert.equal(policy.wanted(video, entry), true, "Hovered active item plays");
 hover = false; focused = true;
+policy.document.activeElement = {matches: () => false};
+assert.equal(policy.wanted(video, entry), false, "Pointer focus alone must not hold a preview open");
+policy.document.activeElement = {matches: selector => selector === ':focus-visible'};
 assert.equal(policy.wanted(video, entry), true, "Keyboard-focused active item plays");
 active = false; media.dataset.workState = "";
 assert.equal(policy.wanted(video, entry), false, "Old active item pauses while still hovered/focused");
