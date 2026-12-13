@@ -42,15 +42,25 @@
       logos[name] = clean.outerHTML;
     }
   }
+  // Additional paths: Wikimedia Commons File:Paramount_Pictures_2026.svg,
+  // Universal_Music_Group_logo.svg and Universal_Production_Music_logo.svg.
+  // Keep the marks off the critical path and fetch once on About.
+  const markURL = new URL("client-marks.json",document.currentScript?.src || location.href);
   let loadingMarks;
   function getMarks() {
-    if (logos.Disney || loadingMarks) return;
-    loadingMarks = fetch("/", { priority: "low" })
-      .then((r) => r.text())
-      .then((s) => remember(new DOMParser().parseFromString(s, "text/html")))
-      .catch(() => {
-        loadingMarks = null;
-      });
+    return loadingMarks ||= fetch(markURL).then(r => r.json()).then(data => {
+      for (const [name,[box,paths]] of Object.entries(data)) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+        svg.setAttribute("viewBox",box);
+        if (name === "Universal Production Music") svg.setAttribute("fill-rule","evenodd");
+        for (const d of paths) {
+          const path = document.createElementNS(svg.namespaceURI,"path");
+          path.setAttribute("d",d);
+          svg.append(path);
+        }
+        logos[name] = svg.outerHTML;
+      }
+    }).catch(() => { loadingMarks = null; });
   }
   names.forEach(
     (name, i) =>
@@ -63,9 +73,9 @@
   );
   const lock =
     '<span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM12 14v3"/></svg></span>';
-  function plate(name) {
+  function plate(name,preview = false) {
     const panel = document.createElement("span"),
-      conf = names.includes(name);
+      conf = !preview && names.includes(name);
     panel.className = "private_panel" + (conf ? " is-locked" : "");
     panel.dataset.mark = name;
     panel.setAttribute("aria-hidden", "true");
@@ -76,7 +86,12 @@
       (logos[key] || "") +
       "</span>" +
       (conf ? lock : "");
-    if (!logos[key]) panel.firstChild.textContent = name;
+    if (!logos[key]) {
+      panel.firstChild.textContent = name;
+      if (preview) getMarks().then(() => {
+        if (logos[key]) panel.firstChild.innerHTML = logos[key];
+      });
+    }
     return panel;
   }
   function credits(page) {
@@ -93,16 +108,15 @@
       row.after(other);
     }
     for (const a of group.querySelectorAll("a.clients_credit")) {
-      if (
-        a.querySelector("[data-client-project-slug]")?.textContent.trim() ||
-        a.querySelector("[data-client-video-url]")?.textContent.trim() ||
-        a.querySelector("[data-client-poster]")?.getAttribute("src")
-      )
-        continue;
       const name = a.querySelector(".clients_name").textContent.trim();
-      a.href = "/projects";
       a.dataset.still = name;
-      if (names.includes(name)) a.setAttribute("aria-label", name + ", private work — browse projects");
+      const i = names.indexOf(name);
+      if (i !== -1) {
+        a.href = "#nda-" + i;
+        a.dataset.barbaPrevent = "all";
+        a.setAttribute("aria-haspopup","dialog");
+        a.setAttribute("aria-label",name + ", private work");
+      }
     }
   }
   window.JKClientPlate = plate;
@@ -118,7 +132,8 @@
       item.dataset.privateCard = name;
       a.setAttribute("href", "#nda-" + i);
       a.dataset.barbaPrevent = "all";
-      a.setAttribute("aria-disabled", "true");
+      a.removeAttribute("aria-disabled");
+      a.setAttribute("aria-haspopup","dialog");
       a.setAttribute("aria-label", name + ", private work under NDA");
       item.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
       item.querySelector("[data-work-name]").textContent = titles[i];
@@ -130,7 +145,7 @@
         img.src =
           "data:image/svg+xml," +
           encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"><path fill="#141618" d="M0 0H400V250H0Z"/></svg>',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"><path fill="#161616" d="M0 0H400V250H0Z"/></svg>',
           );
       });
       item
@@ -174,10 +189,9 @@
     "click",
     (e) => {
       const locked = e.target.closest('a[href^="#nda-"]');
-      if (!locked) return;
+      if (!locked || e.defaultPrevented) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (!locked.matches("[data-work-list-center]")) return;
       const i = names.findIndex((_, n) => locked.hash === "#nda-" + n);
       if (i < 0 || document.querySelector(".private_notice")) return;
       const notice = document.createElement("dialog");
@@ -192,7 +206,7 @@
       document.body.append(notice);
       notice.showModal();
     },
-    true,
+    false,
   );
 
   function mount(page) {
@@ -243,18 +257,7 @@
     credits(page);
     addProjects(page);
     const clients = page.querySelector(".clients_list");
-    if (clients && !logos.Disney) {
-      const near = new IntersectionObserver(
-        (events) => {
-          if (events.some((e) => e.isIntersecting)) {
-            near.disconnect();
-            getMarks();
-          }
-        },
-        { rootMargin: "750px" },
-      );
-      near.observe(clients);
-    }
+    if (clients) getMarks();
     const center = page.querySelector("[data-work-list-center]");
     if (center) {
       const sync = () => {

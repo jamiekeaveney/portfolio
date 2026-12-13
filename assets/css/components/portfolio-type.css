@@ -559,7 +559,7 @@ html body .work_list_center:not(:has(.work_list_media)) .list_action {
     body
     [data-transition-wrap]
     [data-transition-dark] {
-    background: #626466 !important;
+    background: #646464 !important;
     display: block !important;
   }
   html body [data-transition-wrap] {
@@ -576,14 +576,14 @@ html body .work_list_center:not(:has(.work_list_media)) .list_action {
   place-items: center;
   overflow: hidden;
   border-radius: inherit;
-  color: #17191b;
-  background: #e8ebed;
+  color: #191919;
+  background: #ebebeb;
   pointer-events: none;
   z-index: 6;
 }
 
 html[data-theme-status="light"] .private_panel,
-.private_panel.is-locked {color:#ebedef;background:#141618}
+.private_panel.is-locked {color:#ededed;background:#161616}
 .private_panel .brand_art {
   width: 56%;
   display: grid;
@@ -615,16 +615,16 @@ html[data-theme-status="light"] .private_panel,
   height: 2.55rem;
   padding: 0.68rem;
   border-radius: 50%;
-  background: #151719;
+  background: #171717;
   color: white;
   box-sizing: border-box;
 }
 html[data-theme-status="light"] .seal svg, .private_panel.is-locked .seal svg {
-  background: #e8ebed;
+  background: #ebebeb;
   color: #111;
 }
 html body .work_card_link[href^="#nda-"] {
-  cursor: default !important;
+  cursor: pointer !important;
 }
 html
   body
@@ -836,25 +836,35 @@ html body .projects_wrap .work_list_center > .list_action {
     isolation:isolate;font-size:var(--_typography---font-size--text-main);
   }
   .work_list_center::before {bottom:calc(-1 * var(--frame-pad) - 1rem - 2.6em - 2px)}
-  .work_list_center:has(.list_action:hover):not(:focus-visible)::before {opacity:0;transform:scale(.975)}
+  .work_list_center:has(.list_action:hover)::before {opacity:1;transform:scale(1)}
   [data-work-switching] .work_list_center::before {opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
   .work_list_center::before {transition:none}
 }
 
-html[data-theme-status="light"] .is-work-year,
-body.page_theme_light .is-work-year {
-  color:var(--services-heading-resting,var(--_theme---neutral--700));
+/* Keep display greys separate from small text and preserve active service contrast. */
+html body .is-work-year, html body .is-work-year .work_display {color:var(--_theme---display--year,#414141)}
+html body .marquee_wordmark .marquee_text {color:var(--_theme---display--marquee,#343434)}
+@media(min-width:62rem){
+  html body .services_heading:not(.is-active) {color:var(--_theme---display--services,#535353)}
 }
-
+html body .case_index_card:has(.case_index_progress)::before {bottom:calc(-1 * var(--frame-pad) - .375rem)}
+html body .clients_credits .client_preview_inner,
+html body .clients_credits .client_preview_visual,
+html body .client_preview_visual .private_panel {
+  background:transparent;box-shadow:none;border:0;color:var(--_theme---color--foreground);
+}
+html body .client_preview_visual .brand_art {width:40%;height:100%;display:flex;align-items:center;justify-content:center}
+html body .client_preview_visual .brand_art svg {width:100%;height:auto;max-height:42%;max-width:100%;fill:currentColor}
+html body .client_preview_visual .private_panel[data-mark="xAI"] .brand_art {width:17%}
 @media(max-width:61.999rem){.work_list_center::before{content:none}}
 @media(hover:hover) and (pointer:fine){
   [data-work-track][data-coasting] [data-work-item],
   [data-work-track][data-coasting] [data-work-item] * {pointer-events:none!important}
 }
 .private_notice {
-  margin:auto;width:min(26rem,90vw);border:0;border-radius:var(--frame-radius);
+  margin:auto;width:min(26rem,90vw);border:0;border-radius:var(--radius--radius,.75rem);
   background:var(--_theme---color--background);color:var(--_theme---color--foreground);
   padding:2rem;font:inherit;
 }

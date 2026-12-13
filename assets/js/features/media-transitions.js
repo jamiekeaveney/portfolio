@@ -735,8 +735,8 @@
         known: true
       };
       const link = e.target.closest("a");
-      if (!link) return;
-      const preview = link.matches(".clients_credit") ? link.closest(".clients_credits")?.querySelector('.client_preview_visual[data-preview-position="current"]') : null;
+      if (!link || link.getAttribute("href")?.startsWith("#nda-")) return;
+      const preview = link.matches(".clients_credit") ? link.closest(".clients_credits")?.querySelector('.client_preview_visual[data-preview-position="current"]:has(video)') : null;
       if (preview) preview.setAttribute("data-next-media", "");
       const source = (preview ? preview.parentElement : null) || link.closest(".home_card_wrap") || (link.matches(".work_list_center") ? link.querySelector('[data-work-state="active"]') : link.matches(".work_card_link") ? link : null);
       const page = link.closest('[data-barba="container"]');

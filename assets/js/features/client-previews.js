@@ -40,19 +40,12 @@
     }) : null;
     items.forEach(((item, index) => {
       const text = s => item.querySelector(s)?.textContent.trim() || "";
-      const project = text("[data-client-project-slug]"), slug = text("[data-client-media-slug]");
-      if (item.tagName === "A") item.href = project ? "/project/" + encodeURIComponent(project) : "/projects";
-      const sourceImage = item.querySelector("img[data-client-poster]");
-      const poster = sourceImage?.getAttribute("src") || "";
-      const opening = slug.replace(/-03$/, "-01");
-      const video = text("[data-client-video-url]") || (project && slug ? "https://jamie-keaveney-portfolio-videos.b-cdn.net/projects/" + encodeURIComponent(project) + "/" + encodeURIComponent(opening) + ".mp4" : "");
-      const entry = item.dataset.still ? { still:item.dataset.still, key:"logo:"+item.dataset.still } : poster || video ? {
-        project, poster,
-        srcset: sourceImage?.srcset || "",
-        video: video,
-        key: video || poster
-      } : null;
-      if (!entry) return;
+      const project = text("[data-client-project-slug]");
+      const name = text(".clients_name");
+      if (!name) return;
+      if (item.tagName === "A" && !item.getAttribute("href")?.startsWith("#nda-"))
+        item.href = project ? "/project/" + encodeURIComponent(project) : "/projects";
+      const entry = {still:name, key:"logo:"+name};
       mapping.set(item, {
         ...entry,
         index: index
@@ -119,41 +112,9 @@
       visual.dataset.mediaKey = entry.key;
       visual.style.setProperty("--preview-direction", direction);
       visual.setAttribute("data-preview-position", wasVisible ? "incoming" : "current");
-      if (entry.still) visual.append(window.JKClientPlate(entry.still));
-      if (entry.poster) {
-        const img = new Image;
-        img.alt = "";
-        img.decoding = "async";
-        if (entry.srcset) {
-          const width = Math.ceil(cursor.getBoundingClientRect().width);
-          if (width > 0) img.sizes = width + "px";
-          img.srcset = entry.srcset;
-        }
-        img.src = entry.poster;
-        visual.append(img);
-      }
-      if (entry.video && !reduced.matches) {
-        const video = document.createElement("video");
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-        video.preload = "metadata";
-        video.setAttribute("muted", "");
-        video.setAttribute("playsinline", "");
-        video.dataset.mediaProject = entry.project;
-        video.src = entry.video;
-        visual.append(video);
-        video.addEventListener("playing", (() => {
-          if (visual.isConnected) visual.setAttribute("data-video-ready", "");
-        }), {
-          once: true,
-          signal: abort.signal
-        });
-      }
+      visual.append(window.JKClientPlate(entry.still,true));
       inner.append(visual);
       current = visual;
-      const clip = visual.querySelector("video");
-      if (clip) clip.play().catch((() => {}));
       void visual.offsetHeight;
       visual.setAttribute("data-preview-position", "current");
       if (old) {

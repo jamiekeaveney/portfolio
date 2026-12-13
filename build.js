@@ -38,6 +38,7 @@ function productionStylesheet(files) {
     recursive: true
   });
   fs.writeFileSync("dist/js/app.min.js", result.code + "\n");
+  fs.copyFileSync("assets/client-marks.json", "dist/client-marks.json");
   fs.writeFileSync("dist/portfolio.js", result.code + "\n");
   fs.writeFileSync("dist/js/pong.min.js", game.code + "\n");
   fs.writeFileSync("dist/css/pong.css", productionStylesheet(["assets/css/components/utility-pages.css"]));
