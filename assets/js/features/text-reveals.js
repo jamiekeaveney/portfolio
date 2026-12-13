@@ -240,6 +240,8 @@
         };
         if (effect === "height" && el.matches(".showreel_media")) {from.opacity=0;to.opacity=1;}
         const followers = effect === "height" && el.matches(".showreel_media") ? [ ...page.querySelectorAll(".showreel_info") ] : [];
+        const reelCard = followers.length && el.closest(".showreel_card");
+        if (reelCard) reelCard.style.setProperty("--frame-ready", "0");
         if (followers.length) gsap.set(followers, {
           opacity: 0, y: -el.offsetHeight
         });
@@ -249,6 +251,7 @@
           ease: paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
           paused: true,
           onUpdate: function() {
+            if (reelCard) reelCard.style.setProperty("--frame-ready", String(Math.min(1,this.progress()*2)));
             if (followers.length) gsap.set(followers, {
               opacity: gsap.parseEase("sine.inOut")(Math.min(1,Math.max(0,(this.progress()-.19)/.38))), y: -el.offsetHeight * (1 - this.ratio)
             });
@@ -350,7 +353,7 @@
   }
   function restore(page,y){
     // Back at the top is an entrance, not a deep scroll restoration.
-    if (!y && page.querySelector(".home_hero_heading") && matchMedia("(max-width:61.99rem), (pointer:coarse)").matches) return;
+    if (!y && page.querySelector?.(".home_hero_heading")) return;
     prepare(page);
     const s=pages.get(page);if(!s)return;
     s.entries.forEach(e=>{
@@ -403,16 +406,8 @@
       const s = pages.get(d.next.container);
       if (!s) return;
       const home=d.next.container.querySelector(".home_hero_heading");
-      if(home && matchMedia("(min-width:62rem) and (hover:hover) and (pointer:fine)").matches){
-        // Keep a visible anchor inside the incoming viewport; never alter first load.
-        for(const entry of s.entries){
-          if(entry.el.matches(".showreel_media")){
-            entry.played=entry.started=entry.completed=true;
-            entry.tween?.progress(1);
-          }
-        }
-      }
-      s.tweens.push(gsap.delayedCall(home ? (matchMedia("(max-width:61.99rem), (pointer:coarse)").matches ? .12 : .55) : SETTINGS.parallaxIntroDelay, () => play(d.next.container,true)));
+      if (home) play(d.next.container, true);
+      else s.tweens.push(gsap.delayedCall(SETTINGS.parallaxIntroDelay, () => play(d.next.container,true)));
     }));
     const once = window.runPageOnceAnimation;
     if (once) window.runPageOnceAnimation = function(page) {

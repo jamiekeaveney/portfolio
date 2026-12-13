@@ -1,7 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const time = document.querySelector("[data-local-time]"),
-    date = document.querySelector("[data-local-date]");
-  if (!time || !date) return;
+  const time = document.querySelector("[data-local-time]");
+  const locationLabel = document.querySelector("[data-local-date]");
+  if (locationLabel) locationLabel.textContent = "Sligo, Ireland";
+  if (!time) return;
   const timeZone = "Europe/Dublin";
   const clock = new Intl.DateTimeFormat("en-GB", {
     timeZone,
@@ -10,15 +11,8 @@ document.addEventListener("DOMContentLoaded", () => {
     second: "2-digit",
     timeZoneName: "shortOffset",
   });
-  const day = new Intl.DateTimeFormat("en-IE", {
-    timeZone,
-    day: "2-digit",
-    month: "short",
-  });
   function update() {
-    const now = new Date();
-    time.textContent = clock.format(now);
-    date.textContent = day.format(now) + " · Sligo, Ireland";
+    time.textContent = clock.format(new Date());
   }
   update();
   setInterval(update, 1000);

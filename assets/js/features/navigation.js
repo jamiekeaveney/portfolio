@@ -242,11 +242,15 @@
       }
     };
     applyLayout();
-    let projectCount;
+    // Every page shares one total; the sitemap only counts public case studies.
+    const extra = window.JKPrivateProjectCount || 0;
+    const initial = nav.querySelector('[data-count-display="projects"]')?.textContent;
+    let projectCount = (parseInt(initial?.replace(/\D/g, ""),10) || 0) + extra;
     function renderProjectCount(scope) {
       if (projectCount == null) return;
       scope.querySelectorAll('[data-count-display="projects"]').forEach(el => { el.textContent = "(" + projectCount + ")"; });
     }
+    renderProjectCount(document);
     window.barba?.hooks.beforeEnter(({next}) => renderProjectCount(next.container));
     async function updateProjectCount() {
       const displays = nav.querySelectorAll('[data-count-display="projects"]');
@@ -261,7 +265,8 @@
           const path = new URL(item.textContent.trim(), location.href).pathname.replace(/\/$/, "");
           if (/^\/project\/[^/]+$/.test(path)) paths.add(path);
         }
-        projectCount = paths.size;
+        if (!paths.size) return;
+        projectCount = paths.size + extra;
         renderProjectCount(document);
       } catch {
 

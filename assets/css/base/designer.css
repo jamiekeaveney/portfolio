@@ -9,7 +9,6 @@
 
   .home_hero_heading .reveal_line_mask {overflow:visible!important;clip-path:inset(0 -.25em)}
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_contact {grid-column:5/7}
-  .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links:not(.nav_desktop_socials) {grid-column:7/9}
   .nav_wrap .nav_contact,.nav_wrap .nav_clock {display:flex;transition:opacity .3s ease}
   .nav_wrap[data-wf--navigation--variant="scrolled"] .nav_contact {display:flex;grid-column:5/7;opacity:0;pointer-events:none}
   .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_clock {opacity:1;pointer-events:auto}
@@ -22,13 +21,11 @@
   .home_card_wrap {--card-inset:clamp(.65rem,1.3vw,1.5rem);--card-ease:cubic-bezier(.19,1,.22,1)}
   .home_card_visual {overflow:clip}
   .home_card_wrap .work_card_image {clip-path:none;opacity:1;filter:blur(clamp(1.4rem,3vw,3rem));transform:scale(1.25)}
-  .home_card_wrap .home_card_caption {left:calc(var(--card-inset)*var(--_trigger---off,0));top:calc(111.111cqw + .75rem);transform:translateY(calc((-100% - var(--card-inset) - .75rem)*var(--_trigger---off,0)));transition:transform 1s var(--card-ease),left 1s var(--card-ease);max-width:64%}
   :is(.home_card_visual,.work_card_thumb) .project_card_action {
     display:block;position:absolute;right:var(--card-inset,1rem);bottom:var(--card-inset,1rem);z-index:3;
     padding:.55em .85em;opacity:0;visibility:hidden;
     transition:opacity .3s,visibility .3s
   }
-  :is(.home_card_wrap,.work_card_link,.work_list_center):is(:hover,:focus-within) .project_card_action {opacity:1;visibility:visible}
   .project_action_label {transition:transform 1s cubic-bezier(.19,1,.22,1)}
   .project_action_label::after {content:attr(data-label);position:absolute;left:0;top:100%;white-space:nowrap}
   .project_card_action:hover .project_action_label {transform:translateY(-100%)}
@@ -50,10 +47,7 @@
   html .project_card_visual .project_card_action:hover {background:var(--_theme---color--background,#000);color:white}
 
   html[data-theme-status="light"] .project_card_visual .project_card_action:hover {background:#111;color:white}
-  .project_card_visual:is(:hover,:focus-within) .project_card_action {opacity:1;visibility:visible}
   .work_card_meta,.home_card_wrap .home_card_caption {mix-blend-mode:normal}
-  :is(.home_card_wrap,.work_card_link):is(:hover,:focus-within) :is(.home_card_caption,.work_card_meta) {color:white;text-shadow:0 1px 5px #000b}
-  .work_card_link:is(:hover,:focus-within) .work_card_meta {top:auto;bottom:1rem;left:1rem}
 
 }
 @media(max-width:47.9375rem){
