@@ -46,7 +46,7 @@
       const poster = sourceImage?.getAttribute("src") || "";
       const opening = slug.replace(/-03$/, "-01");
       const video = text("[data-client-video-url]") || (project && slug ? "https://jamie-keaveney-portfolio-videos.b-cdn.net/projects/" + encodeURIComponent(project) + "/" + encodeURIComponent(opening) + ".mp4" : "");
-      const entry = poster || video ? {
+      const entry = item.dataset.still ? { still:item.dataset.still, key:"logo:"+item.dataset.still } : poster || video ? {
         project, poster,
         srcset: sourceImage?.srcset || "",
         video: video,
@@ -101,7 +101,7 @@
     function select(item) {
       if (item === selected) return;
       const entry = mapping.get(item);
-      if (!entry || !inner || (reduced.matches && !entry.poster)) {
+      if (!entry || !inner || (reduced.matches && !entry.poster && !entry.still)) {
         if (selected) hide();
         return;
       }
@@ -119,6 +119,7 @@
       visual.dataset.mediaKey = entry.key;
       visual.style.setProperty("--preview-direction", direction);
       visual.setAttribute("data-preview-position", wasVisible ? "incoming" : "current");
+      if (entry.still) visual.append(window.JKClientPlate(entry.still));
       if (entry.poster) {
         const img = new Image;
         img.alt = "";
@@ -182,8 +183,6 @@
       void row.offsetHeight;
       row.removeAttribute("data-hover-preparing");
     }
-    const swingTick=()=>{if(inner)inner.style.rotate=selected&&!suspended&&!reduced.matches?(window.JKPointerMotion?.angle||0).toFixed(3)+'deg':'0deg';};
-    gsap.ticker.add(swingTick);
     function sample() {
       raf = 0;
       if (collection?.hasAttribute("data-return-preview")) return;
@@ -244,7 +243,7 @@
     }), events);
     const destroy = () => {
       abort.abort();
-      gsap.ticker.remove(swingTick);
+
       inner?.style.removeProperty("rotate");
       cancelAnimationFrame(raf);
       timers.forEach(clearTimeout);

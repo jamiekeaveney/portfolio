@@ -26,7 +26,9 @@
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
       const steady = matchMedia(`(max-width: ${SETTINGS.tabletBreakpoint}px), (pointer: coarse), (hover: none)`);
       function syncPlayback() {
-        loop?.paused(frozen || !visible || reduced.matches || document.hidden || document.documentElement.hasAttribute('data-loader-active'));
+        const stopped = frozen || !visible || reduced.matches || document.hidden || document.documentElement.hasAttribute('data-loader-active');
+        loop?.paused(stopped);
+        if (steady.matches) scroll.style.animationPlayState = stopped ? 'paused' : 'running';
       }
 
 
@@ -42,6 +44,7 @@
         trigger?.kill(false);
         shift?.kill();
         loop = trigger = shift = null;
+        delete scroll.dataset?.cssLoop;
         scroll.querySelectorAll("[data-marquee-clone]").forEach((el => el.remove()));
         gsap.set(content, {
           xPercent: 0
@@ -77,6 +80,14 @@
         }
         const multiplier = innerWidth < SETTINGS.phoneBreakpoint ? SETTINGS.phoneDurationMultiplier : innerWidth < SETTINGS.tabletBreakpoint ? SETTINGS.tabletDurationMultiplier : 1;
         const duration = Number(root.dataset.marqueeSpeed ?? SETTINGS.defaultSpeed) * (width / innerWidth) * multiplier;
+        if (steady.matches) {
+          scroll.style.setProperty("--loop-width", -width + "px");
+          scroll.style.setProperty("--loop-time", duration + "s");
+          scroll.style.setProperty("--loop-start", -phase * duration + "s");
+          scroll.dataset.cssLoop = baseDirection < 0 ? "reverse" : "normal";
+          syncPlayback();
+          return;
+        }
         loop = gsap.fromTo(collections, {
           xPercent: 0
         }, {
@@ -150,7 +161,7 @@
           reduced.removeEventListener('change', motionChanged);
           clearTimeout(resizeTimer);
           window.removeEventListener("resize", resize);
-          loop?.pause();
+          syncPlayback();
           shift?.pause();
           trigger?.kill(false);
         },

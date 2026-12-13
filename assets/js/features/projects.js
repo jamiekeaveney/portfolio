@@ -840,7 +840,8 @@ const initWorkSlider = (() => {
         return;
       }
       const image = source.querySelector(".work_card_image,.project_preview_poster");
-      if (!image) {
+      const panel = source.querySelector(".private_panel");
+      if (!image && !panel) {
         applyMode(next);
         return;
       }
@@ -852,11 +853,15 @@ const initWorkSlider = (() => {
       const ghost = modeGhost = document.createElement("div");
       ghost.className = "work_mode_flip";
       ghost.setAttribute("aria-hidden", "true");
-      const poster = image.cloneNode(false);
-      poster.removeAttribute("id");
-      poster.removeAttribute("style");
-      poster.className = "work_mode_flip_image";
-      ghost.append(poster);
+      if (panel) {
+        ghost.append(panel.cloneNode(true));
+      } else {
+        const poster = image.cloneNode(false);
+        poster.removeAttribute("id");
+        poster.removeAttribute("style");
+        poster.className = "work_mode_flip_image";
+        ghost.append(poster);
+      }
       document.body.append(ghost);
       gsap.set(ghost, {
         position: "fixed",

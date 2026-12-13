@@ -67,6 +67,14 @@
     SETTINGS.dissolveDuration = parseFloat(motion.getPropertyValue("--motion-fade-duration")) || .8;
     SETTINGS.lineStagger = parseFloat(motion.getPropertyValue("--motion-line-stagger")) || .1;
     window.JKLightbox?.mount(page);
+    const reel = page.querySelector?.(".hero_reel_media .showreel_media");
+    if (reel) {
+      Object.assign(reel.dataset, {reveal:"load",revealEffect:"height",revealDelay:"0"});
+      const intro = page.querySelector(".home_hero_intro_text");
+      const title = page.querySelector(".home_hero_heading");
+      if (intro) intro.dataset.revealDelay = ".45";
+      if (title) title.dataset.revealDelay = ".75";
+    }
     const restoring = page.dataset.restoreScroll === "true";
     const mobileCards = !matchMedia("(min-width:62rem)").matches;
     const s = pages.get(page) || {
@@ -86,6 +94,7 @@
     const known = new Set(s.entries.map(entry => entry.el));
     const targets = [];
     for (const el of page.querySelectorAll('[data-reveal="load"],[data-reveal="scroll"],h3.split_copy_label,main p,.footer_editorial_note')) {
+      if (el.closest(".showreel_info")) continue;
       if (el.matches('p:not([data-reveal])') && el.closest('.services_caption,.player_text,nav,[data-case-nav],.work_card_wrap,.home_card_wrap,.case_details,[aria-hidden="true"]')) continue;
       if (el.hasAttribute("data-odometer-element")) continue;
       if (known.has(el) || responsive && !el.matches("[data-home-scroll],[data-home-intro-exit]")) continue;
@@ -230,7 +239,7 @@
           autoAlpha: 1
         };
         if (effect === "height" && el.matches(".showreel_media")) {from.opacity=0;to.opacity=1;}
-        const followers = effect === "height" && el.matches(".showreel_media") ? [ ...el.parentElement.querySelectorAll(".showreel_info") ] : [];
+        const followers = effect === "height" && el.matches(".showreel_media") ? [ ...page.querySelectorAll(".showreel_info") ] : [];
         if (followers.length) gsap.set(followers, {
           opacity: 0, y: -el.offsetHeight
         });
@@ -241,7 +250,7 @@
           paused: true,
           onUpdate: function() {
             if (followers.length) gsap.set(followers, {
-              opacity: this.ratio, y: -el.offsetHeight * (1 - this.ratio)
+              opacity: gsap.parseEase("sine.inOut")(Math.min(1,Math.max(0,(this.progress()-.19)/.38))), y: -el.offsetHeight * (1 - this.ratio)
             });
             if (el.matches("[data-case-nav]") && el.inert) gsap.set(el, {
               autoAlpha: 0
@@ -340,6 +349,8 @@
     }));
   }
   function restore(page,y){
+    // Back at the top is an entrance, not a deep scroll restoration.
+    if (!y && page.querySelector(".home_hero_heading") && matchMedia("(max-width:61.99rem), (pointer:coarse)").matches) return;
     prepare(page);
     const s=pages.get(page);if(!s)return;
     s.entries.forEach(e=>{
@@ -360,7 +371,7 @@
     gsap.registerPlugin(SplitText, ScrollTrigger);
     const page = document.querySelector('[data-barba="container"]');
     prepare(page);
-    if (!document.documentElement.hasAttribute("data-loader-active")) showLoad(page);
+    if (!document.documentElement.hasAttribute("data-loader-active") && !page.querySelector?.(".home_hero_heading")) showLoad(page);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const navBar = document.querySelector(".nav_layout > .nav_bar");
     if (navBar && !motion.matches) {
@@ -392,7 +403,7 @@
       const s = pages.get(d.next.container);
       if (!s) return;
       const home=d.next.container.querySelector(".home_hero_heading");
-      if(home){
+      if(home && matchMedia("(min-width:62rem) and (hover:hover) and (pointer:fine)").matches){
         // Keep a visible anchor inside the incoming viewport; never alter first load.
         for(const entry of s.entries){
           if(entry.el.matches(".showreel_media")){
@@ -401,7 +412,7 @@
           }
         }
       }
-      s.tweens.push(gsap.delayedCall(home ? .55 : SETTINGS.parallaxIntroDelay, () => play(d.next.container,true)));
+      s.tweens.push(gsap.delayedCall(home ? (matchMedia("(max-width:61.99rem), (pointer:coarse)").matches ? .12 : .55) : SETTINGS.parallaxIntroDelay, () => play(d.next.container,true)));
     }));
     const once = window.runPageOnceAnimation;
     if (once) window.runPageOnceAnimation = function(page) {

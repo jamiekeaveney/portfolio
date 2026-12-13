@@ -55,7 +55,7 @@
     (name, i) =>
       (logos[name] =
         '<svg aria-hidden="true" fill="currentColor" class="marquee_logo_glyph" viewBox="' +
-        (i ? "0 0 400 50" : "0 0 24 24") +
+        (i ? "1.5 .7 397.5 48.6" : "2 1 20 22") +
         '"><path fill-rule="evenodd" d="' +
         paths[i] +
         '"/></svg>'),
@@ -99,56 +99,12 @@
       )
         continue;
       const name = a.querySelector(".clients_name").textContent.trim();
-      const el = document.createElement("span");
-      el.className = "clients_credit";
-      el.dataset.still = name;
-      el.tabIndex = 0;
-      if (names.includes(name)) {
-        el.dataset.private = "";
-        el.setAttribute("aria-label", name + ", work under NDA");
-      }
-      const label = document.createElement("span");
-      label.className = "clients_name";
-      label.textContent = name;
-      el.append(label);
-      a.replaceWith(el);
+      a.href = "/projects";
+      a.dataset.still = name;
+      if (names.includes(name)) a.setAttribute("aria-label", name + ", private work — browse projects");
     }
   }
-  let floater;
-  function hide() {
-    floater?.remove();
-    floater = null;
-  }
-  function follow(e) {
-    const el = e.target.closest?.("[data-still]");
-    if (!el || !matchMedia("(hover:hover) and (min-width:768px)").matches)
-      return;
-    const r = el.getBoundingClientRect();
-    const x = e.clientX || r.right,
-      y = e.clientY || r.top;
-    if (!floater || floater.dataset.key !== el.dataset.still) {
-      hide();
-      floater = document.createElement("div");
-      floater.className = "still_follow";
-      floater.dataset.key = el.dataset.still;
-      floater.append(plate(el.dataset.still));
-      document.body.append(floater);
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        floater.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-    }
-    floater.style.transform =
-      "translate3d(" +
-      Math.min(innerWidth - floater.offsetWidth - 16, x + 24) +
-      "px," +
-      Math.min(innerHeight - floater.offsetHeight - 16, y + 18) +
-      "px,0)";
-  }
-  for (const type of ["pointerover", "pointermove", "focusin"])
-    document.addEventListener(type, follow, { passive: true });
-  for (const type of ["pointerout", "focusout"])
-    document.addEventListener(type, (e) => {
-      if (floater && !e.relatedTarget?.closest?.("[data-still]")) hide();
-    });
+  window.JKClientPlate = plate;
   function addProjects(page) {
     const track = page.querySelector("[data-work-track]"),
       sample = track?.querySelector("[data-work-item]");
@@ -268,6 +224,10 @@
       );
       for (const key of order) if (slots.has(key)) row.append(slots.get(key));
     }
+    for (const mark of page.querySelectorAll(".marquee_logo svg")) {
+      const box = mark.viewBox.baseVal;
+      if (box.height) mark.style.setProperty("--logo-ratio", box.width / box.height);
+    }
     remember(page);
     credits(page);
     addProjects(page);
@@ -320,7 +280,6 @@
   }
   mount(document.querySelector('[data-barba="container"]'));
   window.barba?.hooks.before(({ next }) => {
-    hide();
     mount(next.container);
   });
 })();

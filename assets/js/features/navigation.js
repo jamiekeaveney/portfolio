@@ -93,7 +93,7 @@
     });
     const compactGroups = [ ...nav.querySelectorAll("[data-nav-fade]") ];
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const moving = [ ...nav.querySelectorAll("[data-nav-flip]") ];
+    const moving = [ ...nav.querySelectorAll("[data-nav-flip]:not([data-theme-toggle])") ];
     const wordmark = nav.querySelector(".nav_wordmark");
     if (wordmark) {
       const label = wordmark.textContent;

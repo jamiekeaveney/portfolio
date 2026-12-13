@@ -10,7 +10,7 @@ html
   :is(.home_card_wrap, .work_gallery_wrap)
   .project_card_visual
   .project_card_action:not(:hover) {
-  background-color: rgb(0 0 0 / 24%);
+  background-color: rgb(0 0 0 / 42%);
 }
 /* The project count follows the Projects link on hover and current page. */
 .nav_wrap .nav_project_count {
@@ -74,15 +74,6 @@ html
     transition:
       opacity 0.22s ease,
       visibility 0s linear 0.22s;
-  }
-  html
-    body
-    .nav_wrap[data-wf--navigation--variant="top-of-page"]
-    .nav_bar
-    .theme_toggle_wrap {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
   }
   html
     body
@@ -235,17 +226,6 @@ html
       .w-variant-e72fbfa9-7432-caad-d8b8-f691e4b91418
     )
     .nav_local_block {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  html
-    body
-    .nav_wrap:not([data-wf--navigation--variant]):not(
-      .w-variant-e72fbfa9-7432-caad-d8b8-f691e4b91418
-    )
-    .nav_bar
-    .theme_toggle_wrap {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -685,33 +665,44 @@ html body .work_card_link[href^="#nda-"] .work_card_meta {
 html body .work_card_link[href^="#nda-"] .project_card_name {
   color: var(--_theme---color--foreground) !important;
 }
-html body .clients_credit[data-still] {
-  cursor: default;
-  display: inline-block;
-}
-.still_follow {
-  position: fixed;
-  z-index: 90;
-  pointer-events: none;
-  width: min(25vw, 22rem);
-  aspect-ratio: 16/9;
-  top: 0;
-  left: 0;
-  border-radius: 0.72rem;
-  overflow: hidden;
-}
-@media (hover: none), (max-width: 767px) {
-  .still_follow {
-    display: none;
-  }
-  .clients_credit[data-private]::after {
-    content: " (NDA)";
-    font-size: 0.65em;
-    vertical-align: super;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html body .list_action .button_text {
     transition: none !important;
   }
+}
+
+.cv_row [data-directional-hover-tile] {opacity:.045}
+html body .private_panel[data-mark="xAI"] {background:#292b2e;color:white}
+html body .private_panel[data-mark="xAI"] .seal svg {background:#101113;color:white}
+html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {
+  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  align-items:center;justify-content:center;transition-delay:0s;
+}
+@media(max-width:61.99rem){
+  html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {
+    grid-area:1/9/2/11!important;justify-self:end;align-self:center;
+  }
+  .nav_wrap .transition_dark.is-mobile-shade {transition:opacity .42s ease 1.65s}
+  .nav_wrap:has(#nav-toggle:checked) .transition_dark.is-mobile-shade {transition-delay:0s}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav_wrap .transition_dark.is-mobile-shade {transition:none}
+}
+@keyframes portfolio-loop {from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--loop-width),0,0)}}
+[data-css-loop] {animation:portfolio-loop var(--loop-time) linear var(--loop-start) infinite;will-change:transform}
+[data-css-loop="reverse"] {animation-direction:reverse}
+@media(max-width:61.99rem), (pointer:coarse), (hover:none){
+  html body .marquee_collection.is-logo-row {column-gap:clamp(3.75rem,15vw,8rem);padding-right:clamp(3.75rem,15vw,8rem)}
+  html body .marquee_collection .marquee_logo {width:max-content;flex:none}
+  html body .marquee_logo .marquee_logo_graphic {display:flex;align-items:center;width:max-content;max-width:none;padding:0}
+  html body .marquee_logo[aria-label] .marquee_logo_graphic svg {
+    display:block;width:min(clamp(6.75rem,28vw,10rem),calc(var(--logo-ratio,2) * clamp(2.5rem,10vw,4rem)))!important;height:auto!important;max-width:none;max-height:none
+  }
+}
+@media(min-width:62rem) and (max-width:87rem){
+  html body .nav_wrap .nav_bar .nav_local_block {justify-self:end;margin-right:3.25rem}
+  html body .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_bar .nav_links:not(.nav_desktop_socials) {grid-column:6/10!important}
+}
+@media(max-width:24rem){
+  html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {margin-right:.9rem}
 }
