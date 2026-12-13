@@ -243,7 +243,10 @@
         if (effect === "height" && el.matches(".showreel_media")) {from.opacity=0;to.opacity=1;}
         const followers = effect === "height" && el.matches(".showreel_media") ? [ ...page.querySelectorAll(".showreel_info") ] : [];
         const reelCard = followers.length && el.closest(".showreel_card");
-        if (reelCard) reelCard.style.setProperty("--frame-ready", "0");
+        if (reelCard) {
+          reelCard.style.setProperty("--frame-ready", "0");
+          reelCard.style.setProperty("--frame-cut", el.offsetHeight + "px");
+        }
         if (followers.length) gsap.set(followers, {
           opacity: 0, y: -el.offsetHeight
         });
@@ -253,9 +256,13 @@
           ease: reelCard && arriving ? "power1.inOut" : paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
           paused: true,
           onUpdate: function() {
-            if (reelCard) reelCard.style.setProperty("--frame-ready", String(Math.min(1,this.progress()*2)));
+            const offset = followers.length ? -el.offsetHeight * (1 - this.ratio) : 0;
+            if (reelCard) {
+              reelCard.style.setProperty("--frame-ready", String(this.ratio));
+              reelCard.style.setProperty("--frame-cut", -offset + "px");
+            }
             if (followers.length) gsap.set(followers, {
-              opacity: gsap.parseEase("sine.inOut")(Math.min(1,Math.max(0,(this.progress()-(arriving ? .45 : .19))/.38))), y: -el.offsetHeight * (1 - this.ratio)
+              opacity: gsap.parseEase("sine.inOut")(Math.min(1,Math.max(0,(this.progress()-(arriving ? .45 : .19))/.38))), y: offset
             });
             if (el.matches("[data-case-nav]") && el.inert) gsap.set(el, {
               autoAlpha: 0
@@ -263,6 +270,10 @@
           },
           onComplete: () => {
             entry.completed = true;
+            if (reelCard) {
+              reelCard.style.removeProperty("--frame-ready");
+              reelCard.style.removeProperty("--frame-cut");
+            }
             if (followers.length) gsap.set(followers, {
               clearProps: "transform,opacity"
             });
