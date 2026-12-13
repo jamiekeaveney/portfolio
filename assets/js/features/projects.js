@@ -338,14 +338,25 @@ const initWorkSlider = (() => {
       S.cur = S.tgt = -activeIdx * S.pitch;
       if (!frozen && !fading) gsap.ticker.add(slideTick);
     }
+    // Keep the track available for pointer capture, without firing each passing preview.
+    function coast(active) {
+      if (active !== track.hasAttribute("data-coasting")) track.toggleAttribute("data-coasting", active);
+    }
     function slideTick(time, deltaTime = 16.667) {
       if (!root.isConnected) {
         teardown();
         return;
       }
-      if (frozen || fading || !S.pitch || (S.cur === S.tgt && S.cur === S.lastPosition && !S.bending)) return;
+      if (frozen || fading || !S.pitch) return;
+      if (S.cur === S.tgt && S.cur === S.lastPosition && !S.bending) {
+        if (!sDrag) coast(false);
+        return;
+      }
       advance(S, deltaTime, sDrag ? DRAG_RATE : 10);
       const velocity = (S.cur - (S.lastPosition ?? S.cur)) / Math.max(deltaTime, 1);
+      const remaining = Math.abs(S.tgt - S.cur);
+      coast((sDrag && sMoved) || Math.abs(velocity) > .45 ||
+        (track.hasAttribute("data-coasting") && remaining > 2));
       S.lastPosition = S.cur;
       renderSlide();
       if (S.faces && (velocity || S.bending)) {
@@ -381,6 +392,7 @@ const initWorkSlider = (() => {
       S.tgt = -S.arrowStep * S.pitch;
     }
     function killSlide() {
+      coast(false);
       S.arrowStep = null;
       gsap.killTweensOf(galleryNumber);
       if (markedSlideStep !== undefined) drawNumber(markedSlideStep);
@@ -425,6 +437,7 @@ const initWorkSlider = (() => {
     function endSlideDrag() {
       if (!sDrag) return;
       sDrag = false;
+      if (Math.abs(S.tgt-S.cur)<=2) coast(false);
       setStatus("idle");
       try {
         track.releasePointerCapture(sPid);
@@ -702,7 +715,7 @@ const initWorkSlider = (() => {
         teardown();
         return;
       }
-      if (isMobile() || fading || locked()) return;
+      if (isMobile() || fading || locked() || document.querySelector(".private_notice[open]")) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
       var delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * unit;
       if (!delta || event.ctrlKey || lDrag || sDrag) return;
@@ -711,6 +724,7 @@ const initWorkSlider = (() => {
       if (mode === "slide") {
         S.arrowStep = null;
         S.tgt -= delta * 1.25;
+        if (Math.abs(S.tgt-S.cur)>45) coast(true);
       } else {
         L.tgt += delta * 1.25;
         clearTimeout(L.snapTimer);

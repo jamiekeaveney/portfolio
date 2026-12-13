@@ -173,10 +173,24 @@
   document.addEventListener(
     "click",
     (e) => {
-      if (e.target.closest('a[href^="#nda-"]')) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
+      const locked = e.target.closest('a[href^="#nda-"]');
+      if (!locked) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!locked.matches("[data-work-list-center]")) return;
+      const i = names.findIndex((_, n) => locked.hash === "#nda-" + n);
+      if (i < 0 || document.querySelector(".private_notice")) return;
+      const notice = document.createElement("dialog");
+      notice.className = "private_notice";
+      notice.setAttribute("aria-labelledby","private-title");
+      notice.innerHTML = '<h2 id="private-title"></h2><p>This work is confidential, so I can’t share footage or project details.</p><form method="dialog"><button autofocus>Close</button></form>';
+      notice.querySelector("h2").textContent = names[i] + " — " + titles[i];
+      notice.addEventListener("close", () => notice.remove(), {once:true});
+      notice.addEventListener("click", event => {
+        if (event.target === notice) notice.close();
+      });
+      document.body.append(notice);
+      notice.showModal();
     },
     true,
   );
@@ -244,9 +258,14 @@
     const center = page.querySelector("[data-work-list-center]");
     if (center) {
       const sync = () => {
-        if (center.getAttribute("href")?.startsWith("#nda-"))
-          center.setAttribute("aria-disabled", "true");
-        else center.removeAttribute("aria-disabled");
+        center.removeAttribute("aria-disabled");
+        if (center.getAttribute("href")?.startsWith("#nda-")) {
+          center.setAttribute("aria-haspopup","dialog");
+          center.setAttribute("data-barba-prevent","all");
+        } else {
+          center.removeAttribute("aria-haspopup");
+          center.removeAttribute("data-barba-prevent");
+        }
       };
       new MutationObserver((records) => {
         if (records.some((r) => r.type === "childList")) panels(center);

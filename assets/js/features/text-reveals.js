@@ -253,7 +253,7 @@
         const t = gsap.fromTo(el, from, {
           ...to,
           duration: reelCard && arriving ? 1.55 : paragraph ? .6 : el.matches("[data-case-nav]") ? .3 : effect === "height" ? SETTINGS.mediaRevealDuration : effect === "fade" ? SETTINGS.dissolveDuration : SETTINGS.elementDuration,
-          ease: reelCard && arriving ? "power1.inOut" : paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
+          ease: reelCard ? (arriving ? "power1.inOut" : "expo.out") : paragraph || el.matches("[data-case-nav]") ? "sine.inOut" : SETTINGS.ease,
           paused: true,
           onUpdate: function() {
             const offset = followers.length ? -el.offsetHeight * (1 - this.ratio) : 0;
