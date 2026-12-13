@@ -1,4 +1,8 @@
 (() => {
+  function rollingLabel(label) {
+    return '<span class="button_text_mask"><span class="button_text">' + label +
+      '</span><span class="button_text is-alternate-text" aria-hidden="true">' + label + '</span></span>';
+  }
   // The outer link owns routing and the accessible name; reuse the site's label mask.
   function mountAction(center) {
     if (
@@ -11,8 +15,7 @@
     view.className = "button_wrap list_action";
     view.dataset.wfButtonStyle = "list-preview";
     view.setAttribute("aria-hidden", "true");
-    view.innerHTML =
-      '<span class="button_text_mask"><span class="button_text">View project</span><span class="button_text is-alternate-text" aria-hidden="true">View project</span></span>';
+    view.innerHTML = rollingLabel("View project");
     center.append(view);
   }
   document.querySelectorAll(".work_list_center").forEach(mountAction);
@@ -197,7 +200,7 @@
       const notice = document.createElement("dialog");
       notice.className = "private_notice";
       notice.setAttribute("aria-labelledby","private-title");
-      notice.innerHTML = '<h2 id="private-title"></h2><p>This work is confidential, so I can’t share footage or project details.</p><form method="dialog"><button autofocus>Close</button></form>';
+      notice.innerHTML = '<h2 id="private-title"></h2><p>This work is confidential, so I can’t share footage or project details.</p><form method="dialog"><button type="submit" autofocus>' + rollingLabel("Close") + '</button></form>';
       notice.querySelector("h2").textContent = names[i] + " — " + titles[i];
       notice.addEventListener("close", () => notice.remove(), {once:true});
       notice.addEventListener("click", event => {

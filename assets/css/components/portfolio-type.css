@@ -532,21 +532,21 @@ html body h1.editorial_hero_title,
 html body h1.editorial_hero_title * {
   font-weight: 500 !important;
 }
-html body .work_list_center .list_action .button_text {
+html body :is(.work_list_center .list_action,.private_notice button) .button_text {
   line-height: 1.3;
   translate: 0 0;
   transition: translate 1s cubic-bezier(0.19, 1, 0.22, 1);
 }
-html body .work_list_center .list_action:hover .button_text,
+html body :is(.work_list_center .list_action,.private_notice button):hover .button_text,
 html body .work_list_center:focus-visible .list_action .button_text {
   translate: 0 -100%;
 }
-html body .work_list_center .list_action .button_text_mask {
+html body :is(.work_list_center .list_action,.private_notice button) .button_text_mask {
   display: block;
   position: relative;
   overflow: hidden;
 }
-html body .work_list_center .list_action .is-alternate-text {
+html body :is(.work_list_center .list_action,.private_notice button) .is-alternate-text {
   position: absolute;
   top: 100%;
   left: 0;
@@ -643,25 +643,41 @@ html body .work_card_link[href^="#nda-"] .project_card_name {
   color: var(--_theme---color--foreground) !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  html body .list_action .button_text {
+  html body :is(.list_action,.private_notice button) .button_text {
     transition: none !important;
   }
 }
 
 
-html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {
-  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
-  align-items:center;justify-content:center;transition-delay:0s;
-}
-@media(max-width:61.99rem){
+@media(min-width:992px){
   html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {
-    grid-area:1/9/2/11!important;justify-self:end;align-self:center;
+    display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+    align-items:center;justify-content:center;transition-delay:0s;
   }
-  .nav_wrap .transition_dark.is-mobile-shade {transition:opacity .42s ease 1.65s}
-  .nav_wrap:has(#nav-toggle:checked) .transition_dark.is-mobile-shade {transition-delay:0s}
+}
+@media(max-width:991.98px){
+  /* The only mobile switch is inside the panel, not the fixed bar. */
+  html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {display:none!important}
+  .nav_wrap .nav_menu {align-self:center;justify-content:center;height:2.75rem}
+  .nav_wrap .nav_menu_track {
+    display:block;position:relative;min-width:5ch;height:1.3em;padding:0;overflow:hidden;
+  }
+  .nav_wrap .nav_menu_track :is(.nav_menu_label,.nav_menu_close) {
+    display:grid;place-items:center;width:100%;height:100%;line-height:1.3;
+    text-align:center;margin:0;padding:0;font-size:inherit;
+  }
+  .nav_wrap .nav_menu_label {position:relative}
+  .nav_wrap .nav_menu_close {position:absolute;inset:100% 0 auto}
+  .nav_wrap .nav_mobile_panel,.nav_wrap .transition_dark.is-mobile-shade {
+    transition-duration:1.2s;transition-delay:var(--nav-panel-delay,.45s);
+    transition-timing-function:cubic-bezier(.19,1,.22,1);
+  }
+  .nav_wrap .transition_dark.is-mobile-shade {transition-property:opacity}
+  .nav_wrap:has(#nav-toggle:checked) .transition_dark.is-mobile-shade {transition:opacity .42s ease}
+  .nav_wrap:has(.nav_mobile_wrap :focus-visible) .transition_dark.is-mobile-shade {transition:none}
 }
 @media(prefers-reduced-motion:reduce){
-  .nav_wrap .transition_dark.is-mobile-shade {transition:none}
+  .nav_wrap .nav_mobile_panel,.nav_wrap .transition_dark.is-mobile-shade {transition:none!important}
 }
 @keyframes portfolio-loop {from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--loop-width),0,0)}}
 [data-css-loop] {animation:portfolio-loop var(--loop-time) linear var(--loop-start) infinite;will-change:transform}
@@ -669,9 +685,6 @@ html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {
 @media(min-width:62rem) and (max-width:87rem){
   html body .nav_wrap .nav_bar .nav_local_block {justify-self:end;margin-right:3.25rem}
   html body .nav_wrap:is([data-wf--navigation--variant="top-of-page"],:not([data-wf--navigation--variant]):not(.w-variant-e72fbfa9-7432-caad-d8b8-f691e4b91418)) .nav_bar .nav_links:not(.nav_desktop_socials) {grid-column:6/10!important}
-}
-@media(max-width:24rem){
-  html body .nav_wrap .nav_bar .theme_toggle_wrap[data-theme-toggle] {margin-right:.9rem}
 }
 
 /* The track includes one trailing gap, so the loop seam is identical. */
@@ -850,10 +863,14 @@ html body .marquee_wordmark .marquee_text {color:var(--_theme---display--marquee
   html body .services_heading:not(.is-active) {color:var(--_theme---display--services,#535353)}
 }
 html body .case_index_card:has(.case_index_progress)::before {bottom:calc(-1 * var(--frame-pad) - .375rem)}
-html body .clients_credits .client_preview_inner,
+/* Only the logo layers travel; the clipped card owns the colour. */
+html body .clients_credits .client_preview_inner {
+  background:var(--_theme---color--foreground);color:var(--_theme---color--background);
+  border-radius:var(--radius--radius,.75rem);overflow:hidden;
+}
 html body .clients_credits .client_preview_visual,
 html body .client_preview_visual .private_panel {
-  background:transparent;box-shadow:none;border:0;color:var(--_theme---color--foreground);
+  background:transparent;box-shadow:none;border:0;color:inherit;
 }
 html body .client_preview_visual .brand_art {width:40%;height:100%;display:flex;align-items:center;justify-content:center}
 html body .client_preview_visual .brand_art svg {width:100%;height:auto;max-height:42%;max-width:100%;fill:currentColor}
@@ -869,6 +886,7 @@ html body .client_preview_visual .private_panel[data-mark="xAI"] .brand_art {wid
   padding:2rem;font:inherit;
 }
 .private_notice::backdrop {background:rgb(0 0 0 / .55)}
+html[data-theme-status="dark"] .private_notice::backdrop {background:rgb(100 100 100 / .55)}
 .private_notice h2 {font:inherit;font-size:1.75rem;line-height:1.1;margin:0 0 1rem}
-.private_notice p {margin:0 0 1.5rem}
-.private_notice button {background:var(--action-paper);color:var(--action-ink);padding:.65em 1em;border-radius:999px}
+.private_notice p {margin:0 0 2rem}
+.private_notice button {display:inline-flex;cursor:pointer;background:var(--action-paper);color:var(--action-ink);padding:.65em 1em;border-radius:999px}

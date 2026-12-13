@@ -131,8 +131,6 @@ html :is(.work_nav_button,.case_nav_controls .case_nav_link):hover{background:va
 
 @media(max-width:61.9375rem){
  .services_heading{color:var(--_theme---color--foreground,#fff);opacity:1}
- .nav_menu_track{min-width:calc(5ch + .15em);padding-inline-end:.12em}
- .nav_menu_close{text-align:end}
  .progressive_blur{top:calc(-1 * max(env(safe-area-inset-top),2svh));padding-top:max(env(safe-area-inset-top),2svh);box-sizing:content-box}
  .mobile_media,.mobile_media_video,[data-mini-showreel-open],[data-mobile-play]{-webkit-tap-highlight-color:transparent}
  :is(.mobile_media, .mobile_media_video,[data-mini-showreel-open],[data-mobile-play]):focus:not(:focus-visible){outline:none}
