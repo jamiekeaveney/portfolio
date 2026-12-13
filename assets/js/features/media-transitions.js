@@ -65,6 +65,7 @@
     frozen.set(page, {
       footer: footer ? {
         element: footer.querySelector("[data-next-media]"),
+        liveVideo: footer.querySelector("[data-next-media] video"),
         frame: videoFrame(footer),
         clone: footer.cloneNode(true),
         rect: footer.getBoundingClientRect(),
@@ -381,6 +382,7 @@
         else if (actualVideo.readyState >= 2) ready();
       }).catch(() => {});
     }
+    window.JKFilm?.start(stage,source.liveVideo);
     gsap.set(media, {
       autoAlpha: 0
     });
@@ -407,7 +409,9 @@
         if (next.parentNode !== parent) parent.append(next);
 
 
-        const handoff = heldFrame || image;
+        const live=stage.querySelector("[data-live-flip]");
+        window.JKFilm?.finish(stage);
+        const handoff = live ? null : heldFrame || image;
         if (handoff) {
           handoff.removeAttribute("style");
           handoff.className = "case_handoff_frame";
@@ -594,6 +598,7 @@
       height: "100%",
       objectFit: "cover"
     });
+    window.JKFilm?.start(stage,source.querySelector(".media_preview video"));
     const destinationImage = targetMedia.querySelector(".project_preview_poster,img");
     const dissolve = destinationImage?.cloneNode(true);
     if (dissolve) {
@@ -643,6 +648,7 @@
         if (others.length) gsap.set(others, {
           clearProps: "transform"
         });
+        window.JKFilm?.finish(stage);
         stage.remove();
         current.remove();
         card?.removeAttribute("data-jk-return-hover");
@@ -784,6 +790,9 @@
         pending = null;
         const saved = origin();
         const cardOrigin = saved?.path === "/" || saved?.path === "/projects";
+        if(saved?.path==="/about" && d.next.url.path==="/about" && d.current.container.matches("[data-case-page]")){
+          pair={next:d.next.container,contextReturn:true,y:saved.y||0};return;
+        }
         const returning = desktopMedia.matches && cardOrigin && saved.path === d.next.url.path &&
           saved.href === d.current.url.path && d.current.container.matches("[data-case-page]");
         pair = returning ? {next:d.next.container,returning:true,href:d.current.url.path} : null;
@@ -816,9 +825,9 @@
       } : null;
       const saved = origin();
       if (d.current.container?.matches("[data-case-page]") && d.next.url.path === saved?.path) {
-        const match = saved.href === d.current.url.path && ["/","/projects","/about"].includes(saved.path);
+        const match = saved.href === d.current.url.path && ["/","/projects"].includes(saved.path);
         pair = {next:d.next.container,href:d.current.url.path,returning:match,contextReturn:!match,
-          y:saved.path === "/about" ? 0 : saved.y || 0};
+          y:saved.y || 0};
       }
       if (pair?.continuation) d.next.container.dataset.mediaHandoff = "true";
       if (pair && !frozen.get(d.current.container)?.footer) capture(d.current.container, mediaSource);

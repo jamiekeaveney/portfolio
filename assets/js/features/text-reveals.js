@@ -390,7 +390,18 @@
         return;
       }
       const s = pages.get(d.next.container);
-      if (s) s.tweens.push(gsap.delayedCall(SETTINGS.parallaxIntroDelay, (() => play(d.next.container, true))));
+      if (!s) return;
+      const home=d.next.container.querySelector(".home_hero_heading");
+      if(home){
+        // Keep a visible anchor inside the incoming viewport; never alter first load.
+        for(const entry of s.entries){
+          if(entry.el.matches(".showreel_media")){
+            entry.played=entry.started=entry.completed=true;
+            entry.tween?.progress(1);
+          }
+        }
+      }
+      s.tweens.push(gsap.delayedCall(home ? .55 : SETTINGS.parallaxIntroDelay, () => play(d.next.container,true)));
     }));
     const once = window.runPageOnceAnimation;
     if (once) window.runPageOnceAnimation = function(page) {

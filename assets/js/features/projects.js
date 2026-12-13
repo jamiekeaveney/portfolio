@@ -46,7 +46,7 @@ const initWorkSlider = (() => {
     };
     const DRAG_THRESHOLD = 5;
     const DRAG_RATE = 9;
-    const SNAP_DEBOUNCE = 100;
+    const SNAP_DEBOUNCE = 145;
     var STORAGE_KEY = "work-view-mode";
     var $ = function(s, c) {
       return (c || root).querySelector(s);
@@ -72,6 +72,8 @@ const initWorkSlider = (() => {
     for (const poster of track?.querySelectorAll('.project_preview_poster[srcset]') || []) {
       poster.sizes = '(max-width: 61.9375rem) 198vw, calc(56.44vw - 3.38rem)';
     }
+    const firstPoster=track?.querySelector(".work_card_image");
+    if(firstPoster){firstPoster.fetchPriority="high";firstPoster.loading="eager"}
     var listEl = $("[data-work-list]");
     var listLeft = $('[data-work-list-track="left"]');
     var listRight = $('[data-work-list-track="right"]');
@@ -603,7 +605,7 @@ const initWorkSlider = (() => {
         return;
       }
       if (frozen || fading || !L.rowH) return;
-      advance(L, deltaTime, lDrag ? DRAG_RATE : 11);
+      advance(L, deltaTime, lDrag ? DRAG_RATE : 9.9);
       while (L.cur > L.off0 + L.span) {
         L.cur -= L.span;
         L.tgt -= L.span;

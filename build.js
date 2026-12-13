@@ -38,9 +38,10 @@ function productionStylesheet(files) {
     recursive: true
   });
   fs.writeFileSync("dist/js/app.min.js", result.code + "\n");
+  fs.writeFileSync("dist/portfolio.js", result.code + "\n");
   fs.writeFileSync("dist/js/pong.min.js", game.code + "\n");
   fs.writeFileSync("dist/css/pong.css", productionStylesheet(["assets/css/components/utility-pages.css"]));
-  fs.writeFileSync("dist/css/designer.css", productionStylesheet(["assets/css/base/designer.css"]));
+  fs.writeFileSync("dist/css/designer.css", productionStylesheet(["assets/css/base/designer.css", "assets/css/components/portfolio-type.css", "assets/css/components/list-layout.css"]));
   fs.writeFileSync("dist/css/site.css", productionStylesheet(manifest.css));
   console.log("Built " + manifest.js.length + " scripts and " + manifest.css.length + " stylesheets.");
 })().catch((e => {

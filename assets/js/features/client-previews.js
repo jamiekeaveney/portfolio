@@ -44,9 +44,10 @@
       if (item.tagName === "A") item.href = project ? "/project/" + encodeURIComponent(project) : "/projects";
       const sourceImage = item.querySelector("img[data-client-poster]");
       const poster = sourceImage?.getAttribute("src") || "";
-      const video = text("[data-client-video-url]") || (project && slug ? "https://jamie-keaveney-portfolio-videos.b-cdn.net/projects/" + encodeURIComponent(project) + "/" + encodeURIComponent(slug) + ".mp4" : "");
+      const opening = slug.replace(/-03$/, "-01");
+      const video = text("[data-client-video-url]") || (project && slug ? "https://jamie-keaveney-portfolio-videos.b-cdn.net/projects/" + encodeURIComponent(project) + "/" + encodeURIComponent(opening) + ".mp4" : "");
       const entry = poster || video ? {
-        poster,
+        project, poster,
         srcset: sourceImage?.srcset || "",
         video: video,
         key: video || poster
@@ -138,6 +139,7 @@
         video.preload = "metadata";
         video.setAttribute("muted", "");
         video.setAttribute("playsinline", "");
+        video.dataset.mediaProject = entry.project;
         video.src = entry.video;
         visual.append(video);
         video.addEventListener("playing", (() => {

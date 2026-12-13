@@ -1,0 +1,289 @@
+/* Desktop List view — independently moving metadata and title columns, with a landscape preview. */
+@media (min-width: 62rem) {
+  html body .projects_wrap {
+    --list-title-size: clamp(1.5rem, 2.25vw, 3.25rem);
+    --list-row-height: calc(1.4 * var(--list-title-size));
+    --list-grid-margin: var(--site--margin, 2.5rem);
+    --list-grid-gap: var(--site--gutter, 1rem);
+    --list-grid-column: calc(
+      (100% - 2 * var(--list-grid-margin) - 11 * var(--list-grid-gap)) / 12
+    );
+  }
+  html body .projects_wrap .work_list_center {
+    left: calc(
+      var(--list-grid-margin) + var(--list-grid-column) + var(--list-grid-gap)
+    );
+    right: auto;
+    width: calc(
+      3 * var(--list-grid-column) + 2 * var(--list-grid-gap)
+    ) !important;
+    height: auto !important;
+    aspect-ratio: 16/9;
+    translate: 50% 0 !important;
+  }
+  html body .projects_wrap .work_list_center .work_list_media {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16/9;
+  }
+  html body .projects_wrap .work_list_col {
+    --work-label-color: color-mix(
+      in srgb,
+      var(--_theme---color--foreground) 55%,
+      var(--_theme---color--background)
+    );
+    --work-active-label-color: var(--_theme---color--foreground);
+    font-family: var(--_typography---font--primary-family);
+    font-size: var(--list-title-size);
+    font-weight: var(--_typography---font--primary-medium, 500);
+    line-height: 1.3;
+    text-align: left;
+  }
+  html body .projects_wrap .work_list_col.is-left-column {
+    left: calc(50% + var(--site--gutter, 1rem) / 2);
+    right: var(--site--margin, 2.5rem);
+    width: auto;
+  }
+  html body .projects_wrap .work_list_col.is-right-column {
+    left: 33%;
+    right: 54%;
+    width: auto;
+    text-align: right;
+  }
+  html body .projects_wrap .work_list_row {
+    height: var(--list-row-height);
+    font-size: var(--list-title-size);
+    line-height: 1.3;
+  }
+  html body .projects_wrap .is-right-column .work_list_row {
+    justify-content: flex-end;
+  }
+  html body .projects_wrap .work_list_label {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+  html body .projects_wrap .work_list_label .project_card_name {
+    font-family: var(--_typography---font--primary-family);
+    font-size: var(--list-title-size);
+    font-weight: var(--_typography---font--primary-medium, 500);
+    font-kerning: normal;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body .projects_wrap .work_list_label .project_card_client {
+    font-family: var(--portfolio-label-family);
+    font-size: var(--portfolio-label-size);
+    font-weight: var(--_typography---font--primary-medium, 500);
+    letter-spacing: -0.006em;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: inherit;
+  }
+}
+
+/* Reuse the Gallery/List navigation and the animated current-number reel. */
+@media (min-width: 62rem) {
+  html body .projects_wrap .work_list_center {
+    anchor-name: --list-preview;
+  }
+  html
+    body
+    .projects_wrap:is(
+      [data-control-position="list"],
+      [data-work-mode="list"]:not([data-control-position])
+    )
+    .work_nav_wrap {
+    z-index: 40;
+    top: calc(50% - 1rem);
+    top: anchor(--list-preview center);
+    bottom: auto;
+    right: calc(var(--site--margin, 2.5rem) + var(--site--gutter, 1.5rem) / 2);
+    width: 2.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    transform: translateY(-50%);
+  }
+  html
+    body
+    .projects_wrap:is(
+      [data-control-position="list"],
+      [data-work-mode="list"]:not([data-control-position])
+    )
+    .work_nav_wrap
+    [data-work-arrow="prev"] {
+    order: 0;
+  }
+  html
+    body
+    .projects_wrap:is(
+      [data-control-position="list"],
+      [data-work-mode="list"]:not([data-control-position])
+    )
+    .work_nav_wrap
+    .work_nav_counter {
+    order: 1;
+    width: 100%;
+    height: 2.5rem;
+    margin: 0;
+  }
+  html
+    body
+    .projects_wrap:is(
+      [data-control-position="list"],
+      [data-work-mode="list"]:not([data-control-position])
+    )
+    .work_nav_wrap
+    [data-work-arrow="next"] {
+    order: 2;
+  }
+  html
+    body
+    .projects_wrap:is(
+      [data-control-position="list"],
+      [data-work-mode="list"]:not([data-control-position])
+    )
+    .work_nav_wrap
+    :is(.work_nav_divider, [data-work-counter-total]) {
+    display: none;
+  }
+  html
+    body
+    .projects_wrap:is(
+      [data-control-position="list"],
+      [data-work-mode="list"]:not([data-control-position])
+    )
+    .work_nav_wrap
+    .work_nav_icon {
+    transform: rotate(90deg);
+  }
+  html
+    body
+    .projects_wrap[data-work-mode="list"]
+    .work_list_col.is-left-column {
+    right: calc(
+      var(--site--margin, 2.5rem) + var(--site--gutter, 1.5rem) / 2 + 3.5rem
+    );
+  }
+}
+
+/* List preview uses the same full-frame poster-to-video crossfade as Related work. */
+@media (min-width: 62rem) {
+  html body .projects_wrap .work_list_center,
+  html body .projects_wrap .work_list_center .work_list_media,
+  html body .projects_wrap .work_list_center .project_card_visual {
+    overflow: visible;
+  }
+  html body .projects_wrap .work_list_center .work_card_image {
+    filter: none !important;
+    opacity: 0 !important;
+    transform: none;
+    scale: none !important;
+    translate: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  html body .projects_wrap .work_list_center .work_card_poster {
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    transform: none;
+    translate: none;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  html
+    body
+    .projects_wrap
+    .work_list_center
+    :is(.project_preview_poster, .media_preview_poster) {
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  html
+    body
+    .projects_wrap
+    .work_list_center:is(:hover, :focus-within)
+    .work_list_media[data-work-state="active"]
+    .work_card_poster:has(video[data-preview-frame])
+    :is(.project_preview_poster, .media_preview_poster) {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html
+    body
+    .projects_wrap
+    .work_list_center
+    :is(.project_preview_poster, .media_preview_poster, .project_card_action) {
+    transition: none;
+  }
+}
+
+@media (min-width: 62rem) {
+  html body .projects_wrap[data-work-switching] .work_nav_wrap {
+    opacity: var(--mode-nav-alpha, 0) !important;
+    pointer-events: none;
+    transition: none !important;
+  }
+  html
+    body
+    .projects_wrap[data-work-switching]
+    .work_list_center
+    > .list_action {
+    opacity: var(--mode-cta-alpha, 0) !important;
+    pointer-events: none;
+    transition: none !important;
+  }
+  html body [data-jk-return-hover] .work_card_poster,
+  html body [data-return-idle] .work_card_poster {
+    translate: none !important;
+  }
+  html body [data-return-idle],
+  html body [data-return-idle] * {
+    --_trigger---off: 0 !important;
+    --_trigger---on: 1 !important;
+  }
+  html body [data-return-idle] .project_preview_poster {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  html body [data-return-idle] .project_card_action {
+    opacity: 0 !important;
+  }
+  html
+    body
+    :is(.home_card_wrap, .work_card_wrap)[data-return-idle]
+    .work_card_poster {
+    width: 100% !important;
+    height: 100% !important;
+    transition:
+      width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  html body .work_card_poster video[data-return-film] {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    pointer-events: none;
+    z-index: 10;
+    visibility: visible;
+    transition: none !important;
+  }
+  html body [data-work-switching] [data-return-film] {
+    display: none !important;
+  }
+}

@@ -1,5 +1,8 @@
 {
   "js": [
+    "assets/js/features/portfolio-entries.js",
+    "assets/js/features/film-handoff.js",
+    "assets/js/features/local-time.js",
     "assets/js/core/scroll-media-motion.js",
     "assets/js/features/portrait-flight.js",
     "assets/js/features/mobile-transition.js",
