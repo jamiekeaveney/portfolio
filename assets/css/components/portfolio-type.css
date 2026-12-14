@@ -924,3 +924,14 @@ html[data-theme-status="light"] body {
 html body :is(.case_index_eyebrow,.case_index_prompt,.u-text-muted-label,.services_eyebrow) {
   color:var(--_theme---color--text-muted);
 }
+
+.private_backdrop {display:none}
+.work_gallery_wrap .private_backdrop {
+  display:grid;place-items:center;position:absolute;inset:0;overflow:hidden;
+  pointer-events:none;background:#161616;color:#ededed;border-radius:inherit;
+}
+.private_backdrop .brand_art {
+  display:grid;width:100%;opacity:.48;transform:scale(1.65);
+  filter:blur(clamp(1.4rem,3vw,3rem));
+}
+.private_backdrop svg {width:100%;height:auto;max-height:14rem;fill:currentColor}

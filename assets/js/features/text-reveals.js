@@ -116,7 +116,7 @@
       s.entries.push(entry);
       const paragraph = el.matches("p") && !el.hasAttribute("data-home-intro-exit");
       const mode = paragraph ? null : el.dataset.split || (el.matches("h3.split_copy_label") ? "lines" : null);
-      const effect = paragraph || el.matches("[data-case-nav]") ? "fade" : el.dataset.revealEffect || "fade";
+      const effect = paragraph || el.matches("[data-case-nav],.project_hero_deliverables") ? "fade" : el.dataset.revealEffect || "fade";
       if (mode && window.SplitText) {
         const prepareSplit = () => {
           s.splits.push(SplitText.create(el, {

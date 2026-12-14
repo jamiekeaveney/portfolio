@@ -32,7 +32,8 @@
 
   let light = !!window.matchMedia?.("(prefers-color-scheme: light)")?.matches;
   try {
-    const saved = localStorage.getItem("jk-theme");
+    const [origin, value] = (sessionStorage.getItem("jk-theme-session") || "").split(":");
+    const saved = origin === (light ? "light" : "dark") ? value : null;
     if (saved === "light" || saved === "dark") light = saved === "light";
   } catch {}
   root.classList.add("page_shell");
@@ -69,4 +70,4 @@
   }, 10000);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-2.0.9/dist/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-2.0.10/dist/css/site.css">

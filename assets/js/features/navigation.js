@@ -8,29 +8,30 @@
     layoutEase: "case-two-step",
     layoutCurve: "0.625, 0.05, 0, 1",
     fadeDuration: .3,
-    storageKey: "jk-theme",
-    defaultTheme: "dark"
+    storageKey: "jk-theme-session"
   };
   const root = document.documentElement;
-  let paintedSurface;
   function paintBrowserFrame() {
     const color = getComputedStyle(root).getPropertyValue("--loader-surface").trim();
-    if (!color || paintedSurface === color) return;
-    paintedSurface = color;
-    const previous = document.querySelector('meta[name="theme-color"]');
-    const meta = document.createElement("meta");
-    meta.name = "theme-color";
+    if (!color) return;
+    root.style.backgroundColor = color;
+    root.style.colorScheme = root.dataset.themeStatus;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.prepend(meta);
+    }
     meta.content = color;
-    if (previous) previous.replaceWith(meta);
-    else document.head.prepend(meta);
     for (const side of ["top", "bottom"]) {
-      const edge = document.createElement("div");
-      edge.dataset.browserEdge = side;
-      edge.setAttribute("aria-hidden", "true");
+      let edge = document.body.querySelector(`[data-browser-edge="${side}"]`);
+      if (!edge) {
+        edge = document.createElement("div");
+        edge.dataset.browserEdge = side;
+        edge.setAttribute("aria-hidden", "true");
+        document.body.append(edge);
+      }
       edge.style.backgroundColor = color;
-      const old = document.body.querySelector(`[data-browser-edge="${side}"]`);
-      if (old) old.replaceWith(edge);
-      else document.body.append(edge);
     }
   }
   function applyTheme(theme) {
@@ -48,13 +49,21 @@
     document.querySelectorAll("[data-theme-label]").forEach((el => el.textContent = theme === "light" ? "Light theme" : "Dark theme"));
   }
   const system = window.matchMedia?.("(prefers-color-scheme: light)");
-  let theme;
-  try {
-    theme = localStorage.getItem(SETTINGS.storageKey) || theme;
-  } catch {}
-  const syncTheme = () => applyTheme(theme === "dark" || theme === "light" ? theme : system?.matches ? "light" : "dark");
+  const systemTheme = () => system?.matches ? "light" : "dark";
+  let lastSystem = systemTheme();
+  let theme = root.dataset.themeStatus || lastSystem;
+  function syncTheme() {
+    if (lastSystem !== systemTheme()) {
+      lastSystem = theme = systemTheme();
+      try { sessionStorage.removeItem(SETTINGS.storageKey); } catch {}
+    }
+    applyTheme(theme);
+  }
   syncTheme();
-  system?.addEventListener?.("change", syncTheme);
+  if (system?.addEventListener) system.addEventListener("change", syncTheme);
+  else system?.addListener?.(syncTheme);
+  window.addEventListener("pageshow", syncTheme);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncTheme(); });
   function init() {
     if (window.JKHeader) return;
     const nav = document.querySelector(".nav_wrap");
@@ -285,7 +294,7 @@
       applyTheme(value);
       window.JKThemeTimer = setTimeout((() => root.removeAttribute("data-theme-changing")), 350);
       try {
-        localStorage.setItem(SETTINGS.storageKey, value);
+        sessionStorage.setItem(SETTINGS.storageKey, lastSystem + ":" + value);
       } catch {}
     }))));
     nav.querySelectorAll("[data-theme-toggle]").forEach((button => button.addEventListener("keydown", (event => {

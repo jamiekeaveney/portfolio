@@ -162,9 +162,9 @@
       const previous = entries[index - 1], sameRow = previous && Math.abs(previous.el.getBoundingClientRect().top - el.getBoundingClientRect().top) < 20;
       const tween = gsap.to(roller, {
         y: () => -target * roller.firstElementChild.getBoundingClientRect().height,
-        duration: Math.min(1.05, .65 + target * .04),
-        delay: sameRow ? .06 : 0,
-        ease: "power2.out",
+        duration: Math.min(1.75, .9 + target * .06),
+        delay: sameRow ? .12 : 0,
+        ease: "power2.inOut",
         paused: true
       });
       let played = false;

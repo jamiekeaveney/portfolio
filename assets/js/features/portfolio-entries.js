@@ -154,7 +154,14 @@
       item
         .querySelectorAll("video")
         .forEach((x) => x.remove());
-      item.querySelector(".work_card_poster").replaceChildren(plate(name));
+      const poster = item.querySelector(".work_card_poster");
+      const panel = plate(name);
+      const backdrop = document.createElement("span");
+      backdrop.className = "private_backdrop";
+      backdrop.setAttribute("aria-hidden", "true");
+      backdrop.append(panel.firstElementChild.cloneNode(true));
+      poster.before(backdrop);
+      poster.replaceChildren(panel);
       track.insertBefore(item, track.children[at] || null);
       for (const rows of page.querySelectorAll(
         "[data-work-list-track] .w-dyn-items",
