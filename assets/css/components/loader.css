@@ -54,8 +54,8 @@
     z-index: 2147483001;
     pointer-events: none;
   }
-  [data-browser-edge="top"] { top: 0; height: max(1px, env(safe-area-inset-top, 0px)); }
-  [data-browser-edge="bottom"] { bottom: 0; height: max(1px, env(safe-area-inset-bottom, 0px)); }
+  [data-browser-edge="top"] { top: -120px; height: calc(120px + env(safe-area-inset-top, 0px)); }
+  [data-browser-edge="bottom"] { bottom: -120px; height: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .page_shell_transitioning { cursor: progress; }

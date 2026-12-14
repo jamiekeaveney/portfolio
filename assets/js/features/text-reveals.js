@@ -91,7 +91,7 @@
     if (mobileCards) page.querySelectorAll(".work_gallery_track > .work_card_wrap:not([data-work-clone])").forEach(((el, i) => {
       el.dataset.reveal = i < 2 ? "load" : "scroll";
       el.dataset.revealEffect = "rise";
-      el.dataset.revealDelay = String(i % 2 * .1);
+      el.dataset.revealDelay = String(i < 2 ? i * .08 : 0);
     }));
     const known = new Set(s.entries.map(entry => entry.el));
     const targets = [];
@@ -303,11 +303,11 @@
             }
           }).to(el, {
             autoAlpha: 1,
-            duration: SETTINGS.dissolveDuration,
+            duration: el.matches(".work_card_wrap") ? .46 : SETTINGS.dissolveDuration,
             ease: SETTINGS.ease
           }, 0).to(el, {
             y: 0,
-            duration: SETTINGS.elementDuration,
+            duration: el.matches(".work_card_wrap") ? .65 : SETTINGS.elementDuration,
             ease: SETTINGS.ease
           }, 0);
           entry.tween = rise;
@@ -344,7 +344,7 @@
         launch(e, SETTINGS.pageStartDelay + delay);
       } else if (early) return; else if ((e.el.closest("[data-reveal-group]") || e.el).getBoundingClientRect().top < innerHeight * SETTINGS.scrollTriggerPercent / 100) launch(e, SETTINGS.alreadyVisibleDelay + Number(e.el.dataset.revealDelay || 0)); else s.triggers.push(ScrollTrigger.create({
         trigger: e.el.closest("[data-reveal-group]") || e.el,
-        start: "clamp(top " + SETTINGS.scrollTriggerPercent + "%)",
+        start: "clamp(top " + (e.el.matches(".work_card_wrap") ? 92 : SETTINGS.scrollTriggerPercent) + "%)",
         once: true,
         onEnter: () => launch(e, Number(e.el.dataset.revealDelay || 0))
       }));
@@ -387,7 +387,7 @@
     gsap.registerPlugin(SplitText, ScrollTrigger);
     const page = document.querySelector('[data-barba="container"]');
     prepare(page);
-    if (!document.documentElement.hasAttribute("data-loader-active") && (document.documentElement.hasAttribute("data-frame-return") || !page.querySelector?.(".home_hero_heading"))) showLoad(page);
+    if (!document.documentElement.hasAttribute("data-loader-active") && !page.querySelector?.(".home_hero_heading")) showLoad(page);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const navBar = document.querySelector(".nav_layout > .nav_bar");
     if (navBar && !motion.matches) {

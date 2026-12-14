@@ -87,9 +87,6 @@
 html:root,
 body {
   --_typography---font--primary-family: "Delight", sans-serif;
-  --_typography---letter-spacing--main: 0em;
-  --_typography---letter-spacing--heading: -0.018em;
-  --_typography---letter-spacing--subheading: -0.012em;
   --portfolio-label-family: var(--_typography---font--primary-family);
   --portfolio-label-size: clamp(0.875rem, 0.65rem + 0.32vw, 1.125rem);
 }
@@ -397,10 +394,7 @@ html body p.u-text-muted {
 /* Optical tracking by type role */
 html:root,
 html body {
-  --_typography---letter-spacing--main: 0.006em;
-  --_typography---letter-spacing--subheading: -0.006em;
-  --_typography---letter-spacing--heading: -0.014em;
-  letter-spacing: 0.006em;
+  letter-spacing: var(--_typography---letter-spacing--main, .006em);
 }
 html
   body
@@ -858,7 +852,7 @@ html body .projects_wrap .work_list_center > .list_action {
 
 /* Keep display greys separate from small text and preserve active service contrast. */
 html body .is-work-year, html body .is-work-year .work_display {color:var(--_theme---display--year,#414141)}
-html body .marquee_wordmark .marquee_text {color:var(--action-paper)}
+html body .marquee_wordmark .marquee_text {color:var(--_theme---display--marquee,var(--action-paper))}
 @media(min-width:62rem){
   html body .services_heading:not(.is-active) {color:var(--_theme---display--services,#535353)}
 }
@@ -909,18 +903,6 @@ html[data-theme-status="dark"] .private_notice::backdrop {background:rgb(100 100
     font-size:9.5vw;line-height:1;letter-spacing:-.03em;text-wrap:balance;
   }
 }
-html[data-theme-status] body {
-  --_theme---color--text-muted:#949494;
-  --_theme---color--text-subtle:#949494;
-  --_theme---display--services:#686868;
-  --_theme---display--year:#5e5e5e;
-}
-html[data-theme-status="light"] body {
-  --_theme---color--text-muted:#606060;
-  --_theme---color--text-subtle:#606060;
-  --_theme---display--services:#797979;
-  --_theme---display--year:#838383;
-}
 html body :is(.case_index_eyebrow,.case_index_prompt,.u-text-muted-label,.services_eyebrow) {
   color:var(--_theme---color--text-muted);
 }
@@ -953,5 +935,11 @@ html body :is(.case_index_eyebrow,.case_index_prompt,.u-text-muted-label,.servic
   html body .is-editorial-header .editorial_hero_title {align-self:center}
   html body .is-editorial-header .is-subpage-hero > :has(> .scroll_arrow_mask) {
     grid-row:3;align-self:end;justify-self:end;margin-block:0;
+  }
+}
+
+@media(max-width:47.9375rem) {
+  html body .footer_legal > [data-wf--button--variant="footer-back-to-top"] {
+    grid-column:2;grid-row:1;align-self:start;justify-self:end;margin-top:0;
   }
 }

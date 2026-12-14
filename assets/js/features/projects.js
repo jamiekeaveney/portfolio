@@ -352,7 +352,7 @@ const initWorkSlider = (() => {
         if (!sDrag) coast(false);
         return;
       }
-      advance(S, deltaTime, sDrag ? 65 : S.arrowStep == null ? 18 : 10);
+      advance(S, deltaTime, sDrag ? DRAG_RATE : 9.9);
       const velocity = (S.cur - (S.lastPosition ?? S.cur)) / Math.max(deltaTime, 1);
       const remaining = Math.abs(S.tgt - S.cur);
       coast((sDrag && sMoved) || Math.abs(velocity) > .45 ||
@@ -361,26 +361,30 @@ const initWorkSlider = (() => {
       renderSlide();
       if (S.faces && (velocity || S.bending)) {
         // A screen-space wave keeps the loop seamless when clones wrap.
-        // A single short response, bounded so the tail cannot move backwards
-        // on a sudden wheel impulse. Let it settle freely on release.
-        const dt = Math.min(deltaTime, 64) / 1000;
         const previous = S.wave || 0;
-        const target = Math.tanh(velocity * 85 / S.pitch);
-        const wave = previous + (target - previous) * (1 - Math.exp(-19 * dt));
+        const target = Math.tanh(velocity * 150 / S.pitch);
+        const tau = Math.abs(target) > Math.abs(previous) ? 55 : 115;
+        const wave = previous + (target - previous) * -Math.expm1(-deltaTime / tau);
         S.bending = !reducedMotion.matches && Math.abs(wave) > .0003;
         S.wave = S.bending ? wave : 0;
-        const reach = Math.min(S.viewport * .105, S.pitch * .36);
-        S.faces.forEach((face, i) => {
+        // Limit extension on narrow screens. No per-frame element measurements.
+        const reach = Math.min(S.viewport * .24, S.pitch * .88);
+        const start = Math.max(0, Math.floor(-S.paintedPosition / S.pitch) - 2);
+        const end = Math.min(S.faces.length, Math.ceil((S.viewport - S.paintedPosition) / S.pitch) + 2);
+        for (let i = S.firstFace; i < S.lastFace; i++) {
+          if (!S.bending || i < start || i >= end) S.faces[i].style.translate = S.faces[i].style.scale = "";
+        }
+        S.firstFace = start;
+        S.lastFace = S.bending ? end : start;
+        for (let i = start; i < S.lastFace; i++) {
+          const face = S.faces[i];
           const centre = S.paintedPosition + (i + .5) * S.pitch;
           const fraction = Math.max(0, Math.min(1, centre / S.viewport));
           const trail = wave < 0 ? fraction : 1 - fraction;
           const lag = trail * trail * (3 - 2 * trail);
-          const moving = S.bending && centre > -2 * S.pitch && centre < S.viewport + 2 * S.pitch;
-          const shift = moving ? (-wave * reach * lag).toFixed(2) + "px 0" : "";
-          const size = moving ? (1 - Math.abs(wave) * .075 * lag).toFixed(4) : "";
-          if (face.style.translate !== shift) face.style.translate = shift;
-          if (face.style.scale !== size) face.style.scale = size;
-        });
+          face.style.translate = (-wave * reach * lag).toFixed(3) + "px";
+          face.style.scale = (1 - Math.abs(wave) * .15 * lag).toFixed(5);
+        }
       }
     }
     function renderSlide() {
@@ -409,6 +413,7 @@ const initWorkSlider = (() => {
       gsap.ticker.remove(slideTick);
       S.faces?.forEach(face => { face.style.translate = face.style.scale = ""; });
       S.lastPosition = null;
+      S.firstFace = S.lastFace = 0;
       S.wave = 0;
       S.bending = false;
     }
