@@ -359,7 +359,8 @@ const initWorkSlider = (() => {
         (track.hasAttribute("data-coasting") && (remaining > 2 || Math.abs(S.wave) > .03)));
       S.lastPosition = S.cur;
       renderSlide();
-      if (S.faces && (velocity || S.bending)) {
+      // Wheel input moves the track only; never deform each passing card.
+      if (S.faces && S.elastic && (velocity || S.bending)) {
         // A screen-space wave keeps the loop seamless when clones wrap.
         const previous = S.wave || 0;
         const target = Math.tanh(velocity * 150 / S.pitch);
@@ -399,9 +400,18 @@ const initWorkSlider = (() => {
       if (step !== markedSlideStep) rollNumber(step);
       markCurrentSlide(activeIdx, step);
     }
+    function clearElastic() {
+      if (!S.elastic) return;
+      for (let i = S.firstFace; i < S.lastFace; i++) {
+        S.faces[i].style.translate = S.faces[i].style.scale = "";
+      }
+      S.firstFace = S.lastFace = S.wave = 0;
+      S.bending = S.elastic = false;
+    }
     function snapSlideStep(direction) {
       if (!S.pitch) return;
       const step = S.arrowStep ?? Math.round(-S.cur / S.pitch);
+      S.elastic = true;
       S.arrowStep = step - direction;
       S.tgt = -S.arrowStep * S.pitch;
     }
@@ -411,7 +421,7 @@ const initWorkSlider = (() => {
       gsap.killTweensOf(galleryNumber);
       if (markedSlideStep !== undefined) drawNumber(markedSlideStep);
       gsap.ticker.remove(slideTick);
-      S.faces?.forEach(face => { face.style.translate = face.style.scale = ""; });
+      clearElastic();
       S.lastPosition = null;
       S.firstFace = S.lastFace = 0;
       S.wave = 0;
@@ -440,6 +450,7 @@ const initWorkSlider = (() => {
 
       if (!sMoved && Math.abs(event.clientX - sStartX) > DRAG_THRESHOLD) {
         sMoved = true;
+        S.elastic = true;
         clearPointerFocus();
         try {
           track.setPointerCapture(sPid);
@@ -739,6 +750,7 @@ const initWorkSlider = (() => {
       clearPointerFocus();
       if (mode === "slide") {
         S.arrowStep = null;
+        clearElastic();
         S.tgt -= delta * 1.25;
         if (Math.abs(S.tgt-S.cur)>45) coast(true);
       } else {

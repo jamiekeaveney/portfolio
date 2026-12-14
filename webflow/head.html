@@ -57,6 +57,21 @@
   if (viewport && !viewport.content.includes("viewport-fit=")) {
     viewport.content += ", viewport-fit=cover";
   }
+  // Close on activation, even before the deferred router has attached.
+  document.addEventListener("click", event => {
+    const link = event.target.closest(".nav_mobile_wrap a[href]");
+    const menu = document.getElementById("nav-toggle");
+    if (!link || !menu?.checked || event.button || event.metaKey || event.ctrlKey ||
+        event.altKey || event.shiftKey || link.target === "_blank") return;
+    menu.checked = false;
+    menu.dispatchEvent(new Event("change", {bubbles:true}));
+    if (root.hasAttribute("data-router-ready") || link.origin !== location.origin ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const href = link.href;
+    setTimeout(() => location.assign(href), 900);
+  }, true);
   function releaseCover() {
     root.removeAttribute("data-loader-pending");
     root.removeAttribute("data-loader-active");
@@ -70,4 +85,4 @@
   }, 10000);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-2.0.14/dist/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-2.0.15/dist/css/site.css">

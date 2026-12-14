@@ -528,6 +528,7 @@ function startPortfolio() {
         }) : runPageEnterAnimation(t.next.container, historyScrollTarget)
     } ]
   });
+  document.documentElement.setAttribute("data-router-ready", "");
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startPortfolio, {
