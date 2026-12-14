@@ -231,7 +231,8 @@ function finishLoaderCover(){
   document.dispatchEvent(new CustomEvent('jk:loader-finished'));
 }
 function runPageOnceAnimation(page) {
-  const y=(navType==='reload'||navType==='back_forward')?getSavedScroll(location.href):0;
+  const restored = document.documentElement.dataset.frameReturn;
+  const y=restored !== undefined ? Number(restored) : (navType==='reload'||navType==='back_forward')?getSavedScroll(location.href):0;
   page.dataset.restoreScroll=String(y>0);
   const wrap=document.querySelector('[data-load-wrap]');
   const introRequested = document.documentElement.hasAttribute('data-loader-pending');
@@ -523,7 +524,7 @@ function startPortfolio() {
       }) : runPageLeaveAnimation(t.current.container),
       enter: async t => menuNavigation(t) ? gsap.fromTo(t.next.container,
         {autoAlpha: 0, zIndex: 3}, {
-          autoAlpha: 1, duration: reducedMotion ? 0 : .36, delay: reducedMotion ? 0 : .12,
+          autoAlpha: 1, duration: reducedMotion ? 0 : .36, delay: reducedMotion ? 0 : .53,
           clearProps: "opacity,visibility,zIndex", onComplete: () => resetPage(t.next.container, 0)
         }) : runPageEnterAnimation(t.next.container, historyScrollTarget)
     } ]

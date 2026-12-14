@@ -420,3 +420,19 @@ html[data-theme-status="dark"] body :is(.home_card_wrap .home_card_caption,.work
 
 .case_nav_current{align-self:center;line-height:1.3;height:1.3em;padding:0;margin:0}
 .work_list_label .project_card_details,.work_list_label .project_card_name,.work_list_label .project_card_client{color:inherit}
+
+/* Blend the outline and glyph as one unit over footage in either theme. */
+html[data-theme-status] body :is(.work_nav_button,.case_nav_controls .case_nav_link){
+  mix-blend-mode:difference;
+  color:white;
+  border-color:rgb(255 255 255 / .68);
+  background:transparent;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+html[data-theme-status] body :is(.work_nav_button,.case_nav_controls .case_nav_link) svg {color:inherit}
+@media(hover:hover) {
+  html[data-theme-status] body :is(.work_nav_button,.case_nav_controls .case_nav_link):hover {
+    color:black;background:white;border-color:white;
+  }
+}

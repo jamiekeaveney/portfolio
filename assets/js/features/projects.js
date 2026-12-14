@@ -361,13 +361,15 @@ const initWorkSlider = (() => {
       renderSlide();
       if (S.faces && (velocity || S.bending)) {
         // A screen-space wave keeps the loop seamless when clones wrap.
-        const target = reducedMotion.matches ? 0 : Math.tanh(velocity * 155 / S.pitch);
+        // Filter wheel impulses twice with the same exponential response as the track.
+        const dt = Math.min(deltaTime, 64) / 1000;
+        const impulse = Math.tanh(velocity * 110 / S.pitch);
+        S.drive = reducedMotion.matches ? 0 : (S.drive || 0) + (impulse - (S.drive || 0)) * (1 - Math.exp(-14 * dt));
         const previous = S.wave || 0;
-        const tau = Math.abs(target) > Math.abs(previous) ? 55 : 105;
-        const wave = previous + (target - previous) * (1 - Math.exp(-deltaTime / tau));
-        S.bending = !reducedMotion.matches && Math.abs(wave) > .001;
+        const wave = previous + (S.drive - previous) * (1 - Math.exp(-10 * dt));
+        S.bending = !reducedMotion.matches && Math.max(Math.abs(wave), Math.abs(S.drive)) > .0002;
         S.wave = S.bending ? wave : 0;
-        const reach = Math.min(S.viewport * .29, S.pitch * 1.15);
+        const reach = Math.min(S.viewport * .15, S.pitch * .56);
         S.faces.forEach((face, i) => {
           const centre = S.paintedPosition + (i + .5) * S.pitch;
           const fraction = Math.max(0, Math.min(1, centre / S.viewport));
@@ -375,7 +377,7 @@ const initWorkSlider = (() => {
           const lag = trail * trail * (3 - 2 * trail);
           const moving = S.bending && centre > -2 * S.pitch && centre < S.viewport + 2 * S.pitch;
           const shift = moving ? (-wave * reach * lag).toFixed(2) + "px 0" : "";
-          const size = moving ? (1 - Math.abs(wave) * .19 * lag).toFixed(4) : "";
+          const size = moving ? (1 - Math.abs(wave) * .095 * lag).toFixed(4) : "";
           if (face.style.translate !== shift) face.style.translate = shift;
           if (face.style.scale !== size) face.style.scale = size;
         });
@@ -407,7 +409,7 @@ const initWorkSlider = (() => {
       gsap.ticker.remove(slideTick);
       S.faces?.forEach(face => { face.style.translate = face.style.scale = ""; });
       S.lastPosition = null;
-      S.wave = 0;
+      S.drive = S.wave = 0;
       S.bending = false;
     }
     root.addEventListener("keydown", event => {

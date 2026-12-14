@@ -101,6 +101,29 @@
     panel?.addEventListener("transitionend", event => {
       if (event.propertyName === "clip-path" && !toggle?.checked) paintBrowserFrame();
     });
+    let refreshTimer;
+    if (toggle && root.hasAttribute("data-resume-menu")) {
+      toggle.checked = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute("data-resume-menu")));
+    }
+    function refreshSafariFrame() {
+      clearTimeout(refreshTimer);
+      if (!toggle?.checked || !/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          !/Version.+Safari/.test(navigator.userAgent) || navigator.standalone) return;
+      const href = location.href;
+      refreshTimer = setTimeout(() => {
+        if (href !== location.href || root.hasAttribute("data-transitioning") || document.hidden) return;
+        try {
+          sessionStorage.setItem("jk-frame-return", JSON.stringify({
+            href, menu:toggle.checked, time:Date.now(), y:window.scrollY
+          }));
+          location.reload();
+        } catch {}
+      }, 360);
+    }
+    panel?.addEventListener("click", e => {
+      if (e.target.closest("a[href]:not([data-theme-toggle])")) clearTimeout(refreshTimer);
+    }, true);
     syncMenu();
     toggle?.addEventListener("change", syncMenu);
     document.addEventListener("click", event => {
@@ -310,6 +333,7 @@
 
       try {
         sessionStorage.setItem(SETTINGS.storageKey, lastSystem + ":" + value);
+        refreshSafariFrame();
       } catch {}
     }))));
     nav.querySelectorAll("[data-theme-toggle]").forEach((button => button.addEventListener("keydown", (event => {

@@ -387,7 +387,7 @@
     gsap.registerPlugin(SplitText, ScrollTrigger);
     const page = document.querySelector('[data-barba="container"]');
     prepare(page);
-    if (!document.documentElement.hasAttribute("data-loader-active") && !page.querySelector?.(".home_hero_heading")) showLoad(page);
+    if (!document.documentElement.hasAttribute("data-loader-active") && (document.documentElement.hasAttribute("data-frame-return") || !page.querySelector?.(".home_hero_heading"))) showLoad(page);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const navBar = document.querySelector(".nav_layout > .nav_bar");
     if (navBar && !motion.matches) {
@@ -419,7 +419,9 @@
       const s = pages.get(d.next.container);
       if (!s) return;
       const home=d.next.container.querySelector(".home_hero_heading");
-      if (home || (innerWidth < 992 && d.trigger?.closest?.(".nav_mobile_link"))) play(d.next.container, true);
+      // Let afterEnter start the sequence once the closing panel has cleared the hero.
+      if (innerWidth < 992 && d.trigger?.closest?.(".nav_mobile_link")) return;
+      if (home) play(d.next.container, true);
       else s.tweens.push(gsap.delayedCall(SETTINGS.parallaxIntroDelay, () => play(d.next.container,true)));
     }));
     const once = window.runPageOnceAnimation;
