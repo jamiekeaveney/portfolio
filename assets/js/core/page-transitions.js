@@ -508,6 +508,7 @@ function startPortfolio() {
     runPageOnceAnimation(game);
     return;
   }
+  const menuNavigation = t => innerWidth < 992 && t.trigger?.closest?.(".nav_mobile_link");
   barba.init({
     debug: !1,
     timeout: 7e3,
@@ -516,8 +517,15 @@ function startPortfolio() {
       name: "default",
       sync: !0,
       once: async t => (initOnceFunctions(), runPageOnceAnimation(t.next.container)),
-      leave: async t => runPageLeaveAnimation(t.current.container),
-      enter: async t => runPageEnterAnimation(t.next.container, historyScrollTarget)
+      leave: async t => menuNavigation(t) ? gsap.to(t.current.container, {
+        autoAlpha: 0, duration: reducedMotion ? 0 : .32, ease: "sine.out",
+        onComplete: () => t.current.container.remove()
+      }) : runPageLeaveAnimation(t.current.container),
+      enter: async t => menuNavigation(t) ? gsap.fromTo(t.next.container,
+        {autoAlpha: 0, zIndex: 3}, {
+          autoAlpha: 1, duration: reducedMotion ? 0 : .36, delay: reducedMotion ? 0 : .12,
+          clearProps: "opacity,visibility,zIndex", onComplete: () => resetPage(t.next.container, 0)
+        }) : runPageEnterAnimation(t.next.container, historyScrollTarget)
     } ]
   });
 }

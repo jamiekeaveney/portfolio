@@ -152,9 +152,9 @@
           );
       });
       item
-        .querySelectorAll("video,.project_card_action")
+        .querySelectorAll("video")
         .forEach((x) => x.remove());
-      item.querySelector(".project_card_visual").append(plate(name));
+      item.querySelector(".work_card_poster").replaceChildren(plate(name));
       track.insertBefore(item, track.children[at] || null);
       for (const rows of page.querySelectorAll(
         "[data-work-list-track] .w-dyn-items",

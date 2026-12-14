@@ -162,9 +162,9 @@
       const previous = entries[index - 1], sameRow = previous && Math.abs(previous.el.getBoundingClientRect().top - el.getBoundingClientRect().top) < 20;
       const tween = gsap.to(roller, {
         y: () => -target * roller.firstElementChild.getBoundingClientRect().height,
-        duration: Math.min(2.4, 1.1 + target * .08),
-        delay: sameRow ? .18 : 0,
-        ease: "power3.inOut",
+        duration: Math.min(1.05, .65 + target * .04),
+        delay: sameRow ? .06 : 0,
+        ease: "power2.out",
         paused: true
       });
       let played = false;
@@ -176,13 +176,14 @@
       };
       const check = () => {
         const r = trigger.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight * .8) play();
+        if (r.bottom > 0 && r.top < innerHeight * .98) play();
       };
       checks.push(check);
       ScrollTrigger.create({
         trigger: trigger,
-        start: "top 80%",
+        start: "top 98%",
         onEnter: play,
+        onLeave: () => { if (played) tween.progress(1); },
         onRefresh: check
       });
     }));

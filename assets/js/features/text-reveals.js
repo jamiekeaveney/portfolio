@@ -419,7 +419,7 @@
       const s = pages.get(d.next.container);
       if (!s) return;
       const home=d.next.container.querySelector(".home_hero_heading");
-      if (home) play(d.next.container, true);
+      if (home || (innerWidth < 992 && d.trigger?.closest?.(".nav_mobile_link"))) play(d.next.container, true);
       else s.tweens.push(gsap.delayedCall(SETTINGS.parallaxIntroDelay, () => play(d.next.container,true)));
     }));
     const once = window.runPageOnceAnimation;

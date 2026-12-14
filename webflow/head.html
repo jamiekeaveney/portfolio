@@ -30,9 +30,10 @@
   const root = document.documentElement;
   if (root.matches(".wf-design-mode, .wf-editor")) return;
 
-  let light = false;
+  let light = !!window.matchMedia?.("(prefers-color-scheme: light)")?.matches;
   try {
-    light = localStorage.getItem("jk-theme") === "light";
+    const saved = localStorage.getItem("jk-theme");
+    if (saved === "light" || saved === "dark") light = saved === "light";
   } catch {}
   root.classList.add("page_shell");
   root.classList.toggle("u-theme-light", light);
@@ -68,4 +69,4 @@
   }, 10000);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-2.0.8/dist/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jamiekeaveney/portfolio@release-2.0.9/dist/css/site.css">

@@ -629,7 +629,7 @@ html body .work_card_link[href^="#nda-"] {
 html
   body
   [href^="#nda-"]
-  :is(.project_card_action, .work_card_image, .work_card_poster) {
+  .work_card_image {
   display: none !important;
 }
 html body .work_card_link[href^="#nda-"] .work_card_meta {
@@ -848,8 +848,8 @@ html body .projects_wrap .work_list_center > .list_action {
   html body .projects_wrap .work_list_center {
     isolation:isolate;font-size:var(--_typography---font-size--text-main);
   }
-  .work_list_center::before {bottom:calc(-1 * var(--frame-pad) - 1rem - 2.6em - 2px)}
-  .work_list_center:has(.list_action:hover)::before {opacity:1;transform:scale(1)}
+  .work_list_center::before {pointer-events:auto;bottom:calc(-1 * var(--frame-pad) - 1rem - 2.6em - 2px)}
+  .work_list_center:is(:hover,:focus-within)::before {opacity:1;transform:scale(1)}
   [data-work-switching] .work_list_center::before {opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
@@ -858,7 +858,7 @@ html body .projects_wrap .work_list_center > .list_action {
 
 /* Keep display greys separate from small text and preserve active service contrast. */
 html body .is-work-year, html body .is-work-year .work_display {color:var(--_theme---display--year,#414141)}
-html body .marquee_wordmark .marquee_text {color:var(--_theme---display--marquee,#343434)}
+html body .marquee_wordmark .marquee_text {color:var(--action-paper)}
 @media(min-width:62rem){
   html body .services_heading:not(.is-active) {color:var(--_theme---display--services,#535353)}
 }
@@ -890,3 +890,37 @@ html[data-theme-status="dark"] .private_notice::backdrop {background:rgb(100 100
 .private_notice h2 {font:inherit;font-size:1.75rem;line-height:1.1;margin:0 0 1rem}
 .private_notice p {margin:0 0 2rem}
 .private_notice button {display:inline-flex;cursor:pointer;background:var(--action-paper);color:var(--action-ink);padding:.65em 1em;border-radius:999px}
+
+/* Use the same display scale and top rule as the editorial pages. */
+@media(min-width:62rem) {
+  html body .project_hero_contain {
+    padding-top:var(--hero-start);display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-template-rows:auto 1fr;column-gap:var(--site--gutter);align-items:end;
+  }
+  html body .project_hero_contain > .project_hero_deliverables,
+  html body .project_hero_contain > .project_hero_title_wrap {
+    width:100%;margin:0;max-width:none;min-width:0;
+  }
+  html body .project_hero_contain > .project_hero_summary_wrap {
+    position:static;width:min(100%,16.25rem);max-width:none;padding-bottom:1.1vw;
+  }
+  html body .project_hero_title {
+    font-size:9.5vw;line-height:1;letter-spacing:-.03em;text-wrap:balance;
+  }
+}
+html[data-theme-status] body {
+  --_theme---color--text-muted:#949494;
+  --_theme---color--text-subtle:#949494;
+  --_theme---display--services:#686868;
+  --_theme---display--year:#5e5e5e;
+}
+html[data-theme-status="light"] body {
+  --_theme---color--text-muted:#606060;
+  --_theme---color--text-subtle:#606060;
+  --_theme---display--services:#797979;
+  --_theme---display--year:#838383;
+}
+html body :is(.case_index_eyebrow,.case_index_prompt,.u-text-muted-label,.services_eyebrow) {
+  color:var(--_theme---color--text-muted);
+}
