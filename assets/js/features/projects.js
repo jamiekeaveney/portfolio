@@ -330,7 +330,7 @@ const initWorkSlider = (() => {
       if (cards.length < 2) return;
       S.pitch = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
       if (!S.pitch) return;
-      S.faces = cards.map(card => card.querySelector(".work_card_thumb"));
+      S.faces = cards;
       S.viewport = root.clientWidth;
       var span = S.pitch * N;
       const wrap = gsap.utils.wrap(-span, 0);
@@ -356,20 +356,28 @@ const initWorkSlider = (() => {
       const velocity = (S.cur - (S.lastPosition ?? S.cur)) / Math.max(deltaTime, 1);
       const remaining = Math.abs(S.tgt - S.cur);
       coast((sDrag && sMoved) || Math.abs(velocity) > .45 ||
-        (track.hasAttribute("data-coasting") && remaining > 2));
+        (track.hasAttribute("data-coasting") && (remaining > 2 || Math.abs(S.wave) > .03)));
       S.lastPosition = S.cur;
       renderSlide();
       if (S.faces && (velocity || S.bending)) {
-        const strength = reducedMotion.matches ? 0 : Math.min(.065, Math.abs(velocity) * .014);
-        S.bending = strength > .0001;
-        const half = S.viewport / 2;
+        // A screen-space wave keeps the loop seamless when clones wrap.
+        const target = reducedMotion.matches ? 0 : Math.tanh(velocity * 155 / S.pitch);
+        const previous = S.wave || 0;
+        const tau = Math.abs(target) > Math.abs(previous) ? 55 : 105;
+        const wave = previous + (target - previous) * (1 - Math.exp(-deltaTime / tau));
+        S.bending = !reducedMotion.matches && Math.abs(wave) > .001;
+        S.wave = S.bending ? wave : 0;
+        const reach = Math.min(S.viewport * .29, S.pitch * 1.15);
         S.faces.forEach((face, i) => {
-          if (!face) return;
           const centre = S.paintedPosition + (i + .5) * S.pitch;
-          const x = (centre - half) / half;
-          const value = S.bending && Math.abs(centre-half) < half+S.pitch
-            ? '1 ' + (1 - strength * Math.max(0, 1-x*x)).toFixed(4) : '';
-          if (face.style.scale !== value) face.style.scale = value;
+          const fraction = Math.max(0, Math.min(1, centre / S.viewport));
+          const trail = wave < 0 ? fraction : 1 - fraction;
+          const lag = trail * trail * (3 - 2 * trail);
+          const moving = S.bending && centre > -2 * S.pitch && centre < S.viewport + 2 * S.pitch;
+          const shift = moving ? (-wave * reach * lag).toFixed(2) + "px 0" : "";
+          const size = moving ? (1 - Math.abs(wave) * .19 * lag).toFixed(4) : "";
+          if (face.style.translate !== shift) face.style.translate = shift;
+          if (face.style.scale !== size) face.style.scale = size;
         });
       }
     }
@@ -397,8 +405,9 @@ const initWorkSlider = (() => {
       gsap.killTweensOf(galleryNumber);
       if (markedSlideStep !== undefined) drawNumber(markedSlideStep);
       gsap.ticker.remove(slideTick);
-      S.faces?.forEach(face => { if (face) face.style.scale = ""; });
+      S.faces?.forEach(face => { face.style.translate = face.style.scale = ""; });
       S.lastPosition = null;
+      S.wave = 0;
       S.bending = false;
     }
     root.addEventListener("keydown", event => {

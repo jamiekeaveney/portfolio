@@ -928,10 +928,30 @@ html body :is(.case_index_eyebrow,.case_index_prompt,.u-text-muted-label,.servic
 .private_backdrop {display:none}
 .work_gallery_wrap .private_backdrop {
   display:grid;place-items:center;position:absolute;inset:0;overflow:hidden;
-  pointer-events:none;background:#161616;color:#ededed;border-radius:inherit;
+  pointer-events:none;color:#ededed;border-radius:inherit;
+  background:radial-gradient(ellipse at 48% 46%,#505050,#383838 48%,#202020 90%);
 }
 .private_backdrop .brand_art {
   display:grid;width:100%;opacity:.48;transform:scale(1.65);
   filter:blur(clamp(1.4rem,3vw,3rem));
 }
 .private_backdrop svg {width:100%;height:auto;max-height:14rem;fill:currentColor}
+
+/* Keep the arrow in the same viewport row; let the copy absorb an extra line. */
+@media(max-width:47.9375rem) {
+  html body .section_wrap.is-editorial-header {
+    box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column;
+    padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px));
+  }
+  html body .is-editorial-header .is-header-contain {
+    display:flex;flex-direction:column;flex:1 0 auto;min-height:0;width:100%;
+  }
+  html body .is-editorial-header .is-subpage-hero {
+    flex:1 0 auto;min-height:0;grid-template-rows:auto 1fr auto;
+    row-gap:clamp(1rem,4svh,3rem);align-content:stretch;
+  }
+  html body .is-editorial-header .editorial_hero_title {align-self:center}
+  html body .is-editorial-header .is-subpage-hero > :has(> .scroll_arrow_mask) {
+    grid-row:3;align-self:end;justify-self:end;margin-block:0;
+  }
+}

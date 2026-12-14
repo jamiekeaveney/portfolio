@@ -12,8 +12,8 @@
   };
   const root = document.documentElement;
   function paintBrowserFrame() {
-    const color = getComputedStyle(root).getPropertyValue("--loader-surface").trim();
-    if (!color) return;
+    const color = root.dataset.themeStatus === "light" ? "#ebebeb" : "#000000";
+    document.body.style.backgroundColor = color;
     root.style.backgroundColor = color;
     root.style.colorScheme = root.dataset.themeStatus;
     let meta = document.querySelector('meta[name="theme-color"]');
@@ -22,6 +22,10 @@
       meta.name = "theme-color";
       document.head.prepend(meta);
     }
+    document.querySelectorAll('meta[name="theme-color"]').forEach(node => {
+      if (node !== meta) node.remove();
+    });
+    meta.removeAttribute("media");
     meta.content = color;
     for (const side of ["top", "bottom"]) {
       let edge = document.body.querySelector(`[data-browser-edge="${side}"]`);
@@ -35,6 +39,15 @@
     }
   }
   function applyTheme(theme) {
+    if (root.dataset.themeStatus !== theme) {
+      root.setAttribute("data-theme-changing", "");
+      clearTimeout(window.JKThemeTimer);
+      void root.offsetWidth;
+      window.JKThemeTimer = setTimeout(() => {
+        root.removeAttribute("data-theme-changing");
+        paintBrowserFrame();
+      }, 350);
+    }
     const light = theme === "light";
     root.dataset.themeStatus = theme;
     root.classList.toggle("u-theme-light", light);
@@ -85,6 +98,9 @@
       toggle.checked = false;
       toggle.dispatchEvent(new Event("change", {bubbles:true}));
     }
+    panel?.addEventListener("transitionend", event => {
+      if (event.propertyName === "clip-path" && !toggle?.checked) paintBrowserFrame();
+    });
     syncMenu();
     toggle?.addEventListener("change", syncMenu);
     document.addEventListener("click", event => {
@@ -288,11 +304,10 @@
     nav.querySelectorAll("[data-theme-toggle]").forEach((button => button.addEventListener("click", (event => {
       event.preventDefault();
       const value = root.dataset.themeStatus === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme-changing", "");
-      clearTimeout(window.JKThemeTimer);
+
       theme = value;
       applyTheme(value);
-      window.JKThemeTimer = setTimeout((() => root.removeAttribute("data-theme-changing")), 350);
+
       try {
         sessionStorage.setItem(SETTINGS.storageKey, lastSystem + ":" + value);
       } catch {}
