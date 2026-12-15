@@ -330,8 +330,6 @@ const initWorkSlider = (() => {
       if (cards.length < 2) return;
       S.pitch = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
       if (!S.pitch) return;
-      S.faces = cards;
-      S.viewport = root.clientWidth;
       var span = S.pitch * N;
       const wrap = gsap.utils.wrap(-span, 0);
       S.wrap = position => wrap(position) - galleryBuffer * S.pitch;
@@ -348,7 +346,7 @@ const initWorkSlider = (() => {
         return;
       }
       if (frozen || fading || !S.pitch) return;
-      if (S.cur === S.tgt && S.cur === S.lastPosition && !S.bending) {
+      if (S.cur === S.tgt && S.cur === S.lastPosition) {
         if (!sDrag) coast(false);
         return;
       }
@@ -356,37 +354,10 @@ const initWorkSlider = (() => {
       const velocity = (S.cur - (S.lastPosition ?? S.cur)) / Math.max(deltaTime, 1);
       const remaining = Math.abs(S.tgt - S.cur);
       coast((sDrag && sMoved) || Math.abs(velocity) > .45 ||
-        (track.hasAttribute("data-coasting") && (remaining > 2 || Math.abs(S.wave) > .03)));
+        (track.hasAttribute("data-coasting") && remaining > 2));
       S.lastPosition = S.cur;
       renderSlide();
-      // Wheel input moves the track only; never deform each passing card.
-      if (S.faces && S.elastic && (velocity || S.bending)) {
-        // A screen-space wave keeps the loop seamless when clones wrap.
-        const previous = S.wave || 0;
-        const target = Math.tanh(velocity * 150 / S.pitch);
-        const tau = Math.abs(target) > Math.abs(previous) ? 55 : 115;
-        const wave = previous + (target - previous) * -Math.expm1(-deltaTime / tau);
-        S.bending = !reducedMotion.matches && Math.abs(wave) > .0003;
-        S.wave = S.bending ? wave : 0;
-        // Limit extension on narrow screens. No per-frame element measurements.
-        const reach = Math.min(S.viewport * .24, S.pitch * .88);
-        const start = Math.max(0, Math.floor(-S.paintedPosition / S.pitch) - 2);
-        const end = Math.min(S.faces.length, Math.ceil((S.viewport - S.paintedPosition) / S.pitch) + 2);
-        for (let i = S.firstFace; i < S.lastFace; i++) {
-          if (!S.bending || i < start || i >= end) S.faces[i].style.translate = S.faces[i].style.scale = "";
-        }
-        S.firstFace = start;
-        S.lastFace = S.bending ? end : start;
-        for (let i = start; i < S.lastFace; i++) {
-          const face = S.faces[i];
-          const centre = S.paintedPosition + (i + .5) * S.pitch;
-          const fraction = Math.max(0, Math.min(1, centre / S.viewport));
-          const trail = wave < 0 ? fraction : 1 - fraction;
-          const lag = trail * trail * (3 - 2 * trail);
-          face.style.translate = (-wave * reach * lag).toFixed(3) + "px";
-          face.style.scale = (1 - Math.abs(wave) * .15 * lag).toFixed(5);
-        }
-      }
+
     }
     function renderSlide() {
       if (!S.wrap) return;
@@ -400,18 +371,9 @@ const initWorkSlider = (() => {
       if (step !== markedSlideStep) rollNumber(step);
       markCurrentSlide(activeIdx, step);
     }
-    function clearElastic() {
-      if (!S.elastic) return;
-      for (let i = S.firstFace; i < S.lastFace; i++) {
-        S.faces[i].style.translate = S.faces[i].style.scale = "";
-      }
-      S.firstFace = S.lastFace = S.wave = 0;
-      S.bending = S.elastic = false;
-    }
     function snapSlideStep(direction) {
       if (!S.pitch) return;
       const step = S.arrowStep ?? Math.round(-S.cur / S.pitch);
-      S.elastic = true;
       S.arrowStep = step - direction;
       S.tgt = -S.arrowStep * S.pitch;
     }
@@ -421,11 +383,7 @@ const initWorkSlider = (() => {
       gsap.killTweensOf(galleryNumber);
       if (markedSlideStep !== undefined) drawNumber(markedSlideStep);
       gsap.ticker.remove(slideTick);
-      clearElastic();
       S.lastPosition = null;
-      S.firstFace = S.lastFace = 0;
-      S.wave = 0;
-      S.bending = false;
     }
     root.addEventListener("keydown", event => {
       if (isMobile() || locked() || fading || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
@@ -450,7 +408,6 @@ const initWorkSlider = (() => {
 
       if (!sMoved && Math.abs(event.clientX - sStartX) > DRAG_THRESHOLD) {
         sMoved = true;
-        S.elastic = true;
         clearPointerFocus();
         try {
           track.setPointerCapture(sPid);
@@ -464,7 +421,7 @@ const initWorkSlider = (() => {
     function endSlideDrag() {
       if (!sDrag) return;
       sDrag = false;
-      if (Math.abs(S.tgt-S.cur)<=2 && Math.abs(S.wave) < .03) coast(false);
+      if (Math.abs(S.tgt-S.cur)<=2) coast(false);
       setStatus("idle");
       try {
         track.releasePointerCapture(sPid);
@@ -750,7 +707,6 @@ const initWorkSlider = (() => {
       clearPointerFocus();
       if (mode === "slide") {
         S.arrowStep = null;
-        clearElastic();
         S.tgt -= delta * 1.25;
         if (Math.abs(S.tgt-S.cur)>45) coast(true);
       } else {
