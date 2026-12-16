@@ -193,7 +193,7 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
 [data-nav-icon]{display:none}
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
  .nav_links[data-state~=current]>.nav_item{--icon-open:var(--trigger-self-active,0)}
- .nav_links[data-state~=current]:not(:has(.nav_item:hover,.nav_item:has(:focus-visible)))>.nav_item:has(a:is(.w--current,[aria-current=page])){--icon-open:1}
+ .nav_links[data-state~=current]:not(:has(.nav_item:hover,.nav_item :focus-visible))>.nav_item:has(a:is(.w--current,[aria-current=page])){--icon-open:1}
  .nav_wrap .nav_item>[data-nav-icon]{
  display:block;pointer-events:none;flex:none;overflow:hidden;white-space:nowrap;
  font:normal 1em/1.3 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
@@ -202,6 +202,7 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
  transition:width var(--jk-slide),margin-left var(--jk-slide),translate var(--jk-slide),opacity var(--jk-slide)
  }
  html[data-theme-status=light] .nav_item>[data-nav-icon]{filter:invert(1)}
+ .nav_wrap[data-nav-compact=true] .nav_links[data-state~=current]>.nav_item:hover::after{content:"";position:absolute;left:100%;width:1.35em;top:0;bottom:0}
  .nav_wrap .nav_item .button_text{transition-duration:1s;transition-timing-function:cubic-bezier(.19,1,.22,1)}
  .footer_editorial_directory :is(a[href*="linkedin.com"],a[href*="x.com"],a[href*="twitter.com"],.footer_editorial_details .button_wrap)::after{
  content:"↗" / "";display:inline-block;opacity:var(--trigger-self-active,0);margin-left:.32em;translate:0 calc(.4em * (1 - var(--trigger-self-active,0)));transition:opacity .25s,translate var(--jk-slide);pointer-events:none}
