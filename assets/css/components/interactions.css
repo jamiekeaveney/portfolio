@@ -222,7 +222,6 @@ html :is(.case_nav_wrap,.case_nav_controls,.case_nav_link,.work_nav_wrap,.work_n
 
 @media(min-width:62rem){
   html .nav_wrap:is([data-wf--navigation--variant="top-of-page"],[data-wf--navigation--variant="scrolled"]) .nav_contact{grid-column:5/7}
-  html .nav_wrap[data-wf--navigation--variant="top-of-page"] .nav_links{grid-column:7/9}
   html .nav_wrap[data-wf--navigation--variant="top-of-page"] :is(.nav_clock,.theme_toggle_wrap){display:flex;visibility:visible;opacity:1;pointer-events:auto}
   .case_next_wrap .case_next_sticky{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--_spacing---space--8) + var(--_spacing---space--3))}
 }
