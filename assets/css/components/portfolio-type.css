@@ -19,7 +19,6 @@
 }
 @media (min-width: 62rem) {
   html .nav_wrap .nav_bar .nav_links:not(.nav_desktop_socials) {
-    grid-area: 1/7/2/12 !important;
     align-self: start;
     align-items: start;
     justify-self: stretch;
@@ -32,7 +31,6 @@
     .nav_wrap:is([data-wf--navigation--variant="top-of-page"],:not([data-wf--navigation--variant]):not(.w-variant-e72fbfa9-7432-caad-d8b8-f691e4b91418))
     .nav_bar
     .nav_links:not(.nav_desktop_socials) {
-    grid-column: 7/11 !important;
     display: grid;
     grid-template: repeat(2, var(--nav-row-pitch)) / repeat(2, minmax(0, 1fr));
     grid-auto-flow: column;
@@ -194,10 +192,6 @@ html
   html body .home_hero_heading_wrap .home_hero_heading .reveal_line_mask {
     overflow: visible !important;
     clip-path: inset(-0.045em -0.36em -0.025em);
-  }
-  html body .nav_wrap .nav_bar {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--site--gutter);
   }
   html body .nav_wrap .nav_bar .nav_local_block {
     justify-self: start;
@@ -675,10 +669,6 @@ html body .work_card_link[href^="#nda-"] .project_card_name {
 @keyframes portfolio-loop {from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--loop-width),0,0)}}
 [data-css-loop] {animation:portfolio-loop var(--loop-time) linear var(--loop-start) infinite;will-change:transform}
 [data-css-loop="reverse"] {animation-direction:reverse}
-@media(min-width:62rem) and (max-width:87rem){
-  html body .nav_wrap .nav_bar .nav_local_block {justify-self:end;margin-right:3.25rem}
-  html body .nav_wrap:is([data-wf--navigation--variant="top-of-page"],:not([data-wf--navigation--variant]):not(.w-variant-e72fbfa9-7432-caad-d8b8-f691e4b91418)) .nav_bar .nav_links:not(.nav_desktop_socials) {grid-column:6/10!important}
-}
 
 /* The track includes one trailing gap, so the loop seam is identical. */
 html body .marquee_collection.is-logo-row {
