@@ -99,7 +99,7 @@ html body .case_index_card :is(.case_index_status_attached,.case_index_title){ma
 }
 /* Equal caption breathing room without changing the layout or hover animation. */
 html body .hero_reel_media .showreel_card::before {
-  bottom:calc(var(--frame-cut,0px) - 2 * var(--caption-gap) - 1.3em);
+  bottom:calc(var(--frame-cut,0px) - 2 * var(--caption-gap) - 2.6em);
 }
 html body .case_index_card::before {bottom:calc(-1 * var(--caption-gap))}
 html body .case_index_card:has(.case_index_progress)::before {bottom:calc(-1 * var(--caption-gap) - .375rem)}
@@ -142,7 +142,7 @@ html[data-theme-status="dark"] body .work_gallery_wrap .private_backdrop .brand_
 html body .home_card_wrap .home_card_caption{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:.75rem;overflow:visible}
 html body .home_card_wrap .home_card_caption .project_card_details{display:contents}
 html:not([data-theme-status=dark]) body .home_card_wrap::before{background:var(--_theme---color--foreground,#111)}
-html:not([data-theme-status=dark]) body .home_card_wrap:is(:hover,:focus-within) :is(.project_card_name,.home_card_deliverables,.home_scope_arrow){color:var(--_theme---color--background,#eee)!important}
+html:not([data-theme-status=dark]) body .home_card_wrap:is(:hover,:focus-within) :is(.project_card_name){color:var(--_theme---color--background,#eee)!important}
 html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transition:color var(--portfolio-control-fade,.3s ease)}
 }
 @media (hover:hover) and (pointer:fine) and (min-width:62rem){
@@ -165,11 +165,11 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
 .services_media_panel:nth-child(3) [data-service-skills=effects]{display:flex}
 
 /* Credits follow the CMS link rather than the order of the project cards. */
-.home_card_wrap:has(a[href*="/project/sonic-the-hedgehog-3"]){--credits:"Cheltenham promo   /   Editing   /   Live-action compositing   /   Colour   /   2025   /   "}
-.home_card_wrap:has(a[href*="/project/ford-x-universal"]){--credits:"Universal Production Music   /   Motion design   /   Screen graphics   /   Editing   /   2026   /   "}
-.home_card_wrap:has(a[href*="/project/28-years-later"]){--credits:"Film campaign   /   Typography   /   Motion tracking   /   Compositing   /   2025   /   "}
-.home_card_wrap [data-detail=credits]{display:flex;position:absolute;inset:auto 0 0;overflow:hidden;white-space:pre;pointer-events:none;color:var(--_theme---color--text-muted);font-size:var(--_typography---font-size--text-main,1rem);line-height:1.3;letter-spacing:var(--_typography---letter-spacing--main)}
-[data-detail=credits]>div{flex:none;animation:jk-credits 40s linear infinite}
+.home_card_wrap:has(a[href*="/project/sonic-the-hedgehog-3"]){--credits:"Picture Editing, Character Compositing, Animated Effects, Colour Grading, "}
+.home_card_wrap:has(a[href*="/project/ford-x-universal"]){--credits:"Screen Capture Editing, Graphic Design, Motion Design, Interface Animation, "}
+.home_card_wrap:has(a[href*="/project/28-years-later"]){--credits:"Motion Tracking, Typography, Graphic Integration, Compositing, "}
+.home_card_wrap [data-detail=credits]{display:flex;position:absolute;inset:auto 0 0;overflow:hidden;white-space:pre;pointer-events:auto;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);color:var(--_theme---color--text-muted);font-size:var(--_typography---font-size--text-main,1rem);line-height:1.3;letter-spacing:var(--_typography---letter-spacing--main)}
+[data-detail=credits]>div{flex:none;animation:jk-credits 68s linear infinite}
 [data-detail=credits]>div::before{content:var(--credits,"") var(--credits,"") var(--credits,"")}
 @keyframes jk-credits{to{transform:translateX(-100%)}}
 .home_work_collection{margin-bottom:clamp(4rem,8vw,9rem)}
@@ -179,14 +179,13 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
  html body .home_card_wrap .home_card_caption{column-gap:0!important}
  html body .home_card_wrap .home_card_caption .project_card_client{margin-left:auto;white-space:nowrap;color:var(--_theme---color--text-muted)!important}
  html body .hero_reel_media .showreel_info .is-showreel-year{display:inline-flex;align-items:center;color:var(--_theme---color--text-muted)!important}
- .home_card_wrap .home_card_caption .home_card_deliverables,.hero_reel_media .is-showreel-year::after{
+ .home_card_wrap .home_card_caption .home_card_deliverables{
   position:static;flex:none;overflow:hidden;display:flex;justify-content:flex-start;align-items:center;
   width:calc(1.2em * var(--_trigger---off,0));margin-left:calc(.58em * var(--_trigger---off,0));
   transition:width var(--jk-slide),margin-left var(--jk-slide)
  }
  .home_card_wrap .home_card_caption .home_scope_arrow{translate:none!important;width:1.2em;min-width:1.2em}
- .hero_reel_media .is-showreel-year::after{content:"";height:1.2em;background:var(--_theme---color--foreground);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.06 1.94 6 3l2.25 2.25H1v1.5h7.25L6 9l1.06 1.06L11.12 6z'/%3E%3C/svg%3E") left center/1.2em 1.2em no-repeat}
- html:not([data-theme-status=dark]) .hero_reel_media:is(:hover,:focus-within) .is-showreel-year::after{background:#eee}
+
 }
 @media(max-width:61.99rem){.home_card_wrap [data-detail=credits]{display:none}}
 /* The icon lives in its link's layout slot. Current yields to hover/focus. */
@@ -195,21 +194,62 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
  .nav_links[data-state~=current]>.nav_item{--icon-open:var(--trigger-self-active,0)}
  .nav_links[data-state~=current]:not(:has(.nav_item:hover,.nav_item :focus-visible))>.nav_item:has(a:is(.w--current,[aria-current=page])){--icon-open:1}
  .nav_wrap .nav_item>[data-nav-icon]{
- display:block;pointer-events:none;flex:none;overflow:hidden;white-space:nowrap;
+ display:block;pointer-events:none;flex:none;overflow:visible;white-space:nowrap;
  font:normal 1em/1.3 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
- width:calc(1.2em * var(--icon-open,0));margin-left:calc(.25em * var(--icon-open,0));
- opacity:var(--icon-open,0);translate:0 calc(.65em * (1 - var(--icon-open,0)));
- transition:width var(--jk-slide),margin-left var(--jk-slide),translate var(--jk-slide),opacity var(--jk-slide)
+ width:calc(1em * var(--icon-open,0));margin-left:calc(.25em * var(--icon-open,0));
+ opacity:var(--icon-open,0);transform-origin:0 50%;transform:rotate(calc(-25deg * (1 - var(--icon-open,0)))) scale(calc(.35 + .65 * var(--icon-open,0)));
+ transition:width var(--jk-slide),margin-left var(--jk-slide),transform .48s cubic-bezier(.175,.885,.32,1.275),opacity .16s
  }
  html[data-theme-status=light] .nav_item>[data-nav-icon]{filter:invert(1)}
  .nav_wrap[data-nav-compact=true] .nav_links[data-state~=current]>.nav_item:hover::after{content:"";position:absolute;left:100%;width:1.35em;top:0;bottom:0}
  .nav_wrap .nav_item .button_text{transition-duration:1s;transition-timing-function:cubic-bezier(.19,1,.22,1)}
- .footer_editorial_directory :is(a[href*="linkedin.com"],a[href*="x.com"],a[href*="twitter.com"],.footer_editorial_details .button_wrap)::after{
- content:"↗" / "";display:inline-block;opacity:var(--trigger-self-active,0);margin-left:.32em;translate:0 calc(.4em * (1 - var(--trigger-self-active,0)));transition:opacity .25s,translate var(--jk-slide);pointer-events:none}
- .footer_editorial_directory .footer_editorial_details .button_wrap::after{content:"📋" / ""}
- .footer_editorial_directory .footer_editorial_details .button_wrap[data-copy-status=copied]::after{content:"✅" / "";opacity:1;translate:none}
+ .footer_editorial_details .button_text.is-alternate-text:not(.w-condition-invisible)::after{content:" 📋" / ""}
+ .footer_editorial_details .button_copy_confirmation::after{content:" ✅" / ""}
+ .footer_editorial_column:first-child .button_wrap::after{content:var(--footer-symbol,"") / "";display:inline-block;margin-left:.28em;pointer-events:none;opacity:var(--trigger-self-active,0);transform:rotate(calc(-25deg * (1 - var(--trigger-self-active,0)))) scale(var(--trigger-self-active,0));transition:opacity .16s,transform .48s cubic-bezier(.175,.885,.32,1.275)}
+ .footer_editorial_column a[href="/"]{--footer-symbol:"🏠"}
+ .footer_editorial_column a[href$="/projects"]{--footer-symbol:"📂"}
+ .footer_editorial_column a[href$="/approach"]{--footer-symbol:"🎬"}
+ .footer_editorial_column a[href$="/about"]{--footer-symbol:"👋🏻"}
 }
 @media(prefers-reduced-motion:reduce){
  .home_card_wrap [data-detail=credits]>div{animation:none}
- .footer_contact_link::after,.nav_wrap .nav_item>[data-nav-icon],.home_card_wrap .home_card_caption .home_card_deliverables,.hero_reel_media .is-showreel-year::after,.nav_wrap .nav_item .button_text{transition:none!important}
+ .footer_contact_link::after,.nav_wrap .nav_item>[data-nav-icon],.home_card_wrap .home_card_caption .home_card_deliverables,.hero_reel_media .showreel_info::after,.nav_wrap .nav_item .button_text{transition:none!important}
 }
+/* Keep the caption in flow. Equal media, caption and bottom rhythm. */
+html body .hero_reel_media .showreel_info{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;line-height:1.3;row-gap:0;align-items:center;color:var(--_theme---color--foreground)}
+.showreel_info .showreel_text{grid-column:1;justify-self:start}
+.showreel_info .is-showreel-year{grid-row:2}
+.hero_reel_media .showreel_info::after{content:"";grid-area:1/2;width:1.2em;height:1.2em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.06 1.94 6 3l2.25 2.25H1v1.5h7.25L6 9l1.06 1.06L11.12 6z'/%3E%3C/svg%3E") left center/1.2em 1.2em no-repeat;clip-path:inset(0 calc(100% * var(--_trigger---on,1)) 0 0);transition:clip-path var(--jk-slide)}
+html body .hero_reel_media .showreel_info .showreel_text:first-child{color:inherit!important}
+html body .hero_reel_media .showreel_card:is(:hover,:has(:focus-visible)) .showreel_info{color:#f5f5f5!important}
+html body .hero_reel_media .showreel_card:not(:hover,:has(:focus-visible)) .showreel_info{color:var(--_theme---color--foreground)!important}
+html body .hero_reel_media .showreel_card:is(:hover,:has(:focus-visible)) .showreel_info .is-showreel-year{color:#aaa!important}
+html body .home_card_wrap .home_card_caption .home_card_deliverables{pointer-events:auto}
+@media(min-width:62rem){
+ html body .home_card_wrap{--caption-gap:.85rem;padding-bottom:0!important;display:flex;flex-direction:column;row-gap:var(--caption-gap)}
+ html body .home_card_wrap .home_card_caption,html body .home_card_wrap [data-detail=credits]{position:relative!important;inset:auto!important;margin:0!important;line-height:1.3;flex:none}
+ html body .home_card_wrap::before{bottom:calc(-1 * var(--caption-gap))!important}
+}
+@media(hover:hover) and (pointer:fine){
+ html body .home_card_wrap:is(:hover,:has(:focus-visible)) :is(.home_card_caption .project_card_client,.home_card_deliverables,.home_scope_arrow,.card_credits),
+ html body .work_gallery_wrap .work_card_link[data-card-active] .work_card_meta .project_card_client,
+ html body .case_index_card:is(:hover,:focus-within) :is(.case_index_prompt,.case_index_hint,.case_index_status){color:#aaa!important}
+ html body .home_card_wrap .home_card_caption:has(.project_card_client:hover,.home_card_deliverables:hover) :is(.project_card_client,.home_card_deliverables,.home_scope_arrow),
+ html body .home_card_wrap:hover .card_credits:hover,
+ html body .case_index_card:is(:hover,:focus-within) :is(.case_index_value,.case_index_prompt_progress,.case_index_status_attached .case_index_value){color:#fff!important}
+ .card_credits,.case_index_value,.case_index_prompt,.home_scope_arrow,.showreel_text{transition:color .3s ease}
+ html body .cv_row .cv_hover_tile{background:var(--surface-feedback)}
+ html:not([data-theme-status=dark]) body .cv_row .cv_hover_tile{background:#101010}
+ html body .cv_row[data-directional-hover-item]:is(:hover,:focus-within) :is(a,h2,h3,h4,p,span,div:not(.cv_hover_clip,.cv_hover_tile)){color:#eee!important}
+}
+
+@media(min-width:992px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .case_layout .case_details[data-site-eased-sticky]{translate:var(--case-media-shift,0px) var(--case-sticky-offset,0px)!important}
+}
+
+@media(min-width:62rem) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .services_media_panel.is-active .services_video_wrap>.media_preview,
+ html:not([data-transitioning]) .projects_wrap:not([data-work-switching],[data-work-restoring]) .work_list_media[data-work-state=active] :is(.work_card_poster>.media_preview,.work_card_poster>.project_preview_poster,.private_panel .brand_art){animation:jk-selection 1s cubic-bezier(.19,1,.22,1)}
+}
+@keyframes jk-selection{from{scale:1.25}to{scale:1}}
+@media(prefers-reduced-motion:reduce){.hero_reel_media .showreel_info::after,.footer_editorial_column .button_wrap::after{transition:none!important}}
