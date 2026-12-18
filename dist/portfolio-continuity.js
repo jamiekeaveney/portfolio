@@ -280,3 +280,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   router.hooks.after(()=>{if(held.length)release();});
   desktop.addEventListener('change',()=>{if(!desktop.matches)release();});
 },{once:true});
+
+/* Top-layer glyphs escape the fixed header's difference blend.
+   Keep the state and layout on the original Webflow element. */
+if (CSS.supports('position-anchor: --slot') && HTMLElement.prototype.showPopover) {
+  document.querySelectorAll('.nav_layout [data-nav-icon]').forEach((slot, index) => {
+    const glyph = document.createElement('span');
+    glyph.popover = 'manual';
+    glyph.className = 'nav_native_glyph';
+    slot.style.anchorName = glyph.style.positionAnchor = '--nav-glyph-' + index;
+    glyph.textContent = slot.textContent;
+    slot.replaceChildren(glyph);
+    glyph.showPopover();
+  });
+}
