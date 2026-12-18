@@ -146,8 +146,8 @@ html[data-theme-status=light] body .home_card_wrap:is(:hover,:focus-within) :is(
 html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transition:color var(--portfolio-control-fade,.3s ease)}
 }
 @media (hover:hover) and (pointer:fine) and (min-width:62rem){
-.footer_contact_link::before{left:100%;top:0;content:"🤙🏻" / "";position:absolute;margin-left:.25em;pointer-events:none;opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity .2s,transform .52s cubic-bezier(.175,.885,.32,1.275)}
-.footer_contact_link:is(:hover,:focus-visible)::before{opacity:1;transform:scale(.85) rotate(8deg)}
+
+
 }
 @media(min-width:62rem) and (hover:hover) and (pointer:fine){
   html[data-theme-status=light] body :is(.showreel_card,.work_card_link,.work_list_center,.case_index_card,.clients_credits) {--media-frame:var(--_theme---color--foreground,#101010)!important}
@@ -193,7 +193,7 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
  .nav_wrap .nav_item .button_text{transition-duration:1s;transition-timing-function:cubic-bezier(.19,1,.22,1)}
  .footer_editorial_details .button_text.is-alternate-text:not(.w-condition-invisible)::after{margin-inline-start:.34em;content:"📋" / ""}
  .footer_editorial_details .button_copy_confirmation::after{margin-inline-start:.34em;content:"✅" / ""}
- .footer_editorial_column:first-child .button_wrap::after{content:var(--footer-symbol,"") / "";display:inline-block;margin-left:.28em;pointer-events:none;opacity:var(--footer-open,0);transform:rotate(calc(-25deg * (1 - var(--footer-open,0)))) scale(var(--footer-open,0));transition:opacity .16s,transform .48s cubic-bezier(.175,.885,.32,1.275)}
+ .footer_editorial_column:first-child .button_wrap::after{position:absolute;left:100%;top:0;transform-origin:center;content:var(--footer-symbol,"") / "";display:inline-block;margin-left:.28em;pointer-events:none;opacity:var(--footer-open,0);transform:rotate(calc(-25deg * (1 - var(--footer-open,0)))) scale(var(--footer-open,0));transition:opacity .16s,transform .48s cubic-bezier(.175,.885,.32,1.275)}
  .footer_editorial_column a[href="/"]{--footer-symbol:"🏠"}
  .footer_editorial_column a[href$="/projects"]{--footer-symbol:"📂"}
  .footer_editorial_column a[href$="/approach"]{--footer-symbol:"🎬"}
@@ -201,7 +201,7 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
 }
 @media(prefers-reduced-motion:reduce){
  .home_card_wrap [data-detail=credits]>div{animation:none}
- .footer_contact_link::before,.nav_wrap .nav_item>[data-nav-icon],.home_card_wrap .home_card_caption .home_card_deliverables,.hero_reel_media .showreel_info::after,.nav_wrap .nav_item .button_text{transition:none!important}
+ .footer_editorial_contact::after,.nav_wrap .nav_item>[data-nav-icon],.home_card_wrap .home_card_caption .home_card_deliverables,.hero_reel_media .showreel_info::after,.nav_wrap .nav_item .button_text{transition:none!important}
 }
 /* Keep the caption in flow. Equal media, caption and bottom rhythm. */
 html body .hero_reel_media .showreel_info{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;line-height:1.3;row-gap:0;align-items:center;color:var(--_theme---color--foreground)}
@@ -209,12 +209,12 @@ html body .hero_reel_media .showreel_info{display:grid!important;grid-template-c
 .showreel_info .is-showreel-year{grid-row:2}
 .hero_reel_media .showreel_info::after{content:"";grid-area:1/2;width:1.2em;height:1.2em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.06 1.94 6 3l2.25 2.25H1v1.5h7.25L6 9l1.06 1.06L11.12 6z'/%3E%3C/svg%3E") left center/1.2em 1.2em no-repeat;mask-position:calc(-1.25em + 1.25em * var(--reel-active)) center;transition:mask-position var(--jk-slide)}
 html body .hero_reel_media .showreel_info .showreel_text:first-child{color:inherit!important}
-html body .hero_reel_media .showreel_card .showreel_info{
+html body .hero_reel_media .showreel_info{
  --reel-active:calc(var(--frame-ready,1) * var(--_trigger---off,0));
  color:color-mix(in srgb,var(--_theme---color--foreground) ,#f5f5f5 calc(100% * var(--reel-active)))!important;
  transition:margin 1s cubic-bezier(.87,0,.13,1),color .28s ease
 }
-html body .hero_reel_media .showreel_card .showreel_info .is-showreel-year{color:color-mix(in srgb,var(--_theme---color--text-muted),#aaa calc(100% * var(--reel-active)))!important}
+html body .hero_reel_media .showreel_info .is-showreel-year{color:color-mix(in srgb,var(--_theme---color--text-muted),#aaa calc(100% * var(--reel-active)))!important}
 html body:has([data-mini-showreel-status=active]) .hero_reel_media .showreel_card .showreel_info{--reel-active:0}
 html body .home_card_wrap .home_card_caption .home_card_deliverables{pointer-events:auto}
 @media(min-width:62rem){
@@ -226,8 +226,6 @@ html body .home_card_wrap .home_card_caption .home_card_deliverables{pointer-eve
  html body .home_card_wrap:is(:hover,:has(:focus-visible)) :is(.home_card_caption .project_card_client,.home_card_deliverables,.home_scope_arrow,.card_credits),
  html body .work_gallery_wrap .work_card_link[data-card-active] .work_card_meta .project_card_client,
  html body .case_index_card:is(:hover,:focus-within) :is(.case_index_prompt,.case_index_hint,.case_index_status){color:#aaa!important}
- html body .home_card_wrap .home_card_caption:has(.project_card_client:hover,.home_card_deliverables:hover) :is(.project_card_client,.home_card_deliverables,.home_scope_arrow),
- html body .home_card_wrap:hover .card_credits:hover,
  html body .case_index_card:is(:hover,:focus-within) :is(.case_index_value,.case_index_prompt_progress,.case_index_status_attached .case_index_value){color:#fff!important}
  .card_credits,.case_index_value,.case_index_prompt,.home_card_caption .home_scope_arrow,.showreel_text{transition:color .3s ease}
  html body .cv_row .cv_hover_tile{background:var(--surface-feedback)}
@@ -252,7 +250,7 @@ html body .home_card_wrap .home_card_caption .home_card_deliverables{pointer-eve
 
 /* Shared caption geometry */
 .hero_reel_media .showreel_card:not([data-mini-showreel-status=active]) .showreel_info{margin-top:var(--caption-gap)}
-html body .hero_reel_media [data-mini-showreel-status=active] .showreel_info{margin-top:-3.6em;opacity:0!important;pointer-events:none}
+html body .hero_reel_media [data-mini-showreel-status=active] .showreel_info{margin-top:-3.6em;pointer-events:none}
 @media(min-width:62rem){
  html body .hero_reel_visual{padding-bottom:calc(var(--site--margin,2.5rem) + 3.6rem)}
  html body .home_card_wrap .home_card_caption{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:0;align-items:start}
@@ -269,11 +267,12 @@ html body .hero_reel_media [data-mini-showreel-status=active] .showreel_info{mar
  .work_list_center:is(:hover,:focus-within) .list_action[data-caption] .home_scope_arrow{translate:0 0!important}
 }
 .footer_contact_link{position:relative;overflow:visible;width:fit-content}
-.footer_editorial_column:first-child .button_wrap:is(:hover,:focus-visible,[data-state~=hover]:focus-visible){--footer-open:1}
+.footer_editorial_column:first-child .button_wrap{position:relative;overflow:visible;--footer-open:var(--trigger-self-active,0)}
+.footer_editorial_column:first-child .button_wrap:is(:hover,:focus-visible,:has(:focus-visible)){--footer-open:1}
 html:not([data-theme-status]) body :is(.showreel_card,.home_card_wrap,.work_card_link,.work_list_center,.case_index_card)::before{background:var(--surface-feedback,#212121)!important}
-html:not([data-theme-status]) .marquee_logo_graphic{display:block;width:100%;height:100%}
-html:not([data-theme-status]) .marquee_logo_glyph{display:block;width:100%;height:100%;max-height:4rem;fill:currentColor}
-html:not([data-theme-status]) :is(.nav_project_count,.footer_project_count){font-size:.58em;line-height:1;vertical-align:super}
+
+
+
 .nav_wrap .nav_item>[data-nav-icon]:has(.nav_native_glyph){transform:none;filter:none;opacity:1}
 .nav_native_glyph:popover-open{
  position:fixed;inset:auto;top:anchor(center);left:anchor(center);translate:-50% -50%;margin:0;padding:0;border:0;
@@ -281,3 +280,51 @@ html:not([data-theme-status]) :is(.nav_project_count,.footer_project_count){font
  transform:rotate(calc(-25deg * (1 - var(--icon-open,0)))) scale(var(--icon-open,0));
  transition:opacity .16s,transform .48s cubic-bezier(.175,.885,.32,1.275)}
 @media(prefers-reduced-motion:reduce){.nav_native_glyph:popover-open,.home_card_caption::after,.case_index_title::after,.work_list_center .list_action[data-caption] .home_scope_arrow{transition:none!important}}
+
+/* The caption remains a sibling on canvas and travels with the player on publish. */
+.hero_reel_media .showreel_open{overflow:visible}
+.hero_reel_media .showreel_open::after{
+ content:"";position:absolute;inset:calc(-1 * var(--frame-pad,.8rem));
+ bottom:calc(-2 * var(--caption-gap) - 2.6em);cursor:pointer;pointer-events:auto
+}
+.hero_reel_media .showreel_info{pointer-events:none}
+.hero_reel_media>.showreel_info{margin-top:var(--caption-gap)}
+html body .hero_reel_media:has(>.showreel_info) .showreel_card::before{opacity:var(--canvas-reel,0)}
+.hero_reel_media:has(>.showreel_info):is(:hover,:focus-within){--canvas-reel:1}
+html body .hero_reel_media>.showreel_info{--reel-active:var(--canvas-reel,0)}
+html body .hero_reel_media>.showreel_info .showreel_text:first-child{color:inherit!important}
+html body .home_card_wrap .home_card_caption::after{color:inherit;transition:mask-position var(--jk-slide),color .28s ease}
+html[data-theme-status=light] body .home_card_wrap:is(:hover,:focus-within) .home_card_caption::after{color:#f5f5f5}
+html body :is(.home_card_caption,.work_card_meta) .project_card_client,
+html body .hero_reel_media .showreel_info .showreel_text{transition:color .28s ease}
+.footer_editorial_contact::after{
+ content:"🤙🏻" / "";display:inline-block;vertical-align:baseline;line-height:1;margin-inline-start:.28em;
+ pointer-events:none;transform-origin:center;opacity:0;transform:rotate(-25deg) scale(0);
+ transition:opacity .16s,transform .48s cubic-bezier(.175,.885,.32,1.275)
+}
+.footer_editorial_contact:has(.footer_contact_link:is(:hover,:focus-visible))::after{opacity:1;transform:rotate(0) scale(1)}
+.footer_project_entry{display:flex;align-items:flex-start;position:relative;width:fit-content}
+html body :is(.nav_item>.nav_project_count,.footer_project_entry>.footer_project_count){
+ display:inline-block;position:relative!important;inset:auto!important;margin:0 0 0 .15em;
+ font-size:.65em!important;line-height:1!important;letter-spacing:.018em;align-self:flex-start;
+ translate:0 .2em;pointer-events:none;white-space:nowrap
+}
+.footer_editorial_column:first-child .footer_project_entry .button_wrap::after{left:calc(100% + 1.15em)}
+html body .marquee_collection.is-logo-row .marquee_logo_graphic svg{
+ width:min(var(--mark-width,10rem),calc(var(--logo-ratio,2) * var(--mark-height,5rem)));
+ height:auto;aspect-ratio:var(--logo-ratio,2);display:block;fill:currentColor
+}
+.marquee_logo[aria-label="Disney+"]{--logo-ratio:1.84359}
+.marquee_logo[aria-label="Universal"]{--logo-ratio:2.07407}
+.marquee_logo[aria-label="Pixar"]{--logo-ratio:3.66851}
+.marquee_logo[aria-label="Disney"]{--logo-ratio:2.39588}
+.marquee_logo[aria-label="Paramount+"]{--logo-ratio:1.60823}
+.marquee_logo[aria-label="ODEON"]{--logo-ratio:3.59474}
+.marquee_logo[aria-label="BBC"]{--logo-ratio:3.50528}
+.marquee_logo[aria-label="Marvel"]{--logo-ratio:2.50027}
+.marquee_logo[aria-label="Altitude"]{--logo-ratio:0.94375}
+.marquee_logo[aria-label="Ford"]{--logo-ratio:2.54282}
+.marquee_logo[aria-label="Sony"]{--logo-ratio:5.72142}
+.marquee_logo[data-mark="SpaceX"]{--logo-ratio:8.18}
+.marquee_logo[data-mark="xAI"]{--logo-ratio:.909}
+@media(prefers-reduced-motion:reduce){html body .home_card_wrap .home_card_caption::after,.footer_editorial_contact::after{transition:none!important}}
