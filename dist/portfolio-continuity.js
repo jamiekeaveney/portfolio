@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     cancelAnimationFrame(frame);frame=0;
     clearTimeout(timer);timer=0;
     for(const {group,value,priority} of held){
-      if(value)group.style.setProperty(prop,value,priority);
+      group.removeAttribute('data-nav-returning');if(value)group.style.setProperty(prop,value,priority);
       else group.style.removeProperty(prop);
     }
     held=[];
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }));
     // This is the same group state as a page with no selected nav link.
     // The existing hover/focus triggers and Designer colour transition still apply.
-    for(const {group} of held)group.style.setProperty(prop,'0');
+    for(const {group} of held){group.style.setProperty(prop,'0');group.setAttribute('data-nav-returning','')}
     timer=setTimeout(release,8000);
   }
   document.addEventListener('click',e=>{
@@ -281,16 +281,3 @@ document.addEventListener('DOMContentLoaded',()=>{
   desktop.addEventListener('change',()=>{if(!desktop.matches)release();});
 },{once:true});
 
-/* Top-layer glyphs escape the fixed header's difference blend.
-   Keep the state and layout on the original Webflow element. */
-if (CSS.supports('position-anchor: --slot') && HTMLElement.prototype.showPopover) {
-  document.querySelectorAll('.nav_layout [data-nav-icon]').forEach((slot, index) => {
-    const glyph = document.createElement('span');
-    glyph.popover = 'manual';
-    glyph.className = 'nav_native_glyph';
-    slot.style.anchorName = glyph.style.positionAnchor = '--nav-glyph-' + index;
-    glyph.textContent = slot.textContent;
-    slot.replaceChildren(glyph);
-    glyph.showPopover();
-  });
-}
