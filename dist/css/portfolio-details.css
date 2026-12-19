@@ -302,8 +302,8 @@ html body .hero_reel_media .showreel_info .showreel_text{transition:color .28s e
 .footer_project_entry{display:flex;align-items:flex-start;position:relative;width:fit-content}
 html body :is(.nav_item>.nav_project_count,.footer_project_entry>.footer_project_count){
  display:inline-block;position:relative!important;inset:auto!important;margin:0 0 0 .15em;
- font-size:.5em!important;line-height:1!important;letter-spacing:.018em;align-self:flex-start;
- translate:0 .2em;pointer-events:none;white-space:nowrap
+ font-size:1em!important;line-height:inherit!important;letter-spacing:inherit;align-self:center;
+ translate:none;pointer-events:none;white-space:nowrap
 }
 
 html body .marquee_collection.is-logo-row .marquee_logo_graphic svg{
@@ -351,7 +351,7 @@ html body .pong_scores_dialog :is(.pong_scores_save,.pong_scores_close){padding:
 @media(prefers-reduced-motion:reduce){.intro_glyph,.footer_project_entry::after,.pong_action .button_text{transition:none!important}}
 
 /* One surface crossfade, no nested colour interpolation. */
-html[data-theme-changing],html[data-theme-changing] body,html[data-theme-changing] body *:not(.theme_toggle_dot),html[data-theme-changing] body *::before,html[data-theme-changing] body *::after{transition:none!important}
+
 ::view-transition-old(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){animation:theme-in .3s ease both;mix-blend-mode:normal}
 @keyframes theme-in{from{opacity:0}to{opacity:1}}
@@ -366,7 +366,7 @@ html body .footer_editorial_column:first-child .button_wrap{font-size:clamp(2rem
 html body .footer_editorial_column:first-child .button_text,
 html body .footer_editorial_column:first-child .button_wrap::after,
 html body .footer_editorial_column:first-child .footer_project_entry::after{font-size:clamp(2rem,4.5vw,3rem)!important;line-height:1.3}
-html body .footer_editorial_column:first-child .footer_project_entry>.footer_project_count{font-size:.5em!important;translate:0 .2em!important}
+html body .footer_editorial_column:first-child .footer_project_entry>.footer_project_count{font-size:1em!important;translate:none!important}
 
 .layout_grid:has(.intro_name)>.home_intro_label{grid-area:1/1/2/3!important;align-self:start;position:static!important}
 .layout_grid:has(.intro_name)>.w-embed:has(.home_intro_heading){display:block;grid-area:1/3/2/11!important;min-width:0;overflow:visible}
@@ -377,11 +377,11 @@ html body .footer_editorial_column:first-child .footer_project_entry>.footer_pro
 html body .home_intro_heading:has(.intro_name){overflow:visible}
 html body .home_intro_heading .intro_name{display:inline-block;position:relative;line-height:1;cursor:pointer;text-decoration:none;color:inherit;overflow:visible}
 html body .home_intro_heading .intro_name:is(:hover,:focus-visible){color:var(--_theme---color--text-muted)}
-html body .intro_name .intro_glyph{display:block;left:var(--name-x,50%);bottom:calc(100% + .18em);z-index:3;transition:left .35s cubic-bezier(.19,1,.22,1),scale .48s cubic-bezier(.175,.885,.32,1.275),opacity .16s,rotate .48s cubic-bezier(.175,.885,.32,1.275)}
+html body .intro_name .intro_glyph{display:block;left:var(--name-x,50%);bottom:calc(100% + .035em);z-index:3;transition:left .35s cubic-bezier(.19,1,.22,1),scale .48s cubic-bezier(.175,.885,.32,1.275),opacity .16s,rotate .48s cubic-bezier(.175,.885,.32,1.275)}
 html body .intro_name:is(:hover,:focus-visible,[data-state="hover"]) .intro_glyph{opacity:1;scale:1;rotate:0deg}
 @media(prefers-reduced-motion:reduce){html body .intro_name .intro_glyph,html body .hero_reel_media .showreel_card .showreel_info{transition:none}}
 
-@layer themeSync{html[data-theme-changing],html[data-theme-changing] *,html[data-theme-changing] *::before,html[data-theme-changing] *::after{transition:none!important}}
+@layer themeSync{html[data-theme-changing],html[data-theme-changing] *:not(.theme_toggle_dot,.theme_toggle_track),html[data-theme-changing] *::before,html[data-theme-changing] *::after{transition:none!important}}
 html body .footer_project_entry>.footer_project_count{color:var(--_theme---color--text-muted)!important}
 html body .footer_project_entry:is(:hover,:focus-within,[data-state="hover"],:has(.w--current,[aria-current=page]))>.footer_project_count{color:var(--_theme---color--foreground)!important}
 html[data-theme-status] body button:is(.pong_scores_toggle,.error_game_control).pong_action,html[data-theme-status] body button.pong_action::before{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;border:none!important}
@@ -390,3 +390,27 @@ html[data-theme-status=dark] body dialog.pong_scores_dialog::backdrop{background
 html[data-theme-status] body dialog.pong_scores_dialog button:is(.pong_scores_close,.pong_scores_save),html body .media_comparison_grip{background:var(--action-paper,#ededed)!important;color:var(--action-ink,#111)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 html body .media_comparison_grip{width:2.55rem;height:2.55rem;border-radius:50%}
 html body .media_comparison_grip_focused{outline:2px solid currentColor;outline-offset:3px}
+
+html body :is(.nav_item>.nav_project_count,.footer_project_entry>.footer_project_count){font-size:1em!important;line-height:inherit!important;letter-spacing:inherit;align-self:center;translate:none!important;margin:0 0 0 .22em;flex:none}
+html body .footer_editorial_details :is(.button_text.is-alternate-text,.button_copy_confirmation)::after{font:normal 1em/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;vertical-align:baseline}
+html body .intro_name{--name-x:50%}
+html body .intro_name:is(:hover,:focus-visible,[data-state=hover]) .intro_glyph{visibility:visible!important;transform-origin:center}
+html body .theme_toggle_wrap{cursor:pointer;--travel:.375rem;--track:1rem}
+html body .theme_toggle_wrap:is(:hover,:focus-visible,[data-state=hover],:has(:focus-visible)){--travel:0rem;--track:2rem}
+html body .theme_toggle_wrap:is([aria-checked=true],:has(:checked)){--travel:.375rem}
+html body .theme_toggle_wrap:is([aria-checked=true],:has(:checked)):is(:hover,:focus-visible,[data-state=hover],:has(:focus-visible)){--travel:.75rem}
+html body .theme_toggle_wrap .theme_toggle_track{position:relative;width:2rem;height:1.25rem;border-radius:999px;background:rgb(255 255 255 / .18)!important;clip-path:inset(0 calc((2rem - var(--track))/2) round 999px);transition:clip-path .45s cubic-bezier(.19,1,.22,1)!important}
+html body .theme_toggle_wrap .theme_toggle_dot{position:absolute;inset:.125rem auto auto .125rem;width:1rem;height:1rem;border-radius:50%;transform:translateX(var(--travel))!important;transition:transform .45s cubic-bezier(.19,1,.22,1)!important}
+html[data-theme-capture] [data-css-loop] *{animation-play-state:paused!important}
+html[data-theme-capture] .theme_toggle_wrap{view-transition-name:portfolio-switch}
+::view-transition-old(portfolio-switch){display:none}
+::view-transition-new(portfolio-switch),::view-transition-group(portfolio-switch){animation:none}
+html body .error_game_wrap :is(.pong_scores_toggle,.error_game_control,.button_wrap),html body .pong_scores_toggle{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important;filter:none!important}
+html body dialog.pong_scores_dialog .pong_scores_header{margin:0 0 1.5rem}
+html body dialog.pong_scores_dialog .pong_scores_list{margin:.75rem 0 0}
+html body dialog.pong_scores_dialog .pong_scores_close{display:inline-flex;margin-top:2rem;cursor:pointer}
+.pong_scores_dialog .button_text_mask{position:relative;display:block;overflow:hidden}
+.pong_scores_dialog .button_text{display:block;line-height:1.3;transition:translate var(--jk-slide)}
+.pong_scores_dialog .is-alternate-text{position:absolute;top:100%;left:0}
+.pong_scores_dialog button:is(:hover,:focus-visible) .button_text{translate:0 -100%}
+@media(prefers-reduced-motion:reduce){html body .theme_toggle_wrap :is(.theme_toggle_dot,.theme_toggle_track),.pong_scores_dialog .button_text{transition:none!important}}
