@@ -153,7 +153,7 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
   html[data-theme-status=light] body :is(.showreel_card,.work_card_link,.work_list_center,.case_index_card,.clients_credits) {--media-frame:var(--_theme---color--foreground,#101010)!important}
   html[data-theme-status=light] body :is(.work_card_link[data-card-active],.work_list_center:is(:hover,:focus-within),.case_index_card:is(:hover,:focus-within)) :is(.project_card_name,.work_card_meta,.work_card_meta .home_scope_arrow,.case_index_title,.case_index_status_attached){color:#eee!important}
   html[data-theme-status=light] body .projects_wrap .work_list_center:is(:hover,:focus-within)>.list_action[data-caption]:not([hidden]){color:#eee!important}
-  .clients_credits .client_preview_inner{box-shadow:0 0 0 var(--frame-pad,.8rem) var(--media-frame)}
+
   [data-service-skills]>div{background:color-mix(in srgb,currentColor 9%,transparent)}
 }
 
@@ -194,10 +194,6 @@ html body .home_card_wrap :is(.project_card_name,.home_card_deliverables){transi
  .footer_editorial_details .button_text.is-alternate-text:not(.w-condition-invisible)::after{margin-inline-start:.34em;content:"📋" / ""}
  .footer_editorial_details .button_copy_confirmation::after{margin-inline-start:.34em;content:"✅" / ""}
  .footer_editorial_column:first-child .button_wrap::after{position:absolute;left:100%;top:0;transform-origin:center;content:var(--footer-symbol,"") / "";display:inline-block;margin-left:.28em;pointer-events:none;opacity:var(--footer-open,0);transform:rotate(calc(-25deg * (1 - var(--footer-open,0)))) scale(var(--footer-open,0));transition:opacity .16s,transform .48s cubic-bezier(.175,.885,.32,1.275)}
- .footer_editorial_column a[href="/"]{--footer-symbol:"🏠"}
- .footer_editorial_column a[href$="/projects"]{--footer-symbol:"📂"}
- .footer_editorial_column a[href$="/approach"]{--footer-symbol:"🎬"}
- .footer_editorial_column a[href$="/about"]{--footer-symbol:"👋🏻"}
 }
 @media(prefers-reduced-motion:reduce){
  .home_card_wrap [data-detail=credits]>div{animation:none}
@@ -250,7 +246,7 @@ html body .home_card_wrap .home_card_caption .home_card_deliverables{pointer-eve
 
 /* Shared caption geometry */
 .hero_reel_media .showreel_card:not([data-mini-showreel-status=active]) .showreel_info{margin-top:var(--caption-gap)}
-html body .hero_reel_media [data-mini-showreel-status=active] .showreel_info{margin-top:-3.6em;pointer-events:none}
+html body .hero_reel_media [data-mini-showreel-status=active] .showreel_info{margin-top:calc(-2.6em - var(--caption-gap));pointer-events:none}
 @media(min-width:62rem){
  html body .hero_reel_visual{padding-bottom:calc(var(--site--margin,2.5rem) + 3.6rem)}
  html body .home_card_wrap .home_card_caption{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:0;align-items:start}
@@ -309,7 +305,7 @@ html body :is(.nav_item>.nav_project_count,.footer_project_entry>.footer_project
  font-size:.65em!important;line-height:1!important;letter-spacing:.018em;align-self:flex-start;
  translate:0 .2em;pointer-events:none;white-space:nowrap
 }
-.footer_editorial_column:first-child .footer_project_entry .button_wrap::after{left:calc(100% + 1.15em)}
+
 html body .marquee_collection.is-logo-row .marquee_logo_graphic svg{
  width:min(var(--mark-width,10rem),calc(var(--logo-ratio,2) * var(--mark-height,5rem)));
  height:auto;aspect-ratio:var(--logo-ratio,2);display:block;fill:currentColor
@@ -328,3 +324,32 @@ html body .marquee_collection.is-logo-row .marquee_logo_graphic svg{
 .marquee_logo[data-mark="SpaceX"]{--logo-ratio:8.18}
 .marquee_logo[data-mark="xAI"]{--logo-ratio:.909}
 @media(prefers-reduced-motion:reduce){html body .home_card_wrap .home_card_caption::after,.footer_editorial_contact::after{transition:none!important}}
+
+.footer_editorial_column a[href="/"]{--footer-symbol:"🏠"}
+.footer_editorial_column a[href$="/approach"]{--footer-symbol:"🎬"}
+.footer_editorial_column a[href$="/about"]{--footer-symbol:"👋🏻"}
+html body .footer_editorial_column .footer_project_entry{font-size:clamp(2rem,4.5vw,3rem);line-height:1.3}
+html body .footer_project_entry>.footer_project_count{font-size:.65em!important;translate:0 .2em;color:inherit}
+html:is([data-loader-active],[data-loader-pending],[data-transitioning]) .nav_native_glyph{visibility:hidden!important;transition:none!important}
+html[data-theme-changing] body :is(.footer_contact_link,.clients_name,.showreel_text,.scroll_arrow_mask,.scroll_arrow_mask *,.services_browser .button_text,[data-home-scroll] svg *){transition-duration:0s!important}
+html[data-theme-changing] body [data-underline-link]::before,html[data-theme-changing] body [data-underline-link]::after,
+html[data-theme-changing] body svg :is(path,line,polyline,use){transition-duration:0s!important}
+html[data-theme-status=dark] body :is(.work_nav_button,.case_nav_controls .case_nav_link):is(:hover,:focus-visible){
+ mix-blend-mode:normal;color:var(--_theme---color--foreground);background:var(--surface-feedback,#222);border-color:var(--surface-feedback,#222)}
+.home_intro_heading:has(.intro_name) :is(.reveal_line_mask,.reveal_line,[class*="mask"]):has(.intro_name:hover){overflow:visible!important;clip-path:none!important}
+.home_intro_heading .intro_name{position:relative;overflow:visible;transition:color .3s ease}
+.intro_name:hover{color:var(--_theme---color--text-muted)}
+.intro_glyph{position:absolute;bottom:105%;left:50%;margin-left:-.5em;font:normal 1em/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none;opacity:var(--trigger-self-active,0);scale:var(--trigger-self-active,0);rotate:calc(-25deg * var(--_trigger---on,1));transition:opacity .16s,scale .48s cubic-bezier(.175,.885,.32,1.275),rotate .48s cubic-bezier(.175,.885,.32,1.275)}
+html body .error_game_wrap :is(.error_game_control,.pong_scores_toggle,a.button_wrap),
+html body button.pong_scores_toggle.pong_action{
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;
+ color:white!important;mix-blend-mode:difference;line-height:1.3;font-size:var(--_typography---font-size--text-main,1rem)}
+:is(.error_game_wrap,.pong_scores_toggle) .button_text_mask{display:block;position:relative;overflow:hidden}
+:is(.error_game_wrap,.pong_scores_toggle) .button_text{display:block;line-height:1.3;color:inherit!important;translate:0 0;transition:translate var(--jk-slide)}
+:is(.error_game_wrap,.pong_scores_toggle) .button_text.is-alternate-text{position:absolute;inset:100% auto auto 0}
+:is(.error_game_wrap>a.button_wrap,.error_game_control,.pong_scores_toggle):is(:hover,:focus-visible) .button_text{translate:0 -100%}
+html body dialog.pong_scores_dialog{width:min(26rem,90vw);border:0;border-radius:var(--radius--radius,.75rem);padding:2rem;font:inherit;line-height:1.3;color:var(--_theme---color--foreground);background:var(--_theme---color--background)}
+.pong_scores_dialog .pong_scores_header{margin-bottom:1rem}
+.pong_scores_dialog .pong_scores_header h2{font:inherit;font-size:1.75rem;line-height:1.1}
+html body .pong_scores_dialog :is(.pong_scores_save,.pong_scores_close){padding:.65em 1em;border-radius:999px;background:var(--action-paper);color:var(--action-ink)}
+@media(prefers-reduced-motion:reduce){.intro_glyph,.footer_project_entry::after,.pong_action .button_text{transition:none!important}}
