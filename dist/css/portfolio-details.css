@@ -302,7 +302,7 @@ html body .hero_reel_media .showreel_info .showreel_text{transition:color .28s e
 .footer_project_entry{display:flex;align-items:flex-start;position:relative;width:fit-content}
 html body :is(.nav_item>.nav_project_count,.footer_project_entry>.footer_project_count){
  display:inline-block;position:relative!important;inset:auto!important;margin:0 0 0 .15em;
- font-size:.65em!important;line-height:1!important;letter-spacing:.018em;align-self:flex-start;
+ font-size:.5em!important;line-height:1!important;letter-spacing:.018em;align-self:flex-start;
  translate:0 .2em;pointer-events:none;white-space:nowrap
 }
 
@@ -329,7 +329,7 @@ html body .marquee_collection.is-logo-row .marquee_logo_graphic svg{
 .footer_editorial_column a[href$="/approach"]{--footer-symbol:"🎬"}
 .footer_editorial_column a[href$="/about"]{--footer-symbol:"👋🏻"}
 html body .footer_editorial_column .footer_project_entry{font-size:clamp(2rem,4.5vw,3rem);line-height:1.3}
-html body .footer_project_entry>.footer_project_count{font-size:.65em!important;translate:0 .2em;color:inherit}
+html body .footer_project_entry>.footer_project_count{font-size:.5em!important;translate:0 .2em;color:inherit}
 html:is([data-loader-active],[data-loader-pending],[data-transitioning]) .nav_native_glyph{visibility:hidden!important;transition:none!important}
 html[data-theme-status=dark] body :is(.work_nav_button,.case_nav_controls .case_nav_link):is(:hover,:focus-visible){
  mix-blend-mode:normal;color:var(--_theme---color--foreground);background:var(--surface-feedback,#222);border-color:var(--surface-feedback,#222)}
@@ -356,9 +356,9 @@ html[data-theme-changing],html[data-theme-changing] body,html[data-theme-changin
 ::view-transition-new(root){animation:theme-in .3s ease both;mix-blend-mode:normal}
 @keyframes theme-in{from{opacity:0}to{opacity:1}}
 html body .hero_reel_media .showreel_card .showreel_info{
- position:absolute;inset:100% 0 auto;margin:0!important;translate:0 var(--caption-gap);z-index:0;
+ position:absolute;inset:calc(100% + var(--caption-gap,1rem)) 0 auto;margin:0!important;translate:0 0;z-index:0;
  transition:translate 1s cubic-bezier(.87,0,.13,1),color .28s ease}
-html body .hero_reel_media [data-mini-showreel-status=active] .showreel_card .showreel_info{translate:0 calc(-100% - 1rem);padding-left:1rem}
+html body .hero_reel_media [data-mini-showreel-status=active] .showreel_card .showreel_info{translate:0 calc(-100% - var(--caption-gap,1rem) - 1rem);padding-left:0}
 .hero_reel_media .showreel_card .showreel_media{position:relative;z-index:1}
 .hero_reel_media .showreel_card .showreel_open{z-index:2}
 html body .footer_editorial_column:first-child .footer_project_entry,
@@ -366,11 +366,27 @@ html body .footer_editorial_column:first-child .button_wrap{font-size:clamp(2rem
 html body .footer_editorial_column:first-child .button_text,
 html body .footer_editorial_column:first-child .button_wrap::after,
 html body .footer_editorial_column:first-child .footer_project_entry::after{font-size:clamp(2rem,4.5vw,3rem)!important;line-height:1.3}
-html body .footer_editorial_column:first-child .footer_project_entry>.footer_project_count{font-size:clamp(1.3rem,2.925vw,1.95rem)!important;translate:0 .2em!important}
-.w-embed:has(>.home_intro_heading){display:contents}
+html body .footer_editorial_column:first-child .footer_project_entry>.footer_project_count{font-size:.5em!important;translate:0 .2em!important}
+
+.layout_grid:has(.intro_name)>.home_intro_label{grid-area:1/1/2/3!important;align-self:start;position:static!important}
+.layout_grid:has(.intro_name)>.w-embed:has(.home_intro_heading){display:block;grid-area:1/3/2/11!important;min-width:0;overflow:visible}
+.layout_grid:has(.intro_name)>:is(.home_intro_image_wrap,.editorial_support){grid-row-start:2!important}
+@media(max-width:991px){
+.layout_grid:has(.intro_name)>:is(.home_intro_label,.w-embed:has(.home_intro_heading),.home_intro_image_wrap,.editorial_support,.section_action){grid-area:auto/1/auto/-1!important}}
+
 html body .home_intro_heading:has(.intro_name){overflow:visible}
 html body .home_intro_heading .intro_name{display:inline-block;position:relative;line-height:1;cursor:pointer;text-decoration:none;color:inherit;overflow:visible}
 html body .home_intro_heading .intro_name:is(:hover,:focus-visible){color:var(--_theme---color--text-muted)}
-html body .intro_name .intro_glyph{display:block;left:var(--name-x,50%);bottom:110%;z-index:3;transition:left .35s cubic-bezier(.19,1,.22,1),scale .48s cubic-bezier(.175,.885,.32,1.275),opacity .16s,rotate .48s cubic-bezier(.175,.885,.32,1.275)}
-html body .intro_name:is(:hover,:focus-visible) .intro_glyph{opacity:1;scale:1;rotate:0deg}
+html body .intro_name .intro_glyph{display:block;left:var(--name-x,50%);bottom:calc(100% + .18em);z-index:3;transition:left .35s cubic-bezier(.19,1,.22,1),scale .48s cubic-bezier(.175,.885,.32,1.275),opacity .16s,rotate .48s cubic-bezier(.175,.885,.32,1.275)}
+html body .intro_name:is(:hover,:focus-visible,[data-state="hover"]) .intro_glyph{opacity:1;scale:1;rotate:0deg}
 @media(prefers-reduced-motion:reduce){html body .intro_name .intro_glyph,html body .hero_reel_media .showreel_card .showreel_info{transition:none}}
+
+@layer themeSync{html[data-theme-changing],html[data-theme-changing] *,html[data-theme-changing] *::before,html[data-theme-changing] *::after{transition:none!important}}
+html body .footer_project_entry>.footer_project_count{color:var(--_theme---color--text-muted)!important}
+html body .footer_project_entry:is(:hover,:focus-within,[data-state="hover"],:has(.w--current,[aria-current=page]))>.footer_project_count{color:var(--_theme---color--foreground)!important}
+html[data-theme-status] body button:is(.pong_scores_toggle,.error_game_control).pong_action,html[data-theme-status] body button.pong_action::before{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;border:none!important}
+html body dialog.pong_scores_dialog::backdrop{background:rgb(0 0 0 / .55)}
+html[data-theme-status=dark] body dialog.pong_scores_dialog::backdrop{background:rgb(100 100 100 / .55)}
+html[data-theme-status] body dialog.pong_scores_dialog button:is(.pong_scores_close,.pong_scores_save),html body .media_comparison_grip{background:var(--action-paper,#ededed)!important;color:var(--action-ink,#111)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body .media_comparison_grip{width:2.55rem;height:2.55rem;border-radius:50%}
+html body .media_comparison_grip_focused{outline:2px solid currentColor;outline-offset:3px}
