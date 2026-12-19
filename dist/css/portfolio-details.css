@@ -364,7 +364,7 @@ html body .footer_editorial_column:first-child .button_wrap{font-size:clamp(2rem
 html body .footer_editorial_column:first-child .button_text,
 html body .footer_editorial_column:first-child .button_wrap::after,
 html body .footer_editorial_column:first-child .footer_project_entry::after{font-size:clamp(2rem,4.5vw,3rem)!important;line-height:1.3}
-html body .footer_editorial_column:first-child .footer_project_entry>.footer_project_count{font-size:.5em!important;translate:0 .2em!important}
+html body .footer_editorial_column:first-child .footer_project_entry>.footer_project_count{font-size:.5em!important;translate:0 .29em!important}
 
 .layout_grid:has(.intro_name)>.home_intro_label{grid-area:1/1/2/3!important;align-self:start;position:static!important}
 .layout_grid:has(.intro_name)>.w-embed:has(.home_intro_heading){display:block;grid-area:1/3/2/11!important;min-width:0;overflow:visible}
@@ -394,11 +394,11 @@ html body .footer_editorial_details :is(.button_text.is-alternate-text,.button_c
 html body .intro_name{--name-x:50%}
 html body .intro_name:is(:hover,:focus-visible,[data-state=hover]) .intro_glyph{visibility:visible!important;transform-origin:center}
 
-html body .theme_toggle_wrap{cursor:pointer;--travel:0rem;--width:.875rem}
+html body .theme_toggle_wrap{cursor:pointer;--travel:0rem;--width:1rem}
 html body .theme_toggle_wrap:is(:hover,:focus-visible,[data-state=hover],:has(:focus-visible)){--travel:.5rem;--width:2.125rem}
 html body .theme_toggle_wrap:is([aria-checked=true],:has(:checked)):is(:hover,:focus-visible,[data-state=hover],:has(:focus-visible)){--travel:-.5rem}
-html body .theme_toggle_wrap .theme_toggle_track{position:relative;width:var(--width);height:1.125rem;flex:none;border-radius:999px;background:rgb(255 255 255 / .16)!important;overflow:visible;transition:width .48s cubic-bezier(.19,1,.22,1)!important}
-html body .theme_toggle_wrap .theme_toggle_dot{position:absolute;inset:50% auto auto 50%;width:.875rem;height:.875rem;border-radius:50%;transform:translate(calc(-50% + var(--travel)),-50%)!important;transition:transform .48s cubic-bezier(.19,1,.22,1)!important}
+html body .theme_toggle_wrap .theme_toggle_track{position:relative;width:var(--width);height:1.125rem;flex:none;border-radius:999px;background:rgb(255 255 255 / .16)!important;overflow:visible;transition:width .5s cubic-bezier(.19,1,.22,1)!important}
+html body .theme_toggle_wrap .theme_toggle_dot{position:absolute;inset:50% auto auto 50%;width:1rem;height:1rem;border-radius:50%;transform:translate(calc(-50% + var(--travel)),-50%)!important;transition:transform .5s cubic-bezier(.19,1,.22,1)!important}
 
 
 html body .error_game_wrap :is(.pong_scores_toggle,.error_game_control,.button_wrap),html body .pong_scores_toggle{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important;filter:none!important}
@@ -413,18 +413,26 @@ html body dialog.pong_scores_dialog .pong_scores_close{display:inline-flex;margi
 
 @layer themeSync{
 @media(prefers-reduced-motion:no-preference){
-html.page_shell[data-theme-changing],html.page_shell[data-theme-changing] body.theme_body{transition:--_theme---color--background .3s ease,--_theme---color--foreground .3s ease,--_theme---color--text .3s ease,--_theme---color--text-muted .3s ease,--_theme---color--text-subtle .3s ease,--_theme---color--border .3s ease,--_theme---color--hover-fill .3s ease,--_theme---color--nav-link .3s ease,--_theme---color--cta-card .3s ease,--_theme---color--light-text .3s ease!important}
+html.page_shell[data-theme-changing]{transition:--_theme---color--background .5s ease-in-out,--_theme---color--foreground .5s ease-in-out,--_theme---color--text .5s ease-in-out,--_theme---color--text-muted .5s ease-in-out,--_theme---color--text-subtle .5s ease-in-out,--_theme---color--border .5s ease-in-out,--_theme---color--hover-fill .5s ease-in-out,--_theme---color--nav-link .5s ease-in-out,--_theme---color--cta-card .5s ease-in-out,--_theme---color--light-text .5s ease-in-out!important}
 }}
 html body dialog.pong_scores_dialog .pong_scores_close{width:fit-content!important;align-self:flex-start;flex:none}
 html body .hero_reel_media>.showreel_info{position:relative!important;z-index:5!important;opacity:1!important;visibility:visible!important}
 html body .hero_reel_media:has(>.showreel_info) .showreel_card{isolation:isolate}
 html body .hero_reel_media:has(>.showreel_info):is(:hover,[data-state=hover])>.showreel_info{color:#fff!important}
 html body .hero_reel_media:has(>.showreel_info):is(:hover,[data-state=hover])>.showreel_info::after{opacity:1;mask-position:0 center}
+
+html.page_shell[data-theme-changing] body.theme_body{--_theme---color--background:inherit;--_theme---color--foreground:inherit;--_theme---color--text:inherit;--_theme---color--text-muted:inherit;--_theme---color--text-subtle:inherit;--_theme---color--border:inherit;--_theme---color--hover-fill:inherit;--_theme---color--nav-link:inherit;--_theme---color--cta-card:inherit;--_theme---color--light-text:inherit}
+html body .nav_wrap .nav_item>.nav_project_count{font-size:.58em!important}
+dialog.private_notice::backdrop,dialog.pong_scores_dialog::backdrop{cursor:pointer}
+html[data-theme-status=light] body .cv_row[data-directional-hover-item]>:is(.cv_date,.cv_role,.cv_description){mix-blend-mode:difference;color:#fff!important;transition-property:transform,opacity!important}
+html[data-theme-status=light] body .cv_row[data-directional-hover-item]>:is(.cv_date,.cv_role,.cv_description) *{color:inherit!important;transition-property:transform,opacity!important}
 @supports (animation-timeline:view()){
 @media(min-width:62rem) and (prefers-reduced-motion:no-preference){
-html.page_shell :is(.home_intro_image_mask,.editorial_hero_media,.portrait_destination,.home_card_visual .project_card_visual){overflow:clip}
+html.page_shell :is(.home_intro_image_mask,.editorial_hero_media,.portrait_destination,.home_card_visual .project_card_visual,.home_card_visual .work_card_poster){overflow:clip;view-timeline-name:--frame;view-timeline-axis:block}
 html.page_shell :is(.home_intro_image_mask,.editorial_hero_media,.portrait_destination)>.media_image,
-html.page_shell .home_card_visual .project_card_visual>:is(.work_card_image,.work_card_poster){
-animation:jk-drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
-@keyframes jk-drift{from{translate:0 -3%;scale:1.07}to{translate:0 3%;scale:1.07}}
+html.page_shell .home_card_visual .project_card_visual>.work_card_image,
+html.page_shell .home_card_visual .work_card_poster>:is(.media_preview,.project_preview_poster){
+transform-origin:center;animation:jk-drift linear both;animation-timeline:--frame;animation-range:entry 0% exit 100%}
+html.page_shell .home_card_visual{--drift:5%;--overscan:1.13}
+@keyframes jk-drift{from{translate:0 calc(-1 * var(--drift,9%));scale:var(--overscan,1.21)}to{translate:0 var(--drift,9%);scale:var(--overscan,1.21)}}
 }}
